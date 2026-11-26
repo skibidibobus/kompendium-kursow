@@ -7,6 +7,9 @@ const { RUBIK2_LEVELS, RUBIK3_LEVELS, getRubikRank } = await loadComponent('/src
 const { RUBIK_DIAGRAMS } = await loadComponent('/src/data/rubik/diagrams/index.jsx');
 const { WelcomePage } = await loadComponent('/src/components/WelcomePage.jsx');
 const { RubikPracticeView } = await loadComponent('/src/components/RubikPracticeView.jsx');
+const { RubikGuideView } = await loadComponent('/src/components/RubikGuideView.jsx');
+const { RubikSandbox } = await loadComponent('/src/components/RubikSandbox.jsx');
+const { RubikText } = await loadComponent('/src/components/RubikText.jsx');
 const { default: App } = await loadComponent('/src/App.jsx');
 const React = (await import('react')).default;
 const { renderToStaticMarkup } = await import('react-dom/server');
@@ -160,9 +163,33 @@ test('App SSR unlocks Rubik 2x2 & 3x3 subpages for guests with data-world="rubik
   const html3 = renderToStaticMarkup(React.createElement(App));
   assert.ok(html3.includes('data-world="rubik"'), 'App shell should activate Rubik theme');
   assert.ok(!html3.includes('Ten kurs jest obecnie zablokowany'), 'Rubik course should be accessible to guests');
-  assert.ok(html3.includes('4. Trening &amp; Stoper'), 'Should render 4. Trening & Stoper tab');
+  assert.ok(html3.includes('1. Poradnik i Przykłady'), 'Should render Speedcuber guide tab');
+  assert.ok(html3.includes('2. Scramble i Algi'), 'Should render Scramble & Alg tab');
+  assert.ok(html3.includes('3. Stoper WCA'), 'Should render WCA Timer tab');
+  assert.ok(html3.includes('5. Test (+80 XP)'), 'Should render Test tab');
   assert.ok(html3.includes('2-Look OLL'), 'Should render active 3x3 level');
   assert.ok(html3.includes('Przygotuj na ułożonej kostce'), 'Should render interactive RubikCaseLab');
+
+  const guideHtml = renderToStaticMarkup(
+    React.createElement(RubikGuideView, {
+      level: RUBIK3_LEVELS[0],
+      courseId: 'rubik3',
+      checkedNotes: {},
+      onToggleNote: () => {},
+      onGoToDrills: () => {},
+      onGoToTimer: () => {},
+    })
+  );
+  assert.ok(guideHtml.includes('Interaktywna Kostka 3×3'), 'Level 1 guide should render live RubikSandbox');
+  assert.ok(guideHtml.includes('MISJA 1'), 'Guide should render Mission stepper');
+
+  const moveChipHtml = renderToStaticMarkup(
+    React.createElement(RubikText, { text: "Zrób `R U R' U'` i gotowe!" })
+  );
+  assert.ok(moveChipHtml.includes('rubik-inline-chip mv-r'), 'RubikText should color-code move chips');
+
+  const sandboxHtml = renderToStaticMarkup(React.createElement(RubikSandbox, { size: 2 }));
+  assert.ok(sandboxHtml.includes('Interaktywna Kostka 2×2'), 'Sandbox should render 2x2 controls');
 
   globalThis.localStorage.setItem(
     'matura-polski-progress-v1',

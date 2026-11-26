@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, CheckCircle2, ClipboardCheck, Eye, HelpCircle, Layers, Lock, Menu, Target, User } from 'lucide-react';
+import { BookOpen, CheckCircle2, ClipboardCheck, Eye, Flame, Gamepad2, HelpCircle, Layers, Lock, Menu, Target, Timer, User } from 'lucide-react';
 import { LEVELS } from './data/levels';
 import { ORAL_LEVELS } from './data/oralLevels';
 import { KURS_PODSTAWOWY_LEVELS } from './data/kursPodstawowyLevels';
@@ -8,6 +8,7 @@ import { RUBIK2_LEVELS, RUBIK3_LEVELS } from './data/rubik';
 import { Sidebar } from './components/Sidebar';
 import { BrandLogo } from './components/BrandLogo';
 import { RubikBrandLogo } from './components/RubikBrandLogo';
+import { RubikGuideView } from './components/RubikGuideView';
 import { NotesView } from './components/NotesView';
 import { FlashcardsView } from './components/FlashcardsView';
 import { QuizView } from './components/QuizView';
@@ -762,6 +763,12 @@ export function App() {
           setAdminMode((v) => !v);
         }}
         onOpenWelcome={() => setShowWelcome(true)}
+        onOpenRubikTimer={() => {
+          setReviewMode(false);
+          setRankingMode(false);
+          setAdminMode(false);
+          setStage('timer');
+        }}
         allowedCourses={allowedCourses}
         isGuestPreviewLimited={isGuestPreviewLimited}
         mobileOpen={mobileNavOpen}
@@ -916,160 +923,282 @@ export function App() {
           </>
         ) : (
           <>
-            <header className="level-header">
-              <div>
-                <div className="level-kicker">
-                  {activeLevel.code} • {activeLevel.duration} • +{activeLevel.xp} XP
+            {isRubikCourse ? (
+              <header className="rubik-quest-header">
+                <div className="rubik-wca-stripe" aria-hidden="true" />
+                <div className="rubik-quest-header-main">
+                  <div>
+                    <div className="rubik-quest-kicker">
+                      <span className="rubik-quest-badge">
+                        <Flame size={13} />
+                        {activeLevel.code}
+                      </span>
+                      {activeLevel.targetTime && (
+                        <span className="rubik-target-pill">
+                          <Timer size={12} />
+                          {activeLevel.targetTime}
+                        </span>
+                      )}
+                      <span className="rubik-xp-chip">+{activeLevel.xp} XP</span>
+                    </div>
+                    <h1 className="level-h1 rubik-quest-h1">{activeLevel.title}</h1>
+                    <p className="level-desc">{activeLevel.subtitle}</p>
+                  </div>
+
+                  <button
+                    type="button"
+                    className="primary-btn rubik-cta-btn rubik-header-timer-btn"
+                    onClick={() => setStage(stage === 'timer' ? 'drills' : 'timer')}
+                  >
+                    <Timer size={16} />
+                    <span>{stage === 'timer' ? 'Pokaż Scramble' : 'Odpal Stoper WCA'}</span>
+                  </button>
                 </div>
-                <h1 className="level-h1">{activeLevel.title}</h1>
-                <p className="level-desc">{activeLevel.subtitle}</p>
-              </div>
-            </header>
+              </header>
+            ) : (
+              <header className="level-header">
+                <div>
+                  <div className="level-kicker">
+                    {activeLevel.code} • {activeLevel.duration} • +{activeLevel.xp} XP
+                  </div>
+                  <h1 className="level-h1">{activeLevel.title}</h1>
+                  <p className="level-desc">{activeLevel.subtitle}</p>
+                </div>
+              </header>
+            )}
 
             <div className="stage-tabs" role="tablist">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={stage === 'notes'}
-                className={`stage-tab ${stage === 'notes' ? 'active' : ''} ${
-                  notesDoneCount === (activeLevel?.notes?.length || 0) && (activeLevel?.notes?.length || 0) > 0 ? 'done' : ''
-                }`}
-                onClick={() => setStage('notes')}
-              >
-                <span className="stage-left">
-                  <BookOpen size={17} />
-                  {isRubikCourse ? '1. Poradnik' : '1. Notatki'}
-                </span>
-                <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                  {notesDoneCount}/{activeLevel?.notes?.length || 0}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                role="tab"
-                aria-selected={stage === 'flashcards'}
-                className={`stage-tab ${stage === 'flashcards' ? 'active' : ''} ${
-                  cardsDoneCount === (activeLevel?.flashcards?.length || 0) && (activeLevel?.flashcards?.length || 0) > 0 ? 'done' : ''
-                }`}
-                onClick={() => setStage('flashcards')}
-              >
-                <span className="stage-left">
-                  <Layers size={17} />
-                  2. Fiszki
-                </span>
-                <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                  {cardsDoneCount}/{activeLevel?.flashcards?.length || 0}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                role="tab"
-                aria-selected={stage === 'quiz'}
-                className={`stage-tab ${stage === 'quiz' ? 'active' : ''} ${
-                  quizBest !== undefined && quizBest >= Math.ceil((activeLevel?.quiz?.length || 0) * 0.75) ? 'done' : ''
-                }`}
-                onClick={() => setStage('quiz')}
-              >
-                <span className="stage-left">
-                  <HelpCircle size={17} />
-                  3. Quiz
-                </span>
-                <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                  {quizBest !== undefined ? (
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                      {quizBest >= Math.ceil((activeLevel?.quiz?.length || 0) * 0.75) && (
-                        <CheckCircle2 size={13} style={{ color: 'var(--success)' }} />
-                      )}
-                      {quizBest}/{activeLevel?.quiz?.length || 0}
+              {isRubikCourse ? (
+                <>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={stage === 'notes'}
+                    className={`stage-tab ${stage === 'notes' ? 'active' : ''} ${
+                      notesDoneCount === (activeLevel?.notes?.length || 0) && (activeLevel?.notes?.length || 0) > 0 ? 'done' : ''
+                    }`}
+                    onClick={() => setStage('notes')}
+                  >
+                    <span className="stage-left">
+                      <Gamepad2 size={17} />
+                      1. Poradnik i Przykłady
                     </span>
-                  ) : (
-                    `0/${activeLevel?.quiz?.length || 0}`
+                    <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                      {notesDoneCount}/{activeLevel?.notes?.length || 0}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={stage === 'drills'}
+                    className={`stage-tab ${stage === 'drills' ? 'active' : ''} ${
+                      (activeLevel?.drills?.length || 0) > 0 &&
+                      activeLevel.drills.every((d) => completedTasks[d.id])
+                        ? 'done'
+                        : ''
+                    }`}
+                    onClick={() => setStage('drills')}
+                  >
+                    <span className="stage-left">
+                      <Target size={17} />
+                      2. Scramble i Algi
+                    </span>
+                    <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                      {(activeLevel?.drills || []).filter((d) => completedTasks[d.id]).length}/
+                      {activeLevel?.drills?.length || 0}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={stage === 'timer'}
+                    className={`stage-tab ${stage === 'timer' ? 'active' : ''}`}
+                    onClick={() => setStage('timer')}
+                  >
+                    <span className="stage-left">
+                      <Timer size={17} />
+                      3. Stoper WCA
+                    </span>
+                    <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                      {activeCourse === 'rubik2' ? '<10s' : '<20s'}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={stage === 'flashcards'}
+                    className={`stage-tab ${stage === 'flashcards' ? 'active' : ''} ${
+                      cardsDoneCount === (activeLevel?.flashcards?.length || 0) && (activeLevel?.flashcards?.length || 0) > 0 ? 'done' : ''
+                    }`}
+                    onClick={() => setStage('flashcards')}
+                  >
+                    <span className="stage-left">
+                      <Layers size={17} />
+                      4. Fiszki algów
+                    </span>
+                    <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                      {cardsDoneCount}/{activeLevel?.flashcards?.length || 0}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={stage === 'quiz'}
+                    className={`stage-tab ${stage === 'quiz' ? 'active' : ''} ${
+                      quizBest !== undefined && quizBest >= Math.ceil((activeLevel?.quiz?.length || 0) * 0.75) ? 'done' : ''
+                    }`}
+                    onClick={() => setStage('quiz')}
+                  >
+                    <span className="stage-left">
+                      <Flame size={17} />
+                      5. Test (+80 XP)
+                    </span>
+                    <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                      {quizBest !== undefined ? `${quizBest}/${activeLevel?.quiz?.length || 0}` : `0/${activeLevel?.quiz?.length || 0}`}
+                    </span>
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={stage === 'notes'}
+                    className={`stage-tab ${stage === 'notes' ? 'active' : ''} ${
+                      notesDoneCount === (activeLevel?.notes?.length || 0) && (activeLevel?.notes?.length || 0) > 0 ? 'done' : ''
+                    }`}
+                    onClick={() => setStage('notes')}
+                  >
+                    <span className="stage-left">
+                      <BookOpen size={17} />
+                      1. Notatki
+                    </span>
+                    <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                      {notesDoneCount}/{activeLevel?.notes?.length || 0}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={stage === 'flashcards'}
+                    className={`stage-tab ${stage === 'flashcards' ? 'active' : ''} ${
+                      cardsDoneCount === (activeLevel?.flashcards?.length || 0) && (activeLevel?.flashcards?.length || 0) > 0 ? 'done' : ''
+                    }`}
+                    onClick={() => setStage('flashcards')}
+                  >
+                    <span className="stage-left">
+                      <Layers size={17} />
+                      2. Fiszki
+                    </span>
+                    <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                      {cardsDoneCount}/{activeLevel?.flashcards?.length || 0}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={stage === 'quiz'}
+                    className={`stage-tab ${stage === 'quiz' ? 'active' : ''} ${
+                      quizBest !== undefined && quizBest >= Math.ceil((activeLevel?.quiz?.length || 0) * 0.75) ? 'done' : ''
+                    }`}
+                    onClick={() => setStage('quiz')}
+                  >
+                    <span className="stage-left">
+                      <HelpCircle size={17} />
+                      3. Quiz
+                    </span>
+                    <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                      {quizBest !== undefined ? (
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                          {quizBest >= Math.ceil((activeLevel?.quiz?.length || 0) * 0.75) && (
+                            <CheckCircle2 size={13} style={{ color: 'var(--success)' }} />
+                          )}
+                          {quizBest}/{activeLevel?.quiz?.length || 0}
+                        </span>
+                      ) : (
+                        `0/${activeLevel?.quiz?.length || 0}`
+                      )}
+                    </span>
+                  </button>
+
+                  {(activeLevel?.examTasks?.length || 0) > 0 && (
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={stage === 'tasks'}
+                      className={`stage-tab ${stage === 'tasks' ? 'active' : ''} ${
+                        activeLevel.examTasks.every((t) => completedTasks[t.id]) ? 'done' : ''
+                      }`}
+                      onClick={() => setStage('tasks')}
+                    >
+                      <span className="stage-left">
+                        <Target size={17} />
+                        4. Zadania CKE
+                      </span>
+                      <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                        {(activeLevel?.examTasks || []).filter((t) => completedTasks[t.id]).length}/
+                        {activeLevel?.examTasks?.length || 0}
+                      </span>
+                    </button>
                   )}
-                </span>
-              </button>
 
-              {isRubikCourse && (
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={stage === 'drills'}
-                  className={`stage-tab ${stage === 'drills' ? 'active' : ''} ${
-                    (activeLevel?.drills?.length || 0) > 0 &&
-                    activeLevel.drills.every((d) => completedTasks[d.id])
-                      ? 'done'
-                      : ''
-                  }`}
-                  onClick={() => setStage('drills')}
-                >
-                  <span className="stage-left">
-                    <Target size={17} />
-                    4. Trening &amp; Stoper
-                  </span>
-                  <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                    {(activeLevel?.drills || []).filter((d) => completedTasks[d.id]).length}/
-                    {activeLevel?.drills?.length || 0}
-                  </span>
-                </button>
-              )}
-
-              {(activeLevel?.examTasks?.length || 0) > 0 && (
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={stage === 'tasks'}
-                  className={`stage-tab ${stage === 'tasks' ? 'active' : ''} ${
-                    activeLevel.examTasks.every((t) => completedTasks[t.id]) ? 'done' : ''
-                  }`}
-                  onClick={() => setStage('tasks')}
-                >
-                  <span className="stage-left">
-                    <Target size={17} />
-                    4. Zadania CKE
-                  </span>
-                  <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                    {(activeLevel?.examTasks || []).filter((t) => completedTasks[t.id]).length}/
-                    {activeLevel?.examTasks?.length || 0}
-                  </span>
-                </button>
-              )}
-
-              {Boolean(activeLevel?.exam) && (
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={stage === 'exam'}
-                  className={`stage-tab ${stage === 'exam' ? 'active' : ''} ${
-                    examScores[activeLevel?.id] !== undefined ? 'done' : ''
-                  }`}
-                  onClick={() => setStage('exam')}
-                >
-                  <span className="stage-left">
-                    <ClipboardCheck size={17} />
-                    5. Sprawdzian
-                  </span>
-                  <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                    {examScores[activeLevel?.id] !== undefined
-                      ? `${examScores[activeLevel.id]} pkt`
-                      : `${activeLevel?.exam?.timeLimitMin || 20} min`}
-                  </span>
-                </button>
+                  {Boolean(activeLevel?.exam) && (
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={stage === 'exam'}
+                      className={`stage-tab ${stage === 'exam' ? 'active' : ''} ${
+                        examScores[activeLevel?.id] !== undefined ? 'done' : ''
+                      }`}
+                      onClick={() => setStage('exam')}
+                    >
+                      <span className="stage-left">
+                        <ClipboardCheck size={17} />
+                        5. Sprawdzian
+                      </span>
+                      <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                        {examScores[activeLevel?.id] !== undefined
+                          ? `${examScores[activeLevel.id]} pkt`
+                          : `${activeLevel?.exam?.timeLimitMin || 20} min`}
+                      </span>
+                    </button>
+                  )}
+                </>
               )}
             </div>
 
-            {stage === 'notes' && (
-              <NotesView
-                level={activeLevel}
-                checkedNotes={checkedNotes}
-                onToggleNote={handleToggleNote}
-                onGoToFlashcards={() => setStage('flashcards')}
-                activeNoteId={activeNoteId}
-                onSelectNoteId={setActiveNoteId}
-                completedTasks={completedTasks}
-                onToggleTask={handleToggleTask}
-              />
-            )}
+            {stage === 'notes' &&
+              (isRubikCourse ? (
+                <RubikGuideView
+                  level={activeLevel}
+                  courseId={activeCourse}
+                  checkedNotes={checkedNotes}
+                  onToggleNote={handleToggleNote}
+                  onGoToDrills={() => setStage('drills')}
+                  onGoToTimer={() => setStage('timer')}
+                  activeNoteId={activeNoteId}
+                  onSelectNoteId={setActiveNoteId}
+                  completedTasks={completedTasks}
+                  onToggleTask={handleToggleTask}
+                />
+              ) : (
+                <NotesView
+                  level={activeLevel}
+                  checkedNotes={checkedNotes}
+                  onToggleNote={handleToggleNote}
+                  onGoToFlashcards={() => setStage('flashcards')}
+                  activeNoteId={activeNoteId}
+                  onSelectNoteId={setActiveNoteId}
+                  completedTasks={completedTasks}
+                  onToggleTask={handleToggleTask}
+                />
+              ))}
 
             {stage === 'flashcards' && (
               <FlashcardsView
@@ -1093,11 +1222,12 @@ export function App() {
               />
             )}
 
-            {stage === 'drills' && isRubikCourse && (
+            {(stage === 'drills' || stage === 'timer') && isRubikCourse && (
               <RubikPracticeView
                 key={`drills-${activeCourse}-${activeLevel.id}`}
                 level={activeLevel}
                 courseId={activeCourse}
+                initialTab={stage === 'timer' ? 'timer' : 'drills'}
                 completedTasks={completedTasks}
                 onToggleTask={handleToggleTask}
                 hasNextLevel={activeIndex >= 0 && activeIndex < currentLevels.length - 1}

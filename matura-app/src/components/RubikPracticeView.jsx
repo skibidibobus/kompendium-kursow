@@ -17,6 +17,7 @@ import {
 } from '../data/rubik/cubeEngine';
 import { RubikCubeSvg } from './RubikCubeSvg';
 import { RubikCaseLab } from './RubikCaseLab';
+import { RubikSandbox } from './RubikSandbox';
 
 function formatSolveTime(ms) {
   if (!Number.isFinite(ms) || ms < 0) return '0.00';
@@ -47,6 +48,7 @@ function loadTimerSolves(courseId) {
 export function RubikPracticeView({
   level,
   courseId,
+  initialTab = null,
   completedTasks = {},
   onToggleTask,
   hasNextLevel = false,
@@ -56,10 +58,16 @@ export function RubikPracticeView({
   const targetMs = size === 2 ? 10000 : 20000;
   const drills = level?.drills || [];
 
-  const [subTab, setSubTab] = useState(drills.length > 0 ? 'drills' : 'timer');
+  const [subTab, setSubTab] = useState(
+    initialTab || (drills.length > 0 ? 'drills' : 'timer')
+  );
   const [scramble, setScramble] = useState(() => generateWcaScramble(size));
   const [scrambleView, setScrambleView] = useState('iso');
   const [copiedScramble, setCopiedScramble] = useState(false);
+
+  useEffect(() => {
+    if (initialTab) setSubTab(initialTab);
+  }, [initialTab]);
 
   // WCA Timer state: 'idle' | 'holding' | 'ready' | 'running'
   const [timerPhase, setTimerPhase] = useState('idle');
@@ -344,6 +352,12 @@ export function RubikPracticeView({
             onPointerCancel={releaseHold}
           >
             <div className="rubik-timer-display">{formatSolveTime(elapsedMs)}s</div>
+            {timerPhase === 'idle' && elapsedMs > 0 && elapsedMs < targetMs && (
+              <div className="rubik-sub-goal-banner">
+                <Trophy size={14} />
+                <span>OGIEŃ! Wynik poniżej {size === 2 ? '10.00s' : '20.00s'}!</span>
+              </div>
+            )}
             <div className="rubik-timer-hint">
               {timerPhase === 'idle' && 'Przytrzymaj Spację lub dotknij tutaj (0.2s), aby przygotować stoper'}
               {timerPhase === 'holding' && 'Trzymaj jeszcze chwilę...'}
@@ -412,6 +426,8 @@ export function RubikPracticeView({
               </div>
             </div>
           )}
+
+          <RubikSandbox key={`timer-sb-${size}`} size={size} compact />
         </div>
       )}
     </div>

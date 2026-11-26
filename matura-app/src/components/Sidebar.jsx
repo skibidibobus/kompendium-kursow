@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, BookOpen, Check, CheckCircle2, ChevronDown, ChevronRight, Lock, Maximize2, Minimize2, Moon, RotateCcw, Shield, Sun, Trophy, User, X } from 'lucide-react';
+import { ArrowLeft, BookOpen, Check, CheckCircle2, ChevronDown, ChevronRight, Flame, Lock, Maximize2, Minimize2, Moon, RotateCcw, Shield, Sun, Timer, Trophy, User, X } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
 import { RubikBrandLogo } from './RubikBrandLogo';
 import { getRubikRank } from '../data/rubik';
@@ -52,6 +52,7 @@ export function Sidebar({
   adminMode = false,
   onToggleAdminMode = null,
   onOpenWelcome,
+  onOpenRubikTimer = null,
   allowedCourses = ['probna', 'kurs', 'ustna'],
   isGuestPreviewLimited = false,
   mobileOpen = false,
@@ -207,6 +208,20 @@ export function Sidebar({
               )}
             </div>
           )}
+
+          {onOpenRubikTimer && (
+            <button
+              type="button"
+              className="rubik-quick-timer-btn"
+              onClick={() => {
+                onCloseMobile?.();
+                onOpenRubikTimer();
+              }}
+            >
+              <Timer size={15} />
+              <span>Otwórz Stoper WCA + Scramble</span>
+            </button>
+          )}
         </>
       ) : (
         <>
@@ -317,7 +332,7 @@ export function Sidebar({
 
       <div className="progress-card">
         <div className="progress-row">
-          <span>Postęp kursowy</span>
+          <span>{isRubikCourse ? 'Postęp Speedcubera' : 'Postęp kursowy'}</span>
           <strong>{progressPct}%</strong>
         </div>
         <div className="progress-bar-track">
@@ -331,7 +346,7 @@ export function Sidebar({
             </strong>
           </div>
           <div className="stat-pill">
-            <span>Fiszki</span>
+            <span>{isRubikCourse ? 'Algi' : 'Fiszki'}</span>
             <strong>
               {masteredCardsCount}/{totalCardsCount}
             </strong>
@@ -343,7 +358,8 @@ export function Sidebar({
           <div className="stat-pill">
             <span>Cel</span>
             <strong>
-              <Trophy size={13} style={{ verticalAlign: '-2px', color: 'var(--accent)' }} /> 100%
+              <Trophy size={13} style={{ verticalAlign: '-2px', color: 'var(--accent)' }} />{' '}
+              {isRubikCourse ? (activeCourse === 'rubik2' ? '<10s' : '<20s') : '100%'}
             </strong>
           </div>
         </div>
@@ -390,8 +406,11 @@ export function Sidebar({
                         ? `${lvl.code} • Tylko po zalogowaniu`
                         : (
                           <>
-                            {lvl.code} • {levelNotes.length > 0 ? `${checkedCount}/${levelNotes.length} tematów` : lvl.duration}
-                            {allNotesDone && !done ? ' • quiz do zrobienia' : ''}
+                            {lvl.code} •{' '}
+                            {levelNotes.length > 0
+                              ? `${checkedCount}/${levelNotes.length} ${isRubikCourse ? 'misji' : 'tematów'}`
+                              : lvl.duration}
+                            {allNotesDone && !done ? (isRubikCourse ? ' • test do zrobienia' : ' • quiz do zrobienia') : ''}
                           </>
                         )}
                     </div>
@@ -475,9 +494,9 @@ export function Sidebar({
             <RotateCcw size={15} />
           </span>
           <span className="level-meta">
-            <div className="level-name">Powtórka fiszek</div>
+            <div className="level-name">{isRubikCourse ? 'Powtórka algów' : 'Powtórka fiszek'}</div>
             <div className="level-sub">
-              {totalCardsCount} fiszek • {reviewCount > 0 ? `${reviewCount} do powtórki` : 'wszystkie bloki'}
+              {totalCardsCount} {isRubikCourse ? 'algów/pojęć' : 'fiszek'} • {reviewCount > 0 ? `${reviewCount} do powtórki` : 'wszystkie poziomy'}
             </div>
           </span>
           {reviewCount > 0 && <span className="badge-count">{reviewCount}</span>}
@@ -485,8 +504,12 @@ export function Sidebar({
       </nav>
 
       <div style={{ marginTop: 'auto', fontSize: '0.75rem', color: 'var(--text-muted)', display: 'flex', gap: 6, alignItems: 'center' }}>
-        <BookOpen size={14} />
-        <span>Skróty: Spacja (obrót), ←/→ (nawigacja), F (pełny ekran)</span>
+        {isRubikCourse ? <Flame size={14} style={{ color: 'var(--accent)' }} /> : <BookOpen size={14} />}
+        <span>
+          {isRubikCourse
+            ? 'Spacja = Stoper WCA / obrót karty • F = Pełny ekran'
+            : 'Skróty: Spacja (obrót), ←/→ (nawigacja), F (pełny ekran)'}
+        </span>
       </div>
     </aside>
   );

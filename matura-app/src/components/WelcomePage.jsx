@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
@@ -20,7 +20,7 @@ import { apiClient } from '../api/client';
 import { BrandLogo } from './BrandLogo';
 import { RubikBrandLogo } from './RubikBrandLogo';
 import { RubikCubeSvg } from './RubikCubeSvg';
-import { applyAlgorithm, createSolvedCube } from '../data/rubik/cubeEngine';
+import { applyAlgorithm, applyMove, createSolvedCube } from '../data/rubik/cubeEngine';
 
 const COURSE_CARDS = [
   {
@@ -64,10 +64,10 @@ export function WelcomePage({
   onEnterRubik = null,
   onEnterMatura = null,
 }) {
-  const previewCube = useMemo(
-    () => applyAlgorithm(createSolvedCube(3), "R U R' U' F'"),
-    []
+  const [previewCube, setPreviewCube] = useState(() =>
+    applyAlgorithm(createSolvedCube(3), "R U R' U'")
   );
+  const [previewLastMove, setPreviewLastMove] = useState("U'");
   const [authTab, setAuthTab] = useState('login'); // 'login' | 'trial'
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -157,8 +157,35 @@ export function WelcomePage({
                     <h3>Akademia Kostki Rubika</h3>
                   </div>
                 </div>
-                <div className="welcome-world-cube-mini" aria-hidden="true">
-                  <RubikCubeSvg cube={previewCube} view="iso" sizePx={104} />
+                <div className="welcome-world-cube-mini">
+                  <RubikCubeSvg cube={previewCube} view="iso" activeMove={previewLastMove} sizePx={112} />
+                  <div className="welcome-mini-cube-btns">
+                    {['R', 'U', 'F'].map((mv) => (
+                      <button
+                        key={mv}
+                        type="button"
+                        className="welcome-mini-mv-btn"
+                        onClick={() => {
+                          setPreviewCube((prev) => applyMove(prev, mv));
+                          setPreviewLastMove(mv);
+                        }}
+                        title={`Obróć ścianę ${mv}`}
+                      >
+                        {mv}
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      className="welcome-mini-mv-btn"
+                      onClick={() => {
+                        setPreviewCube(createSolvedCube(3));
+                        setPreviewLastMove('');
+                      }}
+                      title="Ułóż kostkę"
+                    >
+                      ↺
+                    </button>
+                  </div>
                 </div>
               </div>
 

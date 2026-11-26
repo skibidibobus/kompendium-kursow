@@ -3846,6 +3846,7 @@ button {
 
 /* === Akademia Kostki Rubika (World Hub, Rubik Theme, CaseLab & WCA Timer) === */
 [data-world='rubik'] {
+  --font-serif: 'Space Grotesk', 'Inter', sans-serif;
   --accent: #38bdf8;
   --accent-soft: rgba(56, 189, 248, 0.14);
 }
@@ -4643,5 +4644,457 @@ button {
   }
   .rubik-timer-display {
     font-size: 2.35rem;
+  }
+}
+
+
+/* === Speedcuber Academy Redesign (RubikGuideView, RubikSandbox, Inline Move Chips, Quest Header) === */
+.welcome-mini-cube-btns {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.welcome-mini-mv-btn {
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.welcome-mini-mv-btn:hover {
+  border-color: #38bdf8;
+  color: #38bdf8;
+}
+
+.rubik-quick-timer-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(16, 185, 129, 0.14));
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 700;
+  transition: transform 0.12s ease, border-color 0.15s ease;
+}
+
+.rubik-quick-timer-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent);
+}
+
+.rubik-quest-header {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  padding: 20px 22px;
+  margin-bottom: 18px;
+}
+
+.rubik-quest-header-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.rubik-quest-kicker {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.rubik-quest-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--text);
+}
+
+.rubik-xp-chip {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--success-soft);
+  color: var(--success);
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-family: var(--font-mono);
+}
+
+.rubik-quest-h1 {
+  font-family: 'Space Grotesk', var(--font-sans);
+  letter-spacing: -0.02em;
+}
+
+.rubik-header-timer-btn {
+  flex-shrink: 0;
+}
+
+/* Inline Color-Coded Move Chips inside Guide Text */
+.rubik-inline-moves {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px;
+  vertical-align: middle;
+  margin: 0 2px;
+}
+
+.rubik-inline-chip {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  background: var(--bg-elevated);
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.rubik-inline-chip.mv-r { border-bottom-color: #ef4444; }
+.rubik-inline-chip.mv-u { border-bottom-color: #facc15; }
+.rubik-inline-chip.mv-f { border-bottom-color: #22c55e; }
+.rubik-inline-chip.mv-l { border-bottom-color: #f97316; }
+.rubik-inline-chip.mv-b { border-bottom-color: #2563eb; }
+.rubik-inline-chip.mv-d { border-bottom-color: #94a3b8; }
+.rubik-inline-chip.mv-m { border-bottom-color: #38bdf8; }
+
+.rubik-inline-code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+}
+
+/* Live Interactive RubikSandbox */
+.rubik-sandbox-card {
+  background: var(--bg-card);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 16px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.rubik-sandbox-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.rubik-sandbox-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.rubik-sandbox-title h3 {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 700;
+}
+
+.rubik-sandbox-title p {
+  margin: 2px 0 0;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.rubik-sandbox-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.rubik-sandbox-body {
+  display: grid;
+  grid-template-columns: 230px 1fr;
+  gap: 18px;
+  align-items: center;
+}
+
+.rubik-sandbox-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+}
+
+.rubik-solved-pill {
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--success-soft);
+  color: var(--success);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.rubik-sandbox-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rubik-sandbox-pad-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.rubik-sandbox-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.rubik-sandbox-presets {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.rubik-history-strip {
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.82rem;
+}
+
+.rubik-history-label {
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.rubik-history-empty {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.rubik-history-strip code {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--accent);
+}
+
+/* RubikGuideView */
+.rubik-guide-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.rubik-guide-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.rubik-sandbox-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.rubik-sandbox-toggle.active {
+  background: var(--accent);
+  color: #0b0e14;
+}
+
+[data-theme='light'] .rubik-sandbox-toggle.active {
+  color: #ffffff;
+}
+
+.rubik-guide-quick-btns {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.rubik-mission-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rubik-mission-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  font-size: 0.81rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.rubik-mission-pill.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #0b0e14;
+}
+
+[data-theme='light'] .rubik-mission-pill.active {
+  color: #ffffff;
+}
+
+.rubik-mission-pill.done {
+  border-color: rgba(16, 185, 129, 0.45);
+}
+
+.mission-num {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--bg-elevated);
+  display: grid;
+  place-items: center;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.rubik-quest-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.rubik-quest-card.done {
+  border-color: rgba(16, 185, 129, 0.4);
+}
+
+.rubik-quest-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.rubik-step-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  font-size: 0.73rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.rubik-quest-title {
+  margin: 0;
+  font-family: 'Space Grotesk', var(--font-sans);
+  font-size: 1.24rem;
+  font-weight: 700;
+}
+
+.rubik-quest-intro {
+  font-size: 0.95rem;
+  line-height: 1.62;
+  color: var(--text);
+}
+
+.rubik-prose-box {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.rubik-prose-heading {
+  margin: 0 0 8px;
+  font-size: 0.98rem;
+  font-weight: 700;
+}
+
+.rubik-prose-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rubik-prose-p {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+.rubik-sub-goal-banner {
+  margin: 10px auto 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--success-soft);
+  color: var(--success);
+  font-size: 0.84rem;
+  font-weight: 800;
+}
+
+@media (max-width: 900px) {
+  .rubik-sandbox-body {
+    grid-template-columns: 1fr;
   }
 }
