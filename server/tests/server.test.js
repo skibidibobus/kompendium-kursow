@@ -365,4 +365,70 @@ describe('Backend Auth, Account Generator & Progress Isolation', () => {
     assert.equal(tester.stats.quizzesTaken, 1);
     assert.equal(tester.stats.quizAttempts, 2);
   });
+
+  it('10. Tracks rubik2 & rubik3 progress, leaderboard filtering, and admin course toggles', async () => {
+    const createRes = await fetch(`${baseUrl}/api/admin/users`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${adminToken}`,
+      },
+      body: JSON.stringify({
+        displayName: 'SpeedCuber',
+        allowedCourses: ['probna', 'kurs', 'ustna', 'rubik2', 'rubik3'],
+      }),
+    });
+    assert.equal(createRes.status, 201);
+    const created = await createRes.json();
+    assert.ok(created.user.allowedCourses.includes('rubik2'));
+    assert.ok(created.user.allowedCourses.includes('rubik3'));
+
+    const loginRes = await fetch(`${baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: created.user.username, password: created.plainPassword }),
+    });
+    const loginData = await loginRes.json();
+
+    const saveRes = await fetch(`${baseUrl}/api/progress`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${loginData.token}`,
+      },
+      body: JSON.stringify({
+        progress: {
+          theme: 'dark',
+          activeCourse: 'rubik3',
+          activeLevelByCourse: { probna: 1, kurs: 'dept-01', ustna: 101, rubik2: 'r2-02', rubik3: 'r3-03' },
+          checkedNotes: { 'r2n1-1': true, 'r3n1-1': true, 'r3n1-2': true },
+          cardStatus: { 'r2f1-1': 'known', 'r3f1-1': 'known' },
+          quizScores: { 'r2-01': 6, 'r3-01': 6 },
+        },
+      }),
+    });
+    assert.equal(saveRes.status, 200);
+
+    const lbR3 = await fetch(`${baseUrl}/api/public/leaderboard?course=rubik3`);
+    assert.equal(lbR3.status, 200);
+    const lbR3Data = await lbR3.json();
+    const cuber = lbR3Data.leaderboard.find((u) => u.displayName === 'SpeedCuber');
+    assert.ok(cuber);
+    assert.equal(cuber.stats.notesCount, 2);
+    assert.equal(cuber.stats.knownCards, 1);
+    assert.equal(cuber.stats.quizzesTaken, 1);
+    assert.equal(cuber.stats.xp, 2 * 15 + 1 * 10 + 1 * 80);
+
+    const lockRes = await fetch(`${baseUrl}/api/admin/users/${created.user.id}/courses`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${adminToken}`,
+      },
+      body: JSON.stringify({ allowedCourses: ['rubik3'] }),
+    });
+    assert.equal(lockRes.status, 200);
+    const lockData = await lockRes.json();
+    assert.deepEqual(lockData.user.allowedCourses, ['rubik3']);
+  });
 });

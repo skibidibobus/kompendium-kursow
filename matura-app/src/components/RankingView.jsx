@@ -8,6 +8,8 @@ const RANKING_TABS = [
   { id: 'probna', label: 'Matura Próbna (7h)' },
   { id: 'kurs', label: 'Matura Główna' },
   { id: 'ustna', label: 'Matura Ustna' },
+  { id: 'rubik2', label: 'Kostka 2×2' },
+  { id: 'rubik3', label: 'Kostka 3×3' },
 ];
 
 const THREE_COURSE_CARDS = [

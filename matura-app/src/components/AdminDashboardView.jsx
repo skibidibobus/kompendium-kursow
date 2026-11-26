@@ -23,12 +23,19 @@ import { apiClient } from '../api/client';
 import { LEVELS } from '../data/levels';
 import { KURS_PODSTAWOWY_LEVELS } from '../data/kursPodstawowyLevels';
 import { ORAL_LEVELS } from '../data/oralLevels';
+import { FIZYKA_LEVELS } from '../data/fizyka';
+import { RUBIK2_LEVELS, RUBIK3_LEVELS } from '../data/rubik';
 
 const COURSES_META = [
   { id: 'probna', label: 'Matura Próbna (7h)', shortLabel: 'Sprint 7h', levels: LEVELS },
   { id: 'kurs', label: 'Kurs Główny', shortLabel: 'Kurs Główny', levels: KURS_PODSTAWOWY_LEVELS },
   { id: 'ustna', label: 'Matura Ustna', shortLabel: 'Matura Ustna', levels: ORAL_LEVELS },
+  { id: 'fizyka', label: 'Fizyka (PR)', shortLabel: 'Fizyka PR', levels: FIZYKA_LEVELS },
+  { id: 'rubik2', label: 'Kostka Rubika 2×2', shortLabel: 'Kostka 2×2', levels: RUBIK2_LEVELS },
+  { id: 'rubik3', label: 'Kostka Rubika 3×3', shortLabel: 'Kostka 3×3', levels: RUBIK3_LEVELS },
 ];
+
+const DEFAULT_STUDENT_CREATE_COURSES = ['probna', 'kurs', 'ustna', 'rubik2', 'rubik3'];
 
 const LOG_TYPE_META = {
   login: { label: 'Logowanie', tone: 'ok' },
@@ -138,6 +145,7 @@ export function AdminDashboardView({
   const [newUsername, setNewUsername] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [newDuration, setNewDuration] = useState('14');
+  const [newAllowedCourses, setNewAllowedCourses] = useState(DEFAULT_STUDENT_CREATE_COURSES);
   const [creating, setCreating] = useState(false);
   const [generatedCreds, setGeneratedCreds] = useState(null);
   const [copiedCreds, setCopiedCreds] = useState(false);
@@ -343,6 +351,7 @@ export function AdminDashboardView({
         username: newUsername.trim() || undefined,
         password: newPassword.trim() || undefined,
         durationDays,
+        allowedCourses: newAllowedCourses,
       });
       setGeneratedCreds({
         displayName: res.user?.displayName || newName.trim(),
@@ -354,6 +363,7 @@ export function AdminDashboardView({
       setNewUsername('');
       setNewPassword('');
       setNewDuration('14');
+      setNewAllowedCourses(DEFAULT_STUDENT_CREATE_COURSES);
       setNotice(`Utworzono konto ucznia: ${res.user.displayName}`);
       await loadAllData();
     } catch (err) {
@@ -751,6 +761,28 @@ export function AdminDashboardView({
                 <UserPlus size={15} />
                 <span>{creating ? 'Tworzenie...' : 'Utwórz konto'}</span>
               </button>
+            </div>
+            <div className="course-access-row" style={{ marginTop: 10 }}>
+              <span className="course-access-label">Początkowy dostęp do kursów:</span>
+              {COURSES_META.map((c) => {
+                const enabled = newAllowedCourses.includes(c.id);
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    className={`course-access-pill ${enabled ? 'allowed' : ''}`}
+                    onClick={() =>
+                      setNewAllowedCourses((prev) =>
+                        prev.includes(c.id) ? prev.filter((x) => x !== c.id) : [...prev, c.id]
+                      )
+                    }
+                    aria-pressed={enabled}
+                  >
+                    {enabled ? '✓ ' : '+ '}
+                    {c.shortLabel}
+                  </button>
+                );
+              })}
             </div>
           </form>
 

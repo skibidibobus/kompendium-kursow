@@ -1,12 +1,25 @@
 import { useEffect, useState } from 'react';
-import { BookOpen, Check, CheckCircle2, ChevronDown, ChevronRight, Lock, Maximize2, Minimize2, Moon, RotateCcw, Shield, Sun, Trophy, User, X } from 'lucide-react';
+import { ArrowLeft, BookOpen, Check, CheckCircle2, ChevronDown, ChevronRight, Lock, Maximize2, Minimize2, Moon, RotateCcw, Shield, Sun, Trophy, User, X } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
+import { RubikBrandLogo } from './RubikBrandLogo';
+import { getRubikRank } from '../data/rubik';
+
+const COURSE_BRAND_TITLES = {
+  probna: 'Matura Polski',
+  kurs: 'Matura Polski',
+  ustna: 'Matura Polski',
+  fizyka: 'Matura Fizyka',
+  rubik2: 'Kostka Rubika',
+  rubik3: 'Kostka Rubika',
+};
 
 const COURSE_BRAND_SUBTITLES = {
   ustna: 'Kurs 76 pytań jawnych • CKE 2026–2028',
   kurs: 'Kurs 10 Działów CKE • Formuła 2023',
   probna: 'Sprint 7h • Matura Próbna',
   fizyka: 'Matura Rozszerzona • 13 Działów CKE',
+  rubik2: 'Ścieżka 2×2 • Od zera do Sub-10s',
+  rubik3: 'Ścieżka 3×3 • Od zera do Sub-20s',
 };
 
 export function Sidebar({
@@ -56,6 +69,8 @@ export function Sidebar({
 
   const totalLevels = levels?.length || 0;
   const progressPct = totalLevels > 0 ? Math.round((completedLevelsCount / totalLevels) * 100) : 0;
+  const isRubikCourse = activeCourse === 'rubik2' || activeCourse === 'rubik3';
+  const rubikRank = isRubikCourse ? getRubikRank(activeCourse, completedLevelsCount) : null;
 
   return (
     <aside className={mobileOpen ? 'sidebar mobile-open' : 'sidebar'}>
@@ -69,10 +84,10 @@ export function Sidebar({
           }}
           title="Przejdź do strony głównej"
         >
-          <BrandLogo size={34} />
+          {isRubikCourse ? <RubikBrandLogo size={34} /> : <BrandLogo size={34} />}
           <div>
             <div className="brand-title">
-              {activeCourse === 'fizyka' ? 'Matura Fizyka' : 'Matura Polski'}
+              {COURSE_BRAND_TITLES[activeCourse] || 'Matura Polski'}
             </div>
             <div className="brand-sub">
               {COURSE_BRAND_SUBTITLES[activeCourse] || COURSE_BRAND_SUBTITLES.probna}
@@ -139,72 +154,137 @@ export function Sidebar({
         </button>
       )}
 
-      <div className="subject-switcher" role="navigation" aria-label="Wybór przedmiotu">
-        <button
-          type="button"
-          className={`subject-tab ${activeCourse !== 'fizyka' ? 'active' : ''}`}
-          onClick={() => {
-            if (activeCourse === 'fizyka') onSelectCourse('kurs');
-          }}
-        >
-          Język Polski
-        </button>
-        <button
-          type="button"
-          className={`subject-tab ${activeCourse === 'fizyka' ? 'active' : ''} ${
-            !allowedCourses.includes('fizyka') ? 'locked' : ''
-          }`}
-          onClick={() => onSelectCourse('fizyka')}
-        >
-          {!allowedCourses.includes('fizyka') && <Lock size={11} style={{ marginRight: 4 }} />}
-          Fizyka (PR)
-        </button>
-      </div>
+      {isRubikCourse ? (
+        <>
+          {onOpenWelcome && (
+            <button
+              type="button"
+              className="rubik-back-home-btn"
+              onClick={() => {
+                onCloseMobile?.();
+                onOpenWelcome();
+              }}
+            >
+              <ArrowLeft size={14} />
+              <span>Strona główna / Przedmioty Maturalne</span>
+            </button>
+          )}
 
-      {activeCourse !== 'fizyka' ? (
-        <div className="course-switcher" role="tablist" aria-label="Wybór kursu">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeCourse === 'probna'}
-            className={`course-tab ${activeCourse === 'probna' ? 'active' : ''} ${
-              !allowedCourses.includes('probna') ? 'locked' : ''
-            }`}
-            onClick={() => onSelectCourse('probna')}
-          >
-            {!allowedCourses.includes('probna') && <Lock size={11} style={{ marginRight: 3 }} />}
-            Matura Próbna
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeCourse === 'kurs'}
-            className={`course-tab ${activeCourse === 'kurs' ? 'active' : ''} ${
-              !allowedCourses.includes('kurs') ? 'locked' : ''
-            }`}
-            onClick={() => onSelectCourse('kurs')}
-          >
-            {!allowedCourses.includes('kurs') && <Lock size={11} style={{ marginRight: 3 }} />}
-            Kurs Główny
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeCourse === 'ustna'}
-            className={`course-tab ${activeCourse === 'ustna' ? 'active' : ''} ${
-              !allowedCourses.includes('ustna') ? 'locked' : ''
-            }`}
-            onClick={() => onSelectCourse('ustna')}
-          >
-            {!allowedCourses.includes('ustna') && <Lock size={11} style={{ marginRight: 3 }} />}
-            Matura Ustna
-          </button>
-        </div>
+          <div className="rubik-category-switcher" role="tablist" aria-label="Wybór kategorii kostki">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeCourse === 'rubik2'}
+              className={`rubik-cat-tab ${activeCourse === 'rubik2' ? 'active' : ''}`}
+              onClick={() => onSelectCourse('rubik2')}
+            >
+              <span>Kostka 2×2</span>
+              <small>Cel: &lt; 10s</small>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeCourse === 'rubik3'}
+              className={`rubik-cat-tab ${activeCourse === 'rubik3' ? 'active' : ''}`}
+              onClick={() => onSelectCourse('rubik3')}
+            >
+              <span>Kostka 3×3</span>
+              <small>Cel: &lt; 20s</small>
+            </button>
+          </div>
+
+          {rubikRank && (
+            <div className="rubik-rank-banner">
+              <div className="rubik-wca-stripe" aria-hidden="true" />
+              <div className="rubik-rank-row">
+                <span>Ranga: <strong style={{ color: rubikRank.color }}>{rubikRank.title}</strong></span>
+                <span className="rubik-rank-target">{rubikRank.target}</span>
+              </div>
+              {rubikRank.nextRank && (
+                <div className="rubik-rank-next">
+                  Następna ranga: {rubikRank.nextRank}
+                </div>
+              )}
+            </div>
+          )}
+        </>
       ) : (
-        <div className="physics-course-banner">
-          <span>Od 0 do 100% • Maj 2027</span>
-          <span>Zadania: arkusze.pl</span>
-        </div>
+        <>
+          <div className="subject-switcher" role="navigation" aria-label="Wybór przedmiotu">
+            <button
+              type="button"
+              className={`subject-tab ${activeCourse !== 'fizyka' ? 'active' : ''}`}
+              onClick={() => {
+                if (activeCourse === 'fizyka') onSelectCourse('kurs');
+              }}
+            >
+              Język Polski
+            </button>
+            <button
+              type="button"
+              className={`subject-tab ${activeCourse === 'fizyka' ? 'active' : ''} ${
+                !allowedCourses.includes('fizyka') ? 'locked' : ''
+              }`}
+              onClick={() => onSelectCourse('fizyka')}
+            >
+              {!allowedCourses.includes('fizyka') && <Lock size={11} style={{ marginRight: 4 }} />}
+              Fizyka (PR)
+            </button>
+            <button
+              type="button"
+              className="subject-tab"
+              onClick={() => onSelectCourse('rubik3')}
+            >
+              Kostka Rubika
+            </button>
+          </div>
+
+          {activeCourse !== 'fizyka' ? (
+            <div className="course-switcher" role="tablist" aria-label="Wybór kursu">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeCourse === 'probna'}
+                className={`course-tab ${activeCourse === 'probna' ? 'active' : ''} ${
+                  !allowedCourses.includes('probna') ? 'locked' : ''
+                }`}
+                onClick={() => onSelectCourse('probna')}
+              >
+                {!allowedCourses.includes('probna') && <Lock size={11} style={{ marginRight: 3 }} />}
+                Matura Próbna
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeCourse === 'kurs'}
+                className={`course-tab ${activeCourse === 'kurs' ? 'active' : ''} ${
+                  !allowedCourses.includes('kurs') ? 'locked' : ''
+                }`}
+                onClick={() => onSelectCourse('kurs')}
+              >
+                {!allowedCourses.includes('kurs') && <Lock size={11} style={{ marginRight: 3 }} />}
+                Kurs Główny
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeCourse === 'ustna'}
+                className={`course-tab ${activeCourse === 'ustna' ? 'active' : ''} ${
+                  !allowedCourses.includes('ustna') ? 'locked' : ''
+                }`}
+                onClick={() => onSelectCourse('ustna')}
+              >
+                {!allowedCourses.includes('ustna') && <Lock size={11} style={{ marginRight: 3 }} />}
+                Matura Ustna
+              </button>
+            </div>
+          ) : (
+            <div className="physics-course-banner">
+              <span>Od 0 do 100% • Maj 2027</span>
+              <span>Zadania: arkusze.pl</span>
+            </div>
+          )}
+        </>
       )}
 
       {onToggleRankingMode && (

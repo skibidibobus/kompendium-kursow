@@ -1,10 +1,13 @@
 import { PHYSICS_DIAGRAMS } from '../data/fizyka/diagrams';
+import { RUBIK_DIAGRAMS } from '../data/rubik/diagrams';
+
+const ALL_DIAGRAMS = { ...PHYSICS_DIAGRAMS, ...RUBIK_DIAGRAMS };
 
 /**
- * Renders vector SVG physics diagrams that adapt to light/dark themes via CSS variables.
+ * Renders vector SVG diagrams (Physics & Rubik) that adapt to light/dark themes via CSS variables.
  */
 export function DiagramRenderer({ svgId, title, caption, alt }) {
-  const renderSvg = PHYSICS_DIAGRAMS[svgId];
+  const renderSvg = ALL_DIAGRAMS[svgId];
 
   return (
     <figure className="diagram-card">

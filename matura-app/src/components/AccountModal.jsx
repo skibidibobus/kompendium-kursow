@@ -32,12 +32,18 @@ const ALL_COURSES_LIST = [
   { id: 'probna', label: 'Sprint 7h' },
   { id: 'kurs', label: 'Kurs Główny' },
   { id: 'ustna', label: 'Matura Ustna' },
+  { id: 'fizyka', label: 'Fizyka (PR)' },
+  { id: 'rubik2', label: 'Kostka 2×2' },
+  { id: 'rubik3', label: 'Kostka 3×3' },
 ];
 
 const COURSE_LABELS = {
   probna: 'Sprint 7h',
   kurs: 'Kurs Główny',
   ustna: 'Matura Ustna',
+  fizyka: 'Fizyka (PR)',
+  rubik2: 'Kostka 2×2',
+  rubik3: 'Kostka 3×3',
 };
 
 function formatDateTime(iso) {

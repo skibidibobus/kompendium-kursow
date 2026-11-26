@@ -3,7 +3,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { hashPassword } from './auth.js';
 
-export const ALL_COURSES = ['probna', 'kurs', 'ustna', 'fizyka'];
+export const ALL_COURSES = ['probna', 'kurs', 'ustna', 'fizyka', 'rubik2', 'rubik3'];
 export const DEFAULT_STUDENT_COURSES = ['probna', 'kurs', 'ustna'];
 const LEGACY_FULL_ACCESS_USERNAMES = new Set(['dominik-3607', 'blanka-6113', 'hubert-9626']);
 
@@ -121,6 +121,8 @@ export const DEFAULT_PROGRESS = {
     ustna: 101,
     kurs: 'dept-01',
     fizyka: 'phys-01',
+    rubik2: 'r2-01',
+    rubik3: 'r3-01',
   },
   checkedNotes: {},
   completedTasks: {},
@@ -134,7 +136,7 @@ export function sanitizeProgress(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     return structuredClone(DEFAULT_PROGRESS);
   }
-  const validCourses = ['probna', 'kurs', 'ustna', 'fizyka'];
+  const validCourses = ALL_COURSES;
   const validThemes = ['dark', 'light'];
   const savedLevels =
     raw.activeLevelByCourse && typeof raw.activeLevelByCourse === 'object' && !Array.isArray(raw.activeLevelByCourse)
@@ -149,6 +151,8 @@ export function sanitizeProgress(raw) {
       ustna: savedLevels.ustna ?? 101,
       kurs: savedLevels.kurs ?? 'dept-01',
       fizyka: savedLevels.fizyka ?? 'phys-01',
+      rubik2: savedLevels.rubik2 ?? 'r2-01',
+      rubik3: savedLevels.rubik3 ?? 'r3-01',
     },
     checkedNotes:
       raw.checkedNotes && typeof raw.checkedNotes === 'object' && !Array.isArray(raw.checkedNotes)
@@ -182,6 +186,8 @@ const MAX_LOGS = 300;
 
 function classifyNoteCourse(noteId) {
   const id = String(noteId || '');
+  if (id.startsWith('r2n')) return 'rubik2';
+  if (id.startsWith('r3n')) return 'rubik3';
   if (id.startsWith('pn')) return 'fizyka';
   if (id.startsWith('kn')) return 'kurs';
   if (id.startsWith('u')) return 'ustna';
@@ -190,6 +196,8 @@ function classifyNoteCourse(noteId) {
 
 function classifyCardCourse(cardId) {
   const id = String(cardId || '');
+  if (id.startsWith('r2f')) return 'rubik2';
+  if (id.startsWith('r3f')) return 'rubik3';
   if (id.startsWith('pf')) return 'fizyka';
   if (id.startsWith('kf')) return 'kurs';
   if (id.startsWith('uf')) return 'ustna';
@@ -198,6 +206,8 @@ function classifyCardCourse(cardId) {
 
 function classifyQuizCourse(quizKey) {
   const key = String(quizKey || '');
+  if (key.startsWith('r2-')) return 'rubik2';
+  if (key.startsWith('r3-')) return 'rubik3';
   if (key.startsWith('phys-')) return 'fizyka';
   if (key.startsWith('dept-')) return 'kurs';
   const num = Number(key);
@@ -207,12 +217,10 @@ function classifyQuizCourse(quizKey) {
 
 export function computeProgressStats(progress) {
   const p = progress || DEFAULT_PROGRESS;
-  const byCourse = {
-    probna: { notesCount: 0, knownCards: 0, reviewCards: 0, quizzesTaken: 0, quizAttempts: 0, xp: 0 },
-    kurs: { notesCount: 0, knownCards: 0, reviewCards: 0, quizzesTaken: 0, quizAttempts: 0, xp: 0 },
-    ustna: { notesCount: 0, knownCards: 0, reviewCards: 0, quizzesTaken: 0, quizAttempts: 0, xp: 0 },
-    fizyka: { notesCount: 0, knownCards: 0, reviewCards: 0, quizzesTaken: 0, quizAttempts: 0, xp: 0 },
-  };
+  const byCourse = {};
+  for (const c of ALL_COURSES) {
+    byCourse[c] = { notesCount: 0, knownCards: 0, reviewCards: 0, quizzesTaken: 0, quizAttempts: 0, xp: 0 };
+  }
 
   for (const [noteId, done] of Object.entries(p.checkedNotes || {})) {
     if (!done) continue;
@@ -236,22 +244,23 @@ export function computeProgressStats(progress) {
     }
   }
 
-  for (const c of ['probna', 'kurs', 'ustna', 'fizyka']) {
+  let notesCount = 0;
+  let knownCards = 0;
+  let reviewCards = 0;
+  let quizzesTaken = 0;
+  let quizAttempts = 0;
+
+  for (const c of ALL_COURSES) {
     const s = byCourse[c];
     s.quizAttempts = Math.max(s.quizzesTaken, s.quizAttempts);
     s.xp = s.notesCount * 15 + s.knownCards * 10 + s.quizzesTaken * 80;
+    notesCount += s.notesCount;
+    knownCards += s.knownCards;
+    reviewCards += s.reviewCards;
+    quizzesTaken += s.quizzesTaken;
+    quizAttempts += s.quizAttempts;
   }
 
-  const notesCount =
-    byCourse.probna.notesCount + byCourse.kurs.notesCount + byCourse.ustna.notesCount + byCourse.fizyka.notesCount;
-  const knownCards =
-    byCourse.probna.knownCards + byCourse.kurs.knownCards + byCourse.ustna.knownCards + byCourse.fizyka.knownCards;
-  const reviewCards =
-    byCourse.probna.reviewCards + byCourse.kurs.reviewCards + byCourse.ustna.reviewCards + byCourse.fizyka.reviewCards;
-  const quizzesTaken =
-    byCourse.probna.quizzesTaken + byCourse.kurs.quizzesTaken + byCourse.ustna.quizzesTaken + byCourse.fizyka.quizzesTaken;
-  const quizAttempts =
-    byCourse.probna.quizAttempts + byCourse.kurs.quizAttempts + byCourse.ustna.quizAttempts + byCourse.fizyka.quizAttempts;
   const xp = notesCount * 15 + knownCards * 10 + quizzesTaken * 80;
 
   return {
@@ -527,7 +536,7 @@ export class JsonStore {
   }
 
   getPublicLeaderboard(course = 'all') {
-    const validCourse = ['probna', 'kurs', 'ustna'].includes(course) ? course : 'all';
+    const validCourse = ALL_COURSES.includes(course) ? course : 'all';
     const students = this.data.users
       .filter((u) => u.role !== 'admin')
       .map((u) => {

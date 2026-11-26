@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
+  Box,
   CheckCircle2,
+  GraduationCap,
   Layers,
   LogIn,
   LogOut,
@@ -10,11 +12,15 @@ import {
   Moon,
   Sparkles,
   Sun,
+  Timer,
   Trophy,
   Zap,
 } from 'lucide-react';
 import { apiClient } from '../api/client';
 import { BrandLogo } from './BrandLogo';
+import { RubikBrandLogo } from './RubikBrandLogo';
+import { RubikCubeSvg } from './RubikCubeSvg';
+import { applyAlgorithm, createSolvedCube } from '../data/rubik/cubeEngine';
 
 const COURSE_CARDS = [
   {
@@ -55,7 +61,13 @@ export function WelcomePage({
   onLogout,
   onEnterGuest,
   onOpenRanking,
+  onEnterRubik = null,
+  onEnterMatura = null,
 }) {
+  const previewCube = useMemo(
+    () => applyAlgorithm(createSolvedCube(3), "R U R' U' F'"),
+    []
+  );
   const [authTab, setAuthTab] = useState('login'); // 'login' | 'trial'
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -105,8 +117,8 @@ export function WelcomePage({
         <div className="welcome-brand">
           <BrandLogo size={38} />
           <div>
-            <strong>Matura z Polskiego</strong>
-            <span>Formuła 2023 • CKE 2026–2028</span>
+            <strong>SkibidiBobus • Platforma Nauki</strong>
+            <span>Matura CKE 2026–2028 &amp; Akademia Kostki Rubika</span>
           </div>
         </div>
 
@@ -128,6 +140,114 @@ export function WelcomePage({
       </header>
 
       <main className="welcome-main">
+        <section className="welcome-worlds-section" aria-label="Wybór ścieżki nauki">
+          <div className="welcome-section-head" style={{ marginBottom: 18 }}>
+            <h2>Wybierz swój dział na dziś</h2>
+            <p>Osobna podstrona speedcubingu 2×2 i 3×3 albo komplet kursów maturalnych.</p>
+          </div>
+
+          <div className="welcome-worlds-grid">
+            <article className="welcome-world-card welcome-world-rubik">
+              <div className="welcome-world-rubik-bar" aria-hidden="true" />
+              <div className="welcome-world-top">
+                <div className="welcome-world-brand">
+                  <RubikBrandLogo size={42} />
+                  <div>
+                    <span className="note-badge rubik-badge">Podstrona • Bez logowania</span>
+                    <h3>Akademia Kostki Rubika</h3>
+                  </div>
+                </div>
+                <div className="welcome-world-cube-mini" aria-hidden="true">
+                  <RubikCubeSvg cube={previewCube} view="iso" sizePx={104} />
+                </div>
+              </div>
+
+              <p className="welcome-world-desc">
+                Od zera do <strong>Sub-10s na 2×2</strong> i <strong>Sub-20s na 3×3</strong>.
+                Notacja, metoda LBL, Ortega (7 OLL + 5 PBL), F2L, 2-Look OLL/PLL, interaktywne
+                scramble w 3D oraz wbudowany Stoper WCA.
+              </p>
+
+              <div className="welcome-world-pills">
+                <span><Box size={13} /> 14 Poziomów + Rangi</span>
+                <span><Timer size={13} /> Stoper WCA (PB / Ao5)</span>
+                <span><Sparkles size={13} /> Scramble do każdej sytuacji</span>
+              </div>
+
+              <div className="welcome-world-actions">
+                <button
+                  type="button"
+                  className="primary-btn rubik-cta-btn"
+                  onClick={() => (onEnterRubik ? onEnterRubik('rubik3') : onEnterGuest?.())}
+                >
+                  Start Kostka 3×3 (Cel: &lt; 20s)
+                  <ArrowRight size={16} />
+                </button>
+                <button
+                  type="button"
+                  className="secondary-btn"
+                  onClick={() => (onEnterRubik ? onEnterRubik('rubik2') : onEnterGuest?.())}
+                >
+                  Start Kostka 2×2 (Cel: &lt; 10s)
+                  <ArrowRight size={15} />
+                </button>
+              </div>
+            </article>
+
+            <article className="welcome-world-card welcome-world-matura">
+              <div className="welcome-world-top">
+                <div className="welcome-world-brand">
+                  <BrandLogo size={42} />
+                  <div>
+                    <span className="note-badge">CKE Formuła 2023</span>
+                    <h3>Przedmioty Maturalne</h3>
+                  </div>
+                </div>
+              </div>
+
+              <p className="welcome-world-desc">
+                Kompletne kursy do matury z <strong>Języka Polskiego</strong> (Sprint 7h, Kurs
+                Główny, Matura Ustna) oraz <strong>Fizyki Rozszerzonej</strong> z zadaniami CKE,
+                fiszkami i sprawdzianami na czas.
+              </p>
+
+              <div className="welcome-world-pills">
+                <span><BookOpen size={13} /> Polski PP + Ustna</span>
+                <span><Zap size={13} /> Fizyka PR + CKE</span>
+                <span><Trophy size={13} /> Ranking Top 10</span>
+              </div>
+
+              <div className="welcome-world-actions">
+                <button
+                  type="button"
+                  className="primary-btn"
+                  onClick={() => {
+                    if (onEnterMatura) {
+                      onEnterMatura();
+                    } else if (authUser && onReturnToCourse) {
+                      onReturnToCourse();
+                    } else {
+                      onEnterGuest?.();
+                    }
+                  }}
+                >
+                  <GraduationCap size={16} />
+                  Otwórz Przedmioty Maturalne
+                  <ArrowRight size={16} />
+                </button>
+                <button
+                  type="button"
+                  className="secondary-btn"
+                  onClick={onOpenRanking}
+                >
+                  <Trophy size={15} />
+                  Zobacz Rankingi
+                </button>
+              </div>
+            </article>
+          </div>
+        </section>
+
         <section className="welcome-hero">
           <div className="welcome-hero-copy">
             <div className="welcome-kicker">

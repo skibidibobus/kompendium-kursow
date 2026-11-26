@@ -1,0 +1,218 @@
+import { invertAlgorithm } from '../cubeEngine.js';
+
+export const r302LblF2l = {
+  id: 'r3-02',
+  displayNum: 2,
+  code: 'POZIOM 2 • SUB-90s',
+  title: 'Metoda Podstawowa (LBL) — Krzyż i Pierwsze 2 Warstwy',
+  subtitle: 'Biały krzyż bez zgadywania, białe narożniki i 2 algorytmy na krawędzie środkowej warstwy',
+  duration: '50 min • Poziom 2/8',
+  xp: 260,
+  targetTime: 'Cel poziomu: F2L w LBL < 45s',
+
+  notes: [
+    {
+      id: 'r3n2-1',
+      title: 'Krok 1: Biały Krzyż (metoda „Stokrotki” dla zupełnych początkujących)',
+      badge: 'Etap 1/7 LBL',
+      intro:
+        'Pierwszy krok w ułożeniu kostki 3×3 to **Biały Krzyż** na białej ścianie — ale uwaga! Każda biała krawędź musi też pasować swoim drugim kolorem do **bocznego centrum** (np. zielony do zielonego centrum).',
+      blocks: [
+        {
+          type: 'prose',
+          heading: 'Jak zrobić Stokrotkę w 15 sekund (100% skuteczności)?',
+          paragraphs: [
+            '**1. Zrób Stokrotkę na górze:** Trzymaj **Żółte centrum na górze**. Zbierz wszystkie **4 białe krawędzie** dookoła żółtego centrum (jak płatki wokół żółtego środka). Nie przejmuj się jeszcze bokami!',
+            '**2. Jeśli biała krawędź jest na „równiku” i nie chce wejść na górę:** przekręć górę `U`, żeby zrobić jej wolne miejsce, i wjedź nią jednym ruchem `R` lub `L\'`.',
+            '**3. Zjedź płatkami na dół (Biały Krzyż):** Wybierz dowolną białą krawędź na górze, sprawdź jej **boczny kolor** (np. Zielony), kręć górną warstwą `U`, aż połączy się z Zielonym centrum — i zrób **`F2`** (180° w dół). Powtórz dla wszystkich 4 płatków. Biały Krzyż na dole GOTOWY!',
+          ],
+        },
+        {
+          type: 'callout',
+          variant: 'emerald',
+          title: 'Ważny nawyk: Krzyż od razu na DOLE!',
+          items: [
+            'Wiele poradników każe układać biały krzyż na górze, a potem odwracać kostkę. My od razu uczymy **Stokrotki na górze → F2 na dół**, dzięki czemu kończysz z białym krzyżem **na dole** i żółtym centrum na górze!',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'r3n2-2',
+      title: 'Krok 2: Białe Narożniki (1. warstwa gotowa)',
+      badge: 'Etap 2/7 LBL',
+      intro:
+        'Gdy Biały Krzyż leży na dole, wstawiamy 4 białe narożniki między ich odpowiednie centra. Robimy to dokładnie tak samo jak na 2×2 — samym **Sexy Movem (`R U R\' U\'`)**!',
+      blocks: [
+        {
+          type: 'prose',
+          heading: '3 proste kroki na każdy biały narożnik:',
+          paragraphs: [
+            '1. Znajdź w górnej warstwie narożnik z białym kolorem. Sprawdź jego **2 pozostałe kolory** (np. Zielony i Pomarańczowy).',
+            '2. Obracaj górną warstwę `U`, aż narożnik znajdzie się dokładnie NAD miejscem między Zielonym a Pomarańczowym centrum (w prawym przednim górnym rogu `UFR`).',
+            '3. Powtarzaj **`R U R\' U\'`** (1, 3 lub 5 razy), aż narożnik wskoczy białym na dół i idealnie zgra się kolorami z centrami!',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'r3n2-3',
+      title: 'Krok 3: Krawędzie 2. warstwy (Prawo lub Lewo)',
+      badge: 'Etap 3/7 LBL',
+      intro:
+        'Pierwsza (dolna) warstwa gotowa! Teraz wypełniamy **4 krawędzie środkowej warstwy** — czyli wszystkie krawędzie na górze, które **NIE mają żółtego koloru**.',
+      blocks: [
+        {
+          type: 'rubik-case',
+          id: 'r3c2-edge-right',
+          size: 3,
+          title: 'Krawędź w PRAWO (U R U\' R\' U\' F\' U F)',
+          badge: '2. warstwa • Prawo',
+          targetTime: '< 2.0s',
+          recognition: 'Dopasuj kolor przedniej naklejki krawędzi do przedniego centrum (np. Zielony do Zielonego), a górny kolor (Pomarańczowy) ma trafić w PRAWO!',
+          setup: invertAlgorithm("U R U' R' U' F' U F"),
+          alg: "U R U' R' U' F' U F",
+          fingertrick: 'Odsuń krawędź w lewo (`U`), zrób Sexy Move prawą ręką, przekręć do przodu (`U\' F\' U F`)!',
+          memoryHook: 'Chce iść w PRAWO → uciekaj w LEWO (`U`), zrób prawy Sexy, wstaw biały róg z przodu!',
+        },
+        {
+          type: 'rubik-case',
+          id: 'r3c2-edge-left',
+          size: 3,
+          title: 'Krawędź w LEWO (U\' L\' U L U F U\' F\')',
+          badge: '2. warstwa • Lewo',
+          targetTime: '< 2.2s',
+          recognition: 'Przednia naklejka pasuje do centrum (Zielony), a górny kolor (Czerwony) ma trafić w LEWO!',
+          setup: invertAlgorithm("U' L' U L U F U' F'"),
+          alg: "U' L' U L U F U' F'",
+          fingertrick: 'Dokładne lustro w lewo: uciekasz w prawo (`U\'`), robisz Left Sexy (`L\' U\' L U`), domykasz przodem (`U F U\' F\'`)!',
+          memoryHook: 'Chce iść w LEWO → uciekaj w PRAWO (`U\'`), zrób lewy Sexy, wstaw biały róg!',
+        },
+        {
+          type: 'callout',
+          variant: 'amber',
+          title: 'Co jeśli na górze same żółte krawędzie, a 2. warstwa nadal niegotowa?',
+          items: [
+            'To znaczy, że szukana krawędź utknęła w złym miejscu (lub obrócona) w 2. warstwie!',
+            'Wstaw w jej miejsce dowolną „śmieciową” żółtą krawędź używając algorytmu w PRAWO — w ten sposób **wybijesz** właściwą krawędź na górę!',
+          ],
+        },
+      ],
+    },
+  ],
+
+  flashcards: [
+    { id: 'r3f2-1', front: 'Na czym polega metoda „Stokrotki” przy układaniu Białego Krzyża?', back: 'Zbierasz 4 białe krawędzie wokół żółtego centrum, dopasowujesz ich boczne kolory do centrów i zjeżdżasz każdą ruchem F2 na dół.', category: 'krzyż' },
+    { id: 'r3f2-2', front: 'Czego NIGDY nie mogą mieć krawędzie wstawiane do 2. warstwy?', back: 'Żółtego koloru (żółte krawędzie należą do górnej warstwy).', category: 'lbl' },
+    { id: 'r3f2-3', front: 'Algorytm: Krawędź z F-U idzie w PRAWO (do F-R)', back: 'U R U\' R\' U\' F\' U F', hint: 'Ucieknij w lewo (U), prawy Sexy, F\' U F', category: 'lbl' },
+    { id: 'r3f2-4', front: 'Algorytm: Krawędź z F-U idzie w LEWO (do F-L)', back: 'U\' L\' U L U F U\' F\'', hint: 'Ucieknij w prawo (U\'), lewy Sexy, F U\' F\'', category: 'lbl' },
+    { id: 'r3f2-5', front: 'Co zrobić, gdy krawędź do 2. warstwy jest uwięziona w 2. warstwie na złym miejscu?', back: 'Wykonać algorytm w PRAWO (lub LEWO), żeby włożyć tam dowolną krawędź z góry i wybić uwięzioną krawędź na górną warstwę.', category: 'lbl' },
+    { id: 'r3f2-6', front: 'W jakiej pozycji trzymamy biały narożnik przed serią Sexy Move\'ów?', back: 'W prawym przednim górnym rogu (UFR), dokładnie nad jego docelowym miejscem między właściwymi centrami.', category: 'lbl' },
+    { id: 'r3f2-7', front: 'Jaki pierwszy ruch robisz, gdy krawędź 2. warstwy ma iść w PRAWO?', back: 'U (odsuwasz ją w przeciwną stronę — w lewo!).', category: 'pamięć' },
+  ],
+
+  quiz: [
+    {
+      id: 'r3q2-1',
+      q: 'Kiedy biały krzyż na kostce 3×3 jest ułożony POPRAWNIE?',
+      options: [
+        'Gdy na białej ścianie widać kształt plusa, niezależnie od kolorów po bokach',
+        'Gdy wszystkie 4 białe krawędzie tworzą plusa ORAZ ich boczne kolory zgadzają się z 4 bocznymi centrami',
+        'Gdy na białej ścianie są same narożniki',
+        'Gdy żółty krzyż jest na dole',
+      ],
+      correct: 1,
+      explanation: 'Krzyż jest poprawny tylko wtedy, gdy każda z 4 białych krawędzi pasuje też drugim kolorem do swojego bocznego centrum.',
+    },
+    {
+      id: 'r3q2-2',
+      q: 'Skąd wiesz, że danej krawędzi na górnej warstwie NIE wstawiasz w 2. warstwę?',
+      options: ['Ma biały kolor', 'Ma żółty kolor', 'Ma zielony kolor', 'Leży obok narożnika'],
+      correct: 1,
+      explanation: 'Górne centrum jest żółte, więc każda krawędź z żółtym kolorem należy do 3. (górnej) warstwy, a nie do środkowej.',
+    },
+    {
+      id: 'r3q2-3',
+      q: 'Dopasowałeś krawędź z góry do przedniego centrum i widzisz, że ma trafić w PRAWO. Od jakiego ruchu zaczynasz algorytm?',
+      options: ['U\' (w prawo)', 'U (odsuwasz ją w lewo)', 'R2', 'F2'],
+      correct: 1,
+      explanation: 'Zasada „ucieczki”: jeśli krawędź idzie w prawo, najpierw odsuwasz ją w lewo ruchem U (U R U\' R\' U\' F\' U F).',
+    },
+    {
+      id: 'r3q2-4',
+      q: 'Który algorytm wstawia krawędź z przodu-góry do LEWEJ szczeliny 2. warstwy?',
+      options: ["U R U' R' U' F' U F", "U' L' U L U F U' F'", "R U R' U R U2 R'", "F R U R' U' F'"],
+      correct: 1,
+      explanation: 'Dla lewej strony używamy lustrzanego odbicia: U\' L\' U L U F U\' F\'.',
+    },
+    {
+      id: 'r3q2-5',
+      q: 'Wstawiasz biały narożnik za pomocą Sexy Move (R U R\' U\'). Ile maksymalnie powtórzeń potrzebujesz?',
+      options: ['1, 3 lub 5 (zawsze nieparzystą liczbę)', 'Zawsze 6', '10 razy', '2 albo 4'],
+      correct: 0,
+      explanation: 'W zależności od tego, gdzie patrzy biała naklejka (prawo = 1×, góra = 3×, przód = 5× — choć szybciej zrobić odwrócony trigger U R U\' R\').',
+    },
+    {
+      id: 'r3q2-6',
+      q: 'Co robisz, gdy w 2. warstwie krawędź siedzi w dobrym miejscu, ale jest odwrócona kolorami na odwrót?',
+      options: ['Wyciągasz ją fizycznie palcami', 'Wstawiasz na jej miejsce inną krawędź z góry (wybijasz ją na górę), a potem wkładasz poprawnie', 'Kręcisz D2', 'Przechodzisz od razu do żółtego krzyża'],
+      correct: 1,
+      explanation: 'Wykonanie algorytmu wstawienia z góry „wypycha” błędną lub obróconą krawędź z 2. warstwy na górę.',
+    },
+  ],
+
+  drills: [
+    {
+      id: 'r3d2-1',
+      size: 3,
+      title: 'Drill 1: Biały narożnik w 3 ruchy (R U R\')',
+      badge: '1. warstwa',
+      targetTime: '< 0.6s',
+      goalCheck: 'solved',
+      recognition: 'Biały narożnik w UFR patrzy w prawo (R).',
+      setup: invertAlgorithm("R U R'"),
+      alg: "R U R'",
+      fingertrick: 'Szybkie R U R\' jednym ruchem nadgarstka i palca.',
+      memoryHook: '3 ruchy zamiast 5× Sexy Move!',
+    },
+    {
+      id: 'r3d2-2',
+      size: 3,
+      title: 'Drill 2: Biały narożnik z przodu (U R U\' R\')',
+      badge: '1. warstwa',
+      targetTime: '< 0.8s',
+      goalCheck: 'solved',
+      recognition: 'Biały narożnik w UFR patrzy w przód (F).',
+      setup: invertAlgorithm("U R U' R'"),
+      alg: "U R U' R'",
+      fingertrick: 'U prawym wskazującym → R → U\' lewym wskazującym → R\'.',
+      memoryHook: 'Oszczędzasz aż 16 ruchów względem 5× Sexy Move!',
+    },
+    {
+      id: 'r3d2-3',
+      size: 3,
+      title: 'Drill 3: Krawędź 2. warstwy w PRAWO',
+      badge: '2. warstwa',
+      targetTime: '< 2.0s',
+      goalCheck: 'solved',
+      recognition: 'Zielono-pomarańczowa krawędź nad zielonym centrum idzie w prawo (między zielone a pomarańczowe).',
+      setup: invertAlgorithm("U R U' R' U' F' U F"),
+      alg: "U R U' R' U' F' U F",
+      fingertrick: 'Bez puszczania kostki: F\' zrobisz prawym kciukiem, F prawym wskazującym.',
+      memoryHook: 'Ucieczka w lewo + prawy Sexy + F\' U F.',
+    },
+    {
+      id: 'r3d2-4',
+      size: 3,
+      title: 'Drill 4: Krawędź 2. warstwy w LEWO',
+      badge: '2. warstwa',
+      targetTime: '< 2.2s',
+      goalCheck: 'solved',
+      recognition: 'Zielono-czerwona krawędź nad zielonym centrum idzie w lewo.',
+      setup: invertAlgorithm("U' L' U L U F U' F'"),
+      alg: "U' L' U L U F U' F'",
+      fingertrick: 'U\' lewym wskazującym, F lewym wskazującym albo prawym od góry.',
+      memoryHook: 'Ucieczka w prawo + lewy Sexy + F U\' F\'.',
+    },
+  ],
+};

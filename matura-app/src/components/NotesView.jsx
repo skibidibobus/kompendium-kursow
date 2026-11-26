@@ -1,7 +1,9 @@
 import { useState } from 'react';
-import { Check, ArrowLeft, ArrowRight, ChevronDown, ChevronUp, Sparkles, BookOpen } from 'lucide-react';
+import { Check, ArrowLeft, ArrowRight, ChevronDown, ChevronUp, Sparkles, BookOpen, Target } from 'lucide-react';
 import { MathText } from './MathText';
 import { DiagramRenderer } from './DiagramRenderer';
+import { CkeTaskCard } from './CkeTaskCard';
+import { RubikCaseLab } from './RubikCaseLab';
 
 export function NotesView({
   level,
@@ -10,8 +12,11 @@ export function NotesView({
   onGoToFlashcards,
   activeNoteId = null,
   onSelectNoteId,
+  completedTasks = {},
+  onToggleTask,
 }) {
   const [expandedCards, setExpandedCards] = useState({});
+  const [expandedTopicTasks, setExpandedTopicTasks] = useState({});
 
   const toggleCard = (cardKey) => {
     setExpandedCards((prev) => ({ ...prev, [cardKey]: !prev[cardKey] }));
@@ -35,6 +40,14 @@ export function NotesView({
   };
 
   const notes = level?.notes || [];
+  const examTasks = level?.examTasks || [];
+  const tasksByTopic = {};
+  examTasks.forEach((t) => {
+    if (t.topicId) {
+      if (!tasksByTopic[t.topicId]) tasksByTopic[t.topicId] = [];
+      tasksByTopic[t.topicId].push(t);
+    }
+  });
   const selectedIndex = activeNoteId ? notes.findIndex((n) => n.id === activeNoteId) : -1;
   const visibleNotes = selectedIndex >= 0 ? [notes[selectedIndex]] : notes;
 
@@ -52,6 +65,7 @@ export function NotesView({
           {notes.map((n, idx) => {
             const done = !!checkedNotes[n.id];
             const isSel = selectedIndex === idx;
+            const topicTaskCount = (tasksByTopic[n.id] || []).length;
             return (
               <button
                 key={n.id}
@@ -63,6 +77,9 @@ export function NotesView({
                 <span>
                   {idx + 1}. {n.title}
                 </span>
+                {topicTaskCount > 0 && (
+                  <span className="topic-pill-cke-count">{topicTaskCount} CKE</span>
+                )}
               </button>
             );
           })}
@@ -112,6 +129,16 @@ export function NotesView({
             )}
 
             {blocks.map((block, bIdx) => {
+              if (block.type === 'rubik-case') {
+                return (
+                  <RubikCaseLab
+                    key={block.id || bIdx}
+                    item={block}
+                    isCompleted={!!completedTasks[block.id]}
+                    onToggleComplete={onToggleTask ? () => onToggleTask(block.id) : null}
+                  />
+                );
+              }
               if (block.type === 'diagram') {
                 return (
                   <DiagramRenderer
@@ -240,6 +267,15 @@ export function NotesView({
                                   </div>
                                 </div>
                               )}
+                              {item.details.proTip && (
+                                <div className="detail-essay">
+                                  <Sparkles size={14} style={{ flexShrink: 0, marginTop: 2 }} />
+                                  <div>
+                                    <strong>Wskazówka speedcubera:</strong>{' '}
+                                    <MathText text={item.details.proTip} />
+                                  </div>
+                                </div>
+                              )}
                             </div>
                           )}
                         </div>
@@ -250,6 +286,85 @@ export function NotesView({
               }
               return null;
             })}
+
+            {(tasksByTopic[section.id] || []).length > 0 && (() => {
+              const topicTasks = tasksByTopic[section.id];
+              const solvedInTopic = topicTasks.filter((t) => completedTasks[t.id]).length;
+              // Expanded by default when viewing a single topic; toggleable in "Wszystkie tematy" view
+              const isTasksOpen =
+                expandedTopicTasks[section.id] !== undefined
+                  ? expandedTopicTasks[section.id]
+                  : selectedIndex >= 0;
+
+              return (
+                <div className="topic-cke-panel">
+                  <div className="topic-cke-header">
+                    <div className="topic-cke-title-wrap">
+                      <Target size={18} style={{ color: 'var(--accent)', flexShrink: 0 }} />
+                      <div>
+                        <div className="topic-cke-kicker">TEST WIEDZY PO TEMACIE • ARKUSZE.PL</div>
+                        <h3 className="topic-cke-heading">
+                          Zadania maturalne CKE do tego tematu ({solvedInTopic}/{topicTasks.length} zaliczone)
+                        </h3>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className="secondary-btn"
+                      onClick={() =>
+                        setExpandedTopicTasks((prev) => ({
+                          ...prev,
+                          [section.id]: !isTasksOpen,
+                        }))
+                      }
+                    >
+                      {isTasksOpen ? (
+                        <>
+                          Zwiń zadania <ChevronUp size={15} />
+                        </>
+                      ) : (
+                        <>
+                          Rozwiąż zadania ({topicTasks.length}) <ChevronDown size={15} />
+                        </>
+                      )}
+                    </button>
+                  </div>
+
+                  {!isTasksOpen && (
+                    <div className="topic-cke-preview-chips">
+                      {topicTasks.map((t) => (
+                        <button
+                          key={t.id}
+                          type="button"
+                          className={`topic-cke-chip ${completedTasks[t.id] ? 'done' : ''}`}
+                          onClick={() =>
+                            setExpandedTopicTasks((prev) => ({ ...prev, [section.id]: true }))
+                          }
+                        >
+                          {completedTasks[t.id] && <Check size={12} />}
+                          <span>{t.session ? `${t.session} (${t.taskNumber || 'CKE'})` : t.source}</span>
+                          <span className="topic-cke-chip-pts">{t.maxPoints} pkt</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {isTasksOpen && (
+                    <div className="topic-cke-cards">
+                      {topicTasks.map((task, tIdx) => (
+                        <CkeTaskCard
+                          key={task.id}
+                          task={task}
+                          index={tIdx}
+                          isSolved={!!completedTasks[task.id]}
+                          onToggleTask={onToggleTask}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
           </section>
         );
       })}

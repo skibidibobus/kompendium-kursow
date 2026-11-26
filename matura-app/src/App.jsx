@@ -4,13 +4,16 @@ import { LEVELS } from './data/levels';
 import { ORAL_LEVELS } from './data/oralLevels';
 import { KURS_PODSTAWOWY_LEVELS } from './data/kursPodstawowyLevels';
 import { FIZYKA_LEVELS } from './data/fizyka';
+import { RUBIK2_LEVELS, RUBIK3_LEVELS } from './data/rubik';
 import { Sidebar } from './components/Sidebar';
 import { BrandLogo } from './components/BrandLogo';
+import { RubikBrandLogo } from './components/RubikBrandLogo';
 import { NotesView } from './components/NotesView';
 import { FlashcardsView } from './components/FlashcardsView';
 import { QuizView } from './components/QuizView';
 import { ExamTaskView } from './components/ExamTaskView';
 import { DepartmentExamView } from './components/DepartmentExamView';
+import { RubikPracticeView } from './components/RubikPracticeView';
 import { AccountModal } from './components/AccountModal';
 import { RankingView } from './components/RankingView';
 import { AdminDashboardView } from './components/AdminDashboardView';
@@ -20,15 +23,67 @@ import { apiClient } from './api/client';
 const STORAGE_KEY = 'matura-polski-progress-v1';
 const AUTH_STORAGE_KEY = 'matura-polski-auth-v1';
 
-const VALID_COURSES = ['probna', 'kurs', 'ustna', 'fizyka'];
-const DEFAULT_PUBLIC_COURSES = ['probna', 'kurs', 'ustna'];
+const VALID_COURSES = ['probna', 'kurs', 'ustna', 'fizyka', 'rubik2', 'rubik3'];
+const DEFAULT_PUBLIC_COURSES = ['probna', 'kurs', 'ustna', 'rubik2', 'rubik3'];
+const PUBLIC_OPEN_COURSES = ['rubik2', 'rubik3'];
 
 const DEFAULT_LEVEL_BY_COURSE = {
   probna: 1,
   ustna: 101,
   kurs: 'dept-01',
   fizyka: 'phys-01',
+  rubik2: 'r2-01',
+  rubik3: 'r3-01',
 };
+
+const COURSE_LEVELS_MAP = {
+  probna: LEVELS,
+  ustna: ORAL_LEVELS,
+  kurs: KURS_PODSTAWOWY_LEVELS,
+  fizyka: FIZYKA_LEVELS,
+  rubik2: RUBIK2_LEVELS,
+  rubik3: RUBIK3_LEVELS,
+};
+
+const COURSE_TITLES = {
+  probna: 'Matura Polski',
+  kurs: 'Matura Polski',
+  ustna: 'Matura Polski',
+  fizyka: 'Matura Fizyka',
+  rubik2: 'Kostka 2×2',
+  rubik3: 'Kostka 3×3',
+};
+
+const COURSE_LABELS = {
+  probna: 'Matura Próbna (7h)',
+  kurs: 'Kurs Główny',
+  ustna: 'Matura Ustna',
+  fizyka: 'Fizyka (PR)',
+  rubik2: 'Kostka 2×2 (Sub-10s)',
+  rubik3: 'Kostka 3×3 (Sub-20s)',
+};
+
+function parseHashRoute() {
+  if (typeof window === 'undefined' || !window.location?.protocol?.startsWith('http')) return null;
+  const h = String(window.location.hash || '').toLowerCase();
+  if (h.startsWith('#/kostka-rubika/2x2')) return { showWelcome: false, course: 'rubik2' };
+  if (h.startsWith('#/kostka-rubika')) return { showWelcome: false, course: 'rubik3' };
+  if (h.startsWith('#/matura')) return { showWelcome: false, course: null };
+  return null;
+}
+
+function syncHashRoute(showWelcome, course) {
+  if (typeof window === 'undefined' || !window.location?.protocol?.startsWith('http')) return;
+  let targetHash = '#/';
+  if (!showWelcome) {
+    if (course === 'rubik2') targetHash = '#/kostka-rubika/2x2';
+    else if (course === 'rubik3') targetHash = '#/kostka-rubika/3x3';
+    else targetHash = '#/matura';
+  }
+  if (window.location.hash !== targetHash && window.history?.replaceState) {
+    window.history.replaceState(null, '', targetHash);
+  }
+}
 
 function getUserStorageKey(username) {
   return username ? `${STORAGE_KEY}:user:${String(username).toLowerCase()}` : STORAGE_KEY;
@@ -83,10 +138,13 @@ function normalizeActiveLevels(raw) {
     ustna: (saved && saved.ustna) || DEFAULT_LEVEL_BY_COURSE.ustna,
     kurs: (saved && saved.kurs) || DEFAULT_LEVEL_BY_COURSE.kurs,
     fizyka: (saved && saved.fizyka) || DEFAULT_LEVEL_BY_COURSE.fizyka,
+    rubik2: (saved && saved.rubik2) || DEFAULT_LEVEL_BY_COURSE.rubik2,
+    rubik3: (saved && saved.rubik3) || DEFAULT_LEVEL_BY_COURSE.rubik3,
   };
 }
 
 export function App() {
+  const initialHashRoute = useMemo(() => parseHashRoute(), []);
   const [authSession, setAuthSession] = useState(() => loadAuthSession());
   const initial = useMemo(() => {
     const sess = loadAuthSession();
@@ -103,13 +161,14 @@ export function App() {
   const pendingRemoteSaveRef = useRef(null);
 
   const [theme, setTheme] = useState(initial.theme || 'dark');
-  const [activeCourse, setActiveCourse] = useState(() =>
-    VALID_COURSES.includes(initial.activeCourse) ? initial.activeCourse : 'probna'
-  );
+  const [activeCourse, setActiveCourse] = useState(() => {
+    if (initialHashRoute?.course) return initialHashRoute.course;
+    return VALID_COURSES.includes(initial.activeCourse) ? initial.activeCourse : 'probna';
+  });
   const [activeLevelByCourse, setActiveLevelByCourse] = useState(() =>
     normalizeActiveLevels(initial)
   );
-  const [stage, setStage] = useState('notes'); // 'notes' | 'flashcards' | 'quiz'
+  const [stage, setStage] = useState('notes'); // 'notes' | 'flashcards' | 'quiz' | 'drills' | 'tasks' | 'exam'
   const [activeNoteId, setActiveNoteId] = useState(null);
   const [reviewMode, setReviewMode] = useState(false);
   const [rankingMode, setRankingMode] = useState(false);
@@ -118,6 +177,7 @@ export function App() {
   const adminSavedProgressRef = useRef(null);
   const [showWelcome, setShowWelcome] = useState(() => {
     if (typeof window === 'undefined' || !window.location?.protocol?.startsWith('http')) return false;
+    if (initialHashRoute) return initialHashRoute.showWelcome;
     if (loadAuthSession()?.token) return false;
     try {
       return !window.sessionStorage?.getItem('matura-polski-welcome-dismissed');
@@ -180,6 +240,40 @@ export function App() {
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
+
+  useEffect(() => {
+    syncHashRoute(showWelcome, activeCourse);
+    if (typeof document !== 'undefined' && typeof window !== 'undefined' && window.location?.protocol?.startsWith('http')) {
+      if (showWelcome) {
+        document.title = 'SkibidiBobus — Matura CKE & Kostka Rubika';
+      } else if (activeCourse === 'rubik2' || activeCourse === 'rubik3') {
+        document.title = 'Akademia Kostki Rubika — 2×2 & 3×3';
+      } else if (activeCourse === 'fizyka') {
+        document.title = 'Matura Fizyka (PR)';
+      } else {
+        document.title = 'Matura z Polskiego';
+      }
+    }
+  }, [showWelcome, activeCourse]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.location?.protocol?.startsWith('http')) return undefined;
+    const onHashChange = () => {
+      const route = parseHashRoute();
+      if (!route) return;
+      setShowWelcome(route.showWelcome);
+      if (route.course) {
+        setActiveCourse(route.course);
+        setStage('notes');
+        setActiveNoteId(null);
+        setReviewMode(false);
+        setRankingMode(false);
+        setAdminMode(false);
+      }
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
 
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
@@ -418,14 +512,8 @@ export function App() {
     setAdminMode(true);
   };
 
-  const currentLevels =
-    activeCourse === 'fizyka'
-      ? FIZYKA_LEVELS
-      : activeCourse === 'ustna'
-      ? ORAL_LEVELS
-      : activeCourse === 'kurs'
-      ? KURS_PODSTAWOWY_LEVELS
-      : LEVELS;
+  const currentLevels = COURSE_LEVELS_MAP[activeCourse] || LEVELS;
+  const isRubikCourse = activeCourse === 'rubik2' || activeCourse === 'rubik3';
 
   const activeLevelId =
     activeLevelByCourse[activeCourse] ||
@@ -544,26 +632,40 @@ export function App() {
   const allowedCourses = useMemo(() => {
     if (effectiveUser?.role === 'admin') return VALID_COURSES;
     if (!effectiveUser) return DEFAULT_PUBLIC_COURSES;
-    return Array.isArray(effectiveUser.allowedCourses) ? effectiveUser.allowedCourses : [];
+    const userCourses = Array.isArray(effectiveUser.allowedCourses) ? effectiveUser.allowedCourses : [];
+    return Array.from(new Set([...userCourses, ...PUBLIC_OPEN_COURSES]));
   }, [effectiveUser]);
 
   const isCourseLocked =
-    effectiveUser?.role !== 'admin' && !allowedCourses.includes(activeCourse);
+    effectiveUser?.role !== 'admin' &&
+    !PUBLIC_OPEN_COURSES.includes(activeCourse) &&
+    !allowedCourses.includes(activeCourse);
 
-  const isGuestLevelLocked = isGuestPreviewLimited && (activeIndex > 0 || reviewMode);
+  const isGuestLevelLocked =
+    isGuestPreviewLimited &&
+    !PUBLIC_OPEN_COURSES.includes(activeCourse) &&
+    (activeIndex > 0 || reviewMode);
 
   const notesDoneCount = activeLevel?.notes?.filter((n) => checkedNotes[n.id]).length || 0;
   const cardsDoneCount = activeLevel?.flashcards?.filter((c) => cardStatus[c.id] === 'known').length || 0;
   const quizBest = quizScores[activeLevel?.id];
 
-  const dismissWelcome = (openRanking = false) => {
+  const dismissWelcome = (openRanking = false, targetCourse = null) => {
     try {
       window.sessionStorage?.setItem('matura-polski-welcome-dismissed', '1');
     } catch {
       // Ignore storage errors
     }
+    if (targetCourse && VALID_COURSES.includes(targetCourse)) {
+      setActiveCourse(targetCourse);
+      setStage('notes');
+      setActiveNoteId(null);
+    } else if (isRubikCourse && !openRanking) {
+      setActiveCourse('kurs');
+    }
     setRankingMode(openRanking);
     setReviewMode(false);
+    setAdminMode(false);
     setShowWelcome(false);
   };
 
@@ -578,12 +680,14 @@ export function App() {
         onLogout={handleLogout}
         onEnterGuest={() => dismissWelcome(false)}
         onOpenRanking={() => dismissWelcome(true)}
+        onEnterRubik={(rubikCourse) => dismissWelcome(false, rubikCourse || 'rubik3')}
+        onEnterMatura={() => dismissWelcome(false, isRubikCourse ? 'kurs' : null)}
       />
     );
   }
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-world={isRubikCourse ? 'rubik' : 'matura'}>
       <header className="mobile-topbar">
         <button
           type="button"
@@ -600,9 +704,9 @@ export function App() {
           onClick={() => setShowWelcome(true)}
           title="Przejdź do strony głównej"
         >
-          <BrandLogo size={26} />
+          {isRubikCourse ? <RubikBrandLogo size={26} /> : <BrandLogo size={26} />}
           <span className="mobile-topbar-text">
-            <strong>Matura Polski</strong>
+            <strong>{COURSE_TITLES[activeCourse] || 'Matura Polski'}</strong>
             <span>
               {adminMode
                 ? 'Panel Admina'
@@ -750,8 +854,7 @@ export function App() {
                   className="primary-btn"
                   onClick={() => handleSelectCourse(c)}
                 >
-                  Przejdź do:{' '}
-                  {c === 'probna' ? 'Matura Próbna (7h)' : c === 'kurs' ? 'Kurs Główny' : 'Matura Ustna'}
+                  Przejdź do: {COURSE_LABELS[c] || c}
                 </button>
               ))}
               <button
@@ -835,7 +938,7 @@ export function App() {
               >
                 <span className="stage-left">
                   <BookOpen size={17} />
-                  1. Notatki
+                  {isRubikCourse ? '1. Poradnik' : '1. Notatki'}
                 </span>
                 <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
                   {notesDoneCount}/{activeLevel?.notes?.length || 0}
@@ -887,50 +990,71 @@ export function App() {
                 </span>
               </button>
 
-              {activeCourse === 'fizyka' && (
-                <>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={stage === 'tasks'}
-                    className={`stage-tab ${stage === 'tasks' ? 'active' : ''} ${
-                      (activeLevel?.examTasks?.length || 0) > 0 &&
-                      activeLevel.examTasks.every((t) => completedTasks[t.id])
-                        ? 'done'
-                        : ''
-                    }`}
-                    onClick={() => setStage('tasks')}
-                  >
-                    <span className="stage-left">
-                      <Target size={17} />
-                      4. Zadania CKE
-                    </span>
-                    <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                      {(activeLevel?.examTasks || []).filter((t) => completedTasks[t.id]).length}/
-                      {activeLevel?.examTasks?.length || 0}
-                    </span>
-                  </button>
+              {isRubikCourse && (
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={stage === 'drills'}
+                  className={`stage-tab ${stage === 'drills' ? 'active' : ''} ${
+                    (activeLevel?.drills?.length || 0) > 0 &&
+                    activeLevel.drills.every((d) => completedTasks[d.id])
+                      ? 'done'
+                      : ''
+                  }`}
+                  onClick={() => setStage('drills')}
+                >
+                  <span className="stage-left">
+                    <Target size={17} />
+                    4. Trening &amp; Stoper
+                  </span>
+                  <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                    {(activeLevel?.drills || []).filter((d) => completedTasks[d.id]).length}/
+                    {activeLevel?.drills?.length || 0}
+                  </span>
+                </button>
+              )}
 
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={stage === 'exam'}
-                    className={`stage-tab ${stage === 'exam' ? 'active' : ''} ${
-                      examScores[activeLevel?.id] !== undefined ? 'done' : ''
-                    }`}
-                    onClick={() => setStage('exam')}
-                  >
-                    <span className="stage-left">
-                      <ClipboardCheck size={17} />
-                      5. Sprawdzian
-                    </span>
-                    <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                      {examScores[activeLevel?.id] !== undefined
-                        ? `${examScores[activeLevel.id]} pkt`
-                        : `${activeLevel?.exam?.timeLimitMin || 20} min`}
-                    </span>
-                  </button>
-                </>
+              {(activeLevel?.examTasks?.length || 0) > 0 && (
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={stage === 'tasks'}
+                  className={`stage-tab ${stage === 'tasks' ? 'active' : ''} ${
+                    activeLevel.examTasks.every((t) => completedTasks[t.id]) ? 'done' : ''
+                  }`}
+                  onClick={() => setStage('tasks')}
+                >
+                  <span className="stage-left">
+                    <Target size={17} />
+                    4. Zadania CKE
+                  </span>
+                  <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                    {(activeLevel?.examTasks || []).filter((t) => completedTasks[t.id]).length}/
+                    {activeLevel?.examTasks?.length || 0}
+                  </span>
+                </button>
+              )}
+
+              {Boolean(activeLevel?.exam) && (
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={stage === 'exam'}
+                  className={`stage-tab ${stage === 'exam' ? 'active' : ''} ${
+                    examScores[activeLevel?.id] !== undefined ? 'done' : ''
+                  }`}
+                  onClick={() => setStage('exam')}
+                >
+                  <span className="stage-left">
+                    <ClipboardCheck size={17} />
+                    5. Sprawdzian
+                  </span>
+                  <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                    {examScores[activeLevel?.id] !== undefined
+                      ? `${examScores[activeLevel.id]} pkt`
+                      : `${activeLevel?.exam?.timeLimitMin || 20} min`}
+                  </span>
+                </button>
               )}
             </div>
 
@@ -942,6 +1066,8 @@ export function App() {
                 onGoToFlashcards={() => setStage('flashcards')}
                 activeNoteId={activeNoteId}
                 onSelectNoteId={setActiveNoteId}
+                completedTasks={completedTasks}
+                onToggleTask={handleToggleTask}
               />
             )}
 
@@ -967,7 +1093,19 @@ export function App() {
               />
             )}
 
-            {stage === 'tasks' && activeCourse === 'fizyka' && (
+            {stage === 'drills' && isRubikCourse && (
+              <RubikPracticeView
+                key={`drills-${activeCourse}-${activeLevel.id}`}
+                level={activeLevel}
+                courseId={activeCourse}
+                completedTasks={completedTasks}
+                onToggleTask={handleToggleTask}
+                hasNextLevel={activeIndex >= 0 && activeIndex < currentLevels.length - 1}
+                onNextLevel={() => handleSelectLevel(currentLevels[activeIndex + 1].id)}
+              />
+            )}
+
+            {stage === 'tasks' && (activeLevel?.examTasks?.length || 0) > 0 && (
               <ExamTaskView
                 key={`tasks-${activeLevel.id}`}
                 level={activeLevel}
@@ -978,7 +1116,7 @@ export function App() {
               />
             )}
 
-            {stage === 'exam' && activeCourse === 'fizyka' && (
+            {stage === 'exam' && Boolean(activeLevel?.exam) && (
               <DepartmentExamView
                 key={`exam-${activeLevel.id}`}
                 level={activeLevel}
