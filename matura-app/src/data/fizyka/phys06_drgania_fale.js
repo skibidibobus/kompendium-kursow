@@ -39,10 +39,11 @@ export const phys06DrganiaFale = {
       blocks: [
         {
           type: 'prose',
-          heading: 'Okresy wahadeł i bilans energii',
+          heading: 'Okresy wahadeł, drgania tłumione i krzywa rezonansowa',
           paragraphs: [
-            'Wahadło sprężynowe: $T = 2\\pi\\sqrt{\\frac{m}{k}}$ (takie samo na Ziemi i na Księżycu!). Wahadło matematyczne (dla małych kątów): $T = 2\\pi\\sqrt{\\frac{l}{g}}$.',
-            'Całkowita energia drgań jest stała: $E_c = \\frac{1}{2}kA^2 = \\frac{1}{2}mv_{\\max}^2 = \\frac{1}{2}m\\omega^2 A^2$. Gdy rośnie częstotliwość siły wymuszającej $f_w$ i zrówna się z częstotliwością drgań własnych $f_0$, zachodzi **rezonans mechaniczny** (gwałtowny wzrost amplitudy).',
+            'Wahadło sprężynowe: $T = 2\\pi\\sqrt{\\frac{m}{k}}$ (takie samo na Ziemi i na Księżycu!). Jeśli ciężarek wisi pionowo w spoczynku, wydłuża sprężynę statycznie o $\\Delta l$ zgodnie z $mg = k\\Delta l \\Rightarrow \\frac{m}{k} = \\frac{\\Delta l}{g}$, skąd otrzymujemy bardzo przydatny związek okresu z wydłużeniem statycznym: **$T = 2\\pi\\sqrt{\\frac{\\Delta l}{g}}$**. Wahadło matematyczne (dla małych kątów): $T = 2\\pi\\sqrt{\\frac{l}{g}}$.',
+            'Całkowita energia drgań nietłumionych jest stała: $E_c = \\frac{1}{2}kA^2 = \\frac{1}{2}mv_{\\max}^2 = \\frac{1}{2}m\\omega^2 A^2$. W rzeczywistych układach działają siły oporu — powstają **drgania tłumione**, w których amplituda stopniowo maleje w czasie (wykładniczo dla oporu proporcjonalnego do prędkości), a energia mechaniczna zamienia się w ciepło.',
+            'Gdy na oscylator działa okresowa siła wymuszająca o częstotliwości $f_w$ zbliżonej do częstotliwości drgań własnych $f_0$, zachodzi **rezonans mechaniczny** (gwałtowny wzrost amplitudy). **Krzywa rezonansowa $A(f_w)$** zależy od tłumienia: dla **małego tłumienia** maksimum (pik) jest wysokie i wąskie (ostre) przy $f_w \\approx f_0$, natomiast dla **dużego tłumienia** pik jest znacznie niższy, szeroki i przesunięty w stronę mniejszych częstotliwości.',
           ],
         },
         {
@@ -62,40 +63,43 @@ export const phys06DrganiaFale = {
       blocks: [
         {
           type: 'prose',
-          heading: 'Interferencja i fale stojące',
+          heading: 'Faza fali, interferencja i fale stojące (struny oraz piszczałki)',
           paragraphs: [
-            'Przy nakładaniu się dwóch fal spójnych (interferencji) w punkcie o różnicy dróg $\\Delta r$ zachodzi **wzmocnienie**, gdy $\\Delta r = k\\lambda$ ($k = 0,1,2,\\dots$), oraz **wygaszenie**, gdy $\\Delta r = (k + \\frac{1}{2})\\lambda$.',
-            '**Fala stojąca** na strunie o długości $L$ zamocowanej na obu końcach ma na końcach węzły: $L = n\\frac{\\lambda_n}{2} \\Rightarrow f_n = n\\frac{v}{2L}$. Odległość między dwoma sąsiednimi węzłami (lub strzałkami) to zawsze $\\frac{\\lambda}{2}$.',
+            '**Faza fali biegnącej** (Karta Wzorów CKE 2023!): równanie fali sinusoidalnej rozchodzącej się w stronę $+x$ ma postać $y(t, x) = A\\sin\\varphi(t, x)$, gdzie **faza fali** wynosi $\\varphi(t, x) = \\frac{2\\pi}{T}t - \\frac{2\\pi}{\\lambda}x + \\varphi_0$ (dla fali biegnącej w stronę $-x$ przed $\\frac{2\\pi}{\\lambda}x$ stoi znak $+$).',
+            '**Interferencja dwóch fal spójnych** (Karta Wzorów CKE 2023!): decyduje różnica faz $\\Delta\\varphi = \\varphi_2 - \\varphi_1$. **Wzmocnienie** zachodzi, gdy $\\varphi_2 - \\varphi_1 = 2\\pi n$ ($n \\in \\mathbb{Z}$), a **wygaszenie**, gdy $\\varphi_2 - \\varphi_1 = 2\\pi\\left(n + \\frac{1}{2}\\right)$. Dla źródeł drgających w zgodnej fazie odpowiada to warunkowi na różnicę dróg: wzmocnienie dla $\\Delta r = n\\lambda$, wygaszenie dla $\\Delta r = \\left(n + \\frac{1}{2}\\right)\\lambda$.',
+            '**Fala stojąca na strunie i w piszczałkach:** Odległość między sąsiednimi węzłami (lub strzałkami) to zawsze $\\frac{\\lambda}{2}$, a między węzłem a sąsiednią strzałką $\\frac{\\lambda}{4}$. Na **strunie** o długości $L$ (węzły na obu końcach) oraz w **piszczałce obustronnie otwartej** (strzałki na obu końcach) powstają wszystkie harmoniczne: $L = n\\frac{\\lambda_n}{2} \\Rightarrow f_n = n\\frac{v}{2L}$ ($n = 1, 2, 3, \\dots$). Natomiast w **piszczałce jednostronnie zamkniętej** (węzeł przy dnie, strzałka przy wylocie) powstają **wyłącznie nieparzyste harmoniczne**: $L = (2n - 1)\\frac{\\lambda_n}{4} \\Rightarrow f_n = (2n - 1)\\frac{v}{4L}$ ($f_1, 3f_1, 5f_1, \\dots$; ton podstawowy ma $\\lambda_1 = 4L$).',
           ],
         },
         {
           type: 'diagram',
           svgId: 'svg-06-fale-stojace',
           title: 'Rysunek 3. Kolejne harmoniczne fali stojącej na strunie (n = 1, 2, 3)',
-          caption: 'Odległość między sąsiednimi węzłami wynosi λ/2.',
+          caption: 'Odległość między sąsiednimi węzłami wynosi λ/2; w piszczałce jednostronnie zamkniętej długość tonu podstawowego to λ₁ = 4L.',
         },
       ],
     },
     {
       id: 'pn6-4',
-      title: 'Akustyka i efekt Dopplera',
-      badge: 'Dźwięk i ruch źródła',
+      title: 'Akustyka, natężenie fali i efekt Dopplera',
+      badge: 'Dźwięk, światło i ruch źródła',
       intro:
-        'Gdy źródło dźwięku zbliża się do obserwatora, czoła fal ulegają zagęszczeniu — słyszymy wyższy dźwięk ($f\' > f$).',
+        'Natężenie fali kulistej maleje z kwadratem odległości, a efekt Dopplera opisuje zmianę częstotliwości zarówno dla fal dźwiękowych w powietrzu, jak i dla światła z odległych galaktyk.',
       blocks: [
         {
           type: 'prose',
-          heading: 'Poziom natężenia dźwięku i efekt Dopplera',
+          heading: 'Natężenie fali, prędkość dźwięku w gazie i efekt Dopplera (Karta Wzorów CKE 2023)',
           paragraphs: [
-            'Natężenie dźwięku $I = \\frac{P}{S} = \\frac{P}{4\\pi r^2}\\,[\\text{W/m}^2]$. Poziom natężenia w decybelach: $L = 10\\log_{10}\\left(\\frac{I}{I_0}\\right)\\,[\\text{dB}]$, gdzie $I_0 = 10^{-12}\\text{ W/m}^2$ (próg słyszalności). Każde zwiększenie natężenia $10$ razy to wzrost o $+10\\text{ dB}$!',
-            'Efekt Dopplera (wzór z Karty Wzorów CKE): $f\' = f \\frac{v \\pm v_{\\text{obs}}}{v \\mp v_{\\text{źr}}}$. Zapamiętaj znak intuicyjnie: zbliżanie zawsze podwyższa częstotliwość ($f\' > f$), oddalanie obniża ($f\' < f$).',
+            '**Natężenie fali i poziom natężenia dźwięku:** Natężenie fali to energia przenoszona w jednostce czasu przez jednostkę powierzchni prostopadłej do kierunku rozchodzenia się fali: **$I = \\frac{E_S}{S\\Delta t} = \\frac{P}{S}\\,[\\text{W/m}^2]$** (w Karcie Wzorów CKE 2023!). Natężenie fali jest proporcjonalne do **kwadratu amplitudy drgań** ($I \\propto A^2$, a także $I \\propto f^2$). Dla **fali kulistej** ze źródła punktowego bez tłumienia: **$I = \\frac{P}{4\\pi r^2} \\propto \\frac{1}{r^2}$** (skąd amplituda maleje jak $A \\propto \\frac{1}{r}$!). Poziom natężenia dźwięku w decybelach: $L = 10\\log_{10}\\left(\\frac{I}{I_0}\\right)\\,[\\text{dB}]$, gdzie $I_0 = 10^{-12}\\text{ W/m}^2$ (próg słyszalności) — każdy 10-krotny wzrost $I$ daje $+10\\text{ dB}$.',
+            '**Prędkość dźwięku w gazie doskonałym:** zależy od temperatury bezwzględnej $T$ (w kelwinach) i masy molowej gazu $\\mu$: **$v_d \\propto \\sqrt{\\frac{T}{\\mu}}$** (dokładniej $v_d = \\sqrt{\\frac{\\kappa RT}{\\mu}}$). W wyższej temperaturze oraz w lżejszych gazach (np. w helu) dźwięk rozchodzi się szybciej; w stałej temperaturze prędkość dźwięku w gazie doskonałym nie zależy od ciśnienia.',
+            '**Efekt Dopplera dla dźwięku (dokładnie wg Karty Wzorów CKE 2023):** $f_{\\text{ob}} = f_{\\text{źr}} \\frac{v_d \\mp v_{\\text{ob}}}{v_d \\pm v_{\\text{źr}}}$, gdzie **górne znaki** ($-$ w liczniku, $+$ w mianowniku) odpowiadają **oddalaniu się** ($f_{\\text{ob}} < f_{\\text{źr}}$), a **dolne znaki** ($+$ w liczniku, $-$ w mianowniku) odpowiadają **zbliżaniu się** ($f_{\\text{ob}} > f_{\\text{źr}}$). Uwaga: dla dźwięku ma znaczenie, czy względem ośrodka porusza się źródło, czy obserwator!',
+            '**Efekt Dopplera dla światła (fal elektromagnetycznych w próżni — Karta Wzorów CKE 2023):** $f_{\\text{ob}} = f_{\\text{źr}}\\sqrt{\\frac{c \\mp v_{\\text{źr}}}{c \\pm v_{\\text{źr}}}}$ (górne znaki — oddalanie, przesunięcie ku czerwieni *redshift*; dolne znaki — zbliżanie, przesunięcie ku fioletowi *blueshift*; tu liczy się wyłącznie prędkość względna). Dla małych prędkości ($v_{\\text{źr}} \\ll c$) stosujemy przybliżenie: $\\frac{\\Delta f}{f_{\\text{źr}}} \\approx \\mp\\frac{v_{\\text{źr}}}{c}$ oraz $\\frac{\\Delta\\lambda}{\\lambda_{\\text{źr}}} \\approx \\pm\\frac{v_{\\text{źr}}}{c}$ (dla oddalającej się galaktyki $\\frac{\\Delta\\lambda}{\\lambda} \\approx \\frac{v}{c} > 0$).',
           ],
         },
         {
           type: 'diagram',
           svgId: 'svg-06-doppler',
           title: 'Rysunek 4. Efekt Dopplera dla poruszającego się źródła',
-          caption: 'Przed źródłem długość fali maleje (wyższa częstotliwość), za źródłem rośnie (niższa częstotliwość).',
+          caption: 'Przed źródłem długość fali maleje (wyższa częstotliwość — dolne znaki w Karcie Wzorów), za źródłem rośnie (niższa częstotliwość — górne znaki).',
         },
       ],
     },
@@ -105,6 +109,9 @@ export const phys06DrganiaFale = {
     { id: 'pf6-2', front: 'Jaka jest odległość między sąsiednim węzłem a strzałką fali stojącej?', back: '$\\frac{\\lambda}{4}$ (między dwoma węzłami jest $\\frac{\\lambda}{2}$).', category: 'wzor' },
     { id: 'pf6-3', front: 'O ile decybeli wzrośnie poziom natężenia dźwięku, jeśli natężenie $I$ wzrośnie $100$ razy?', back: 'O $+20\\text{ dB}$ ($10\\log_{10}(100) = 20\\text{ dB}$).', category: 'wzor' },
     { id: 'pf6-4', front: 'Jak zmieni się okres wahadła matematycznego po przeniesieniu na Księżyc ($g_K \\approx g_Z/6$)?', back: 'Wzrośnie $\\sqrt{6}$ razy (bo $T = 2\\pi\\sqrt{l/g}$).', category: 'zjawisko' },
+    { id: 'pf6-5', front: 'Jak wyrazić okres drgań ciężarka na sprężynie przez jej wydłużenie statyczne $\\Delta l$?', back: '$T = 2\\pi\\sqrt{\\frac{\\Delta l}{g}}$ (bo w spoczynku $mg = k\\Delta l \\Rightarrow \\frac{m}{k} = \\frac{\\Delta l}{g}$).', category: 'wzor' },
+    { id: 'pf6-6', front: 'Jak zmienia się natężenie $I$ oraz amplituda $A$ fali kulistej po trzykrotnym oddaleniu się od źródła?', back: 'Natężenie maleje $9$ razy ($I = \\frac{P}{4\\pi r^2} \\propto \\frac{1}{r^2}$), a amplituda maleje $3$ razy (bo $I \\propto A^2 \\Rightarrow A \\propto \\frac{1}{r}$).', category: 'prawo' },
+    { id: 'pf6-7', front: 'Które harmoniczne powstają w piszczałce jednostronnie zamkniętej, a jakie jest wyrażenie na $f_n$?', back: 'Wyłącznie nieparzyste harmoniczne ($f_1, 3f_1, 5f_1, \\dots$): $f_n = (2n - 1)\\frac{v}{4L}$, gdzie $L = (2n - 1)\\frac{\\lambda_n}{4}$.', category: 'wzor' },
   ],
   quiz: [
     {
@@ -121,54 +128,31 @@ export const phys06DrganiaFale = {
       correct: 1,
       explanation: '3 wybrzuszenia to $3 \\cdot \\frac{\\lambda}{2} = L \\Rightarrow \\lambda = \\frac{2L}{3} = \\frac{1{,}20}{3} = 0{,}40\\text{ m}$.',
     },
-  ],
-  examTasks: [
     {
-      id: 'cke-06-doppler',
-      source: 'CKE Formuła 2023 • Akustyka i efekt Dopplera',
-      title: 'Częstotliwość syreny nadjeżdżającego pociągu',
-      maxPoints: 3,
-      difficulty: 'standard',
-      arkuszeUrl: 'https://arkusze.pl/fizyka-matura-poziom-rozszerzony/',
-      svgId: 'svg-06-doppler',
-      prompt:
-        'Pociąg zbliża się do stojącego na peronie obserwatora z prędkością $v_{\\text{źr}} = 34\\text{ m/s}$ i nadaje sygnał dźwiękowy o częstotliwości $f = 450\\text{ Hz}$. Prędkość dźwięku w powietrzu wynosi $v = 340\\text{ m/s}$. Oblicz częstotliwość dźwięku słyszanego przez obserwatora.',
-      expectedValue: 500,
-      tolerance: 2,
-      unit: 'Hz',
-      hint: 'Obserwator stoi ($v_{\\text{obs}} = 0$), źródło się zbliża, więc mianownik musi zmaleć: $f\' = f\\frac{v}{v - v_{\\text{źr}}}$.',
-      solutionSteps: [
-        'Stosujemy wzór Dopplera dla zbliżającego się źródła: $f\' = f \\frac{v}{v - v_{\\text{źr}}}$.',
-        'Podstawiamy dane: $f\' = 450 \\cdot \\frac{340}{340 - 34} = 450 \\cdot \\frac{340}{306} = 500\\text{ Hz}$.',
+      id: 'pq6-3',
+      q: 'Punktowe źródło emituje izotropową falę kulistą bez tłumienia w ośrodku. W odległości $r_1 = 2\\text{ m}$ od źródła amplituda fali wynosi $A_1$. W jakiej odległości $r_2$ od źródła natężenie fali jest $16$ razy mniejsze niż w punkcie $r_1$, i ile wynosi tam amplituda $A_2$?',
+      options: [
+        '$r_2 = 8\\text{ m}$, $A_2 = \\frac{1}{4}A_1$',
+        '$r_2 = 8\\text{ m}$, $A_2 = \\frac{1}{16}A_1$',
+        '$r_2 = 32\\text{ m}$, $A_2 = \\frac{1}{4}A_1$',
+        '$r_2 = 4\\text{ m}$, $A_2 = \\frac{1}{2}A_1$',
       ],
-      ckeKey: [
-        '1 pkt — poprawna postać wzoru Dopplera ze znakiem minus w mianowniku.',
-        '1 pkt — poprawne podstawienie wartości liczbowych.',
-        '1 pkt — wynik $500\\text{ Hz}$.',
-      ],
+      correct: 0,
+      explanation: 'Dla fali kulistej $I \\propto \\frac{1}{r^2}$, więc $16$-krotny spadek natężenia odpowiada $4$-krotnemu wzrostowi odległości: $r_2 = 4 r_1 = 8\\text{ m}$. Ponieważ $I \\propto A^2$, amplituda maleje $\\sqrt{16} = 4$ razy: $A_2 = \\frac{1}{4}A_1$.',
+      examTip: 'Zapamiętaj parę zależności dla fali kulistej: $I \\propto 1/r^2$ oraz $A \\propto 1/r$ (klasyczny motyw z CKE Maj 2025!).',
     },
     {
-      id: 'cke-06-oscylator-vmax',
-      source: 'CKE Formuła 2023 • Ruch harmoniczny',
-      title: 'Prędkość maksymalna i energia oscylatora harmonicznego',
-      maxPoints: 3,
-      difficulty: 'podstawa',
-      arkuszeUrl: 'https://arkusze.pl/fizyka-matura-poziom-rozszerzony/',
-      svgId: 'svg-06-energia-drgan',
-      prompt:
-        'Ciało o masie $m = 0{,}20\\text{ kg}$ wykonuje drgania harmoniczne na sprężynie o stałej $k = 20\\text{ N/m}$ z amplitudą $A = 0{,}10\\text{ m}$. Oblicz maksymalną prędkość tego ciała.',
-      expectedValue: 1.0,
-      tolerance: 0.05,
-      unit: 'm/s',
-      hint: 'Z zasady zachowania energii: $\\frac{1}{2}kA^2 = \\frac{1}{2}mv_{\\max}^2$, albo $v_{\\max} = \\omega A = \\sqrt{\\frac{k}{m}} A$.',
-      solutionSteps: [
-        'Częstość kołowa: $\\omega = \\sqrt{\\frac{k}{m}} = \\sqrt{\\frac{20}{0{,}20}} = \\sqrt{100} = 10\\text{ rad/s}$.',
-        'Maksymalna prędkość: $v_{\\max} = \\omega A = 10 \\cdot 0{,}10 = 1{,}0\\text{ m/s}$.',
+      id: 'pq6-4',
+      q: 'Piszczałka jednostronnie zamknięta ma długość $L = 0{,}50\\text{ m}$, a prędkość dźwięku w powietrzu wynosi $v = 340\\text{ m/s}$. Częstotliwość tonu podstawowego ($f_1$) oraz kolejnej dopuszczalnej częstotliwości własnej wynoszą:',
+      options: [
+        '$340\\text{ Hz}$ oraz $680\\text{ Hz}$',
+        '$170\\text{ Hz}$ oraz $340\\text{ Hz}$',
+        '$170\\text{ Hz}$ oraz $510\\text{ Hz}$',
+        '$85\\text{ Hz}$ oraz $255\\text{ Hz}$',
       ],
-      ckeKey: [
-        '1 pkt — powiązanie $v_{\\max} = \\omega A$ lub $\\frac{1}{2}kA^2 = \\frac{1}{2}mv_{\\max}^2$.',
-        '1 pkt — obliczenie $v_{\\max} = 1{,}0\\text{ m/s}$ z jednostką.',
-      ],
+      correct: 2,
+      explanation: 'W piszczałce jednostronnie zamkniętej dla tonu podstawowego $L = \\frac{\\lambda_1}{4} \\Rightarrow \\lambda_1 = 4L = 2{,}0\\text{ m}$, więc $f_1 = \\frac{v}{\\lambda_1} = \\frac{340}{2{,}0} = 170\\text{ Hz}$. Ponieważ powstają tylko nieparzyste harmoniczne, następną częstotliwością jest $3f_1 = 510\\text{ Hz}$.',
     },
   ],
+  examTasks: [],
 };

@@ -1,21 +1,26 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import { loadComponent } from './helpers/component-loader.js';
 
 const { FIZYKA_LEVELS } = await loadComponent('/src/data/fizyka/index.js');
 const { PHYSICS_DIAGRAMS } = await loadComponent('/src/data/fizyka/diagrams/index.jsx');
 const { MathText } = await loadComponent('/src/components/MathText.jsx');
+const { NotesView } = await loadComponent('/src/components/NotesView.jsx');
+const { ExamTaskView } = await loadComponent('/src/components/ExamTaskView.jsx');
 const { default: App } = await loadComponent('/src/App.jsx');
 const React = (await import('react')).default;
 const { renderToStaticMarkup } = await import('react-dom/server');
 
-test('Physics Course (FIZYKA_LEVELS): 13 departments, unique IDs, valid SVG diagrams & CKE tasks', () => {
+test('Physics Course (FIZYKA_LEVELS): 13 departments, unique IDs, valid SVG diagrams, authentic CKE tasks & 100% topic coverage', () => {
   assert.equal(FIZYKA_LEVELS.length, 13);
 
   const noteIds = new Set();
   const cardIds = new Set();
   const quizIds = new Set();
   const taskIds = new Set();
+  const publicDir = path.resolve(process.cwd(), 'public');
 
   FIZYKA_LEVELS.forEach((dept, idx) => {
     assert.equal(dept.id, `phys-${String(idx + 1).padStart(2, '0')}`);
@@ -26,9 +31,14 @@ test('Physics Course (FIZYKA_LEVELS): 13 departments, unique IDs, valid SVG diag
     assert.ok(Array.isArray(dept.quiz) && dept.quiz.length >= 2, `${dept.id} should have >=2 quiz questions`);
     assert.ok(Array.isArray(dept.examTasks) && dept.examTasks.length >= 10, `${dept.id} should have >=10 CKE tasks (got ${dept.examTasks?.length})`);
 
+    const deptNoteIds = new Set();
+    const tasksPerTopic = {};
+
     for (const note of dept.notes) {
       assert.ok(!noteIds.has(note.id), `Duplicate note id: ${note.id}`);
       noteIds.add(note.id);
+      deptNoteIds.add(note.id);
+      tasksPerTopic[note.id] = 0;
       for (const block of note.blocks || []) {
         if (block.type === 'diagram') {
           assert.ok(
@@ -55,15 +65,32 @@ test('Physics Course (FIZYKA_LEVELS): 13 departments, unique IDs, valid SVG diag
     for (const t of dept.examTasks) {
       assert.ok(!taskIds.has(t.id), `Duplicate task id: ${t.id}`);
       taskIds.add(t.id);
+      assert.ok(t.topicId && deptNoteIds.has(t.topicId), `Task ${t.id} must map to a valid topicId in ${dept.id}`);
+      tasksPerTopic[t.topicId] += 1;
+      assert.ok(t.year >= 2015 && t.year <= 2026, `Task ${t.id} should have authentic CKE year`);
+      assert.ok(t.arkuszeUrl && t.arkuszeUrl.startsWith('https://arkusze.pl/'), `Expected arkusze.pl URL in ${t.id}`);
+      assert.ok(t.examPdfUrl && t.examPdfUrl.startsWith('https://arkusze.pl/'), `Expected examPdfUrl in ${t.id}`);
+      assert.ok(t.keyPdfUrl && t.keyPdfUrl.startsWith('https://arkusze.pl/'), `Expected keyPdfUrl in ${t.id}`);
+
       if (t.svgId) {
         assert.ok(
           typeof PHYSICS_DIAGRAMS[t.svgId] === 'function',
           `Missing task SVG diagram ${t.svgId} in ${t.id}`
         );
       }
-      if (t.arkuszeUrl) {
-        assert.ok(t.arkuszeUrl.startsWith('https://arkusze.pl/'), `Expected arkusze.pl URL in ${t.id}`);
+      if (t.figureImage) {
+        const imgPath = path.join(publicDir, t.figureImage);
+        assert.ok(fs.existsSync(imgPath), `Missing CKE figure image on disk: ${t.figureImage} (${t.id})`);
       }
+      if (Array.isArray(t.subtasks) && t.subtasks.length > 0) {
+        const sumPts = t.subtasks.reduce((acc, st) => acc + (st.maxPoints || 0), 0);
+        assert.equal(sumPts, t.maxPoints, `Subtask maxPoints sum mismatch in ${t.id}`);
+      }
+    }
+
+    // Every single topic in every physics department must have at least 1 authentic CKE task right below it
+    for (const [topicId, cnt] of Object.entries(tasksPerTopic)) {
+      assert.ok(cnt >= 1, `Topic ${topicId} in ${dept.id} has 0 assigned CKE tasks`);
     }
 
     assert.ok(dept.exam && dept.exam.timeLimitMin > 0, `${dept.id} should have timed exam`);
@@ -73,6 +100,57 @@ test('Physics Course (FIZYKA_LEVELS): 13 departments, unique IDs, valid SVG diag
       assert.equal(typeof ex.expectedValue, 'number');
     }
   });
+});
+
+test('NotesView renders inline CKE tasks right under each Physics topic', () => {
+  const dept2 = FIZYKA_LEVELS[1]; // Kinematyka
+  // All-topics mode shows topic CKE summary bar & preview chips
+  const allHtml = renderToStaticMarkup(
+    React.createElement(NotesView, {
+      level: dept2,
+      checkedNotes: {},
+      onToggleNote: () => {},
+      onGoToFlashcards: () => {},
+      activeNoteId: null,
+      onSelectNoteId: () => {},
+      completedTasks: {},
+      onToggleTask: () => {},
+    })
+  );
+  assert.ok(allHtml.includes('Zadania maturalne CKE do tego tematu'), 'Should render topic CKE practice header');
+  assert.ok(allHtml.includes('CKE'), 'Should render CKE count badge on topic pills');
+
+  // Single-topic mode expands authentic CKE task cards directly under the topic
+  const singleHtml = renderToStaticMarkup(
+    React.createElement(NotesView, {
+      level: dept2,
+      checkedNotes: {},
+      onToggleNote: () => {},
+      onGoToFlashcards: () => {},
+      activeNoteId: 'pn2-3',
+      onSelectNoteId: () => {},
+      completedTasks: {},
+      onToggleTask: () => {},
+    })
+  );
+  assert.ok(singleHtml.includes('Arkusz PDF'), 'Single-topic view should render expanded CkeTaskCard with Arkusz PDF link');
+  assert.ok(singleHtml.includes('Klucz PDF'), 'Single-topic view should render Klucz PDF link');
+  assert.ok(singleHtml.includes('Maj 2026'), 'Single-topic view for pn2-3 should render real CKE Maj 2026 task');
+});
+
+test('ExamTaskView renders topic/year/difficulty filters and authentic CKE cards', () => {
+  const dept7 = FIZYKA_LEVELS[6]; // Termodynamika
+  const html = renderToStaticMarkup(
+    React.createElement(ExamTaskView, {
+      level: dept7,
+      completedTasks: {},
+      onToggleTask: () => {},
+    })
+  );
+  assert.ok(html.includes('Wszystkie tematy'), 'Should render topic filter');
+  assert.ok(html.includes('Rocznik:'), 'Should render year filter');
+  assert.ok(html.includes('Arkusz PDF'), 'Should render direct arkusze.pl PDF link');
+  assert.ok(html.includes('/cke/2026-maj-z6.png'), 'Should render cropped CKE figure image');
 });
 
 test('App SSR: locks Physics course by default for guests and unlocks for admin', () => {
@@ -105,6 +183,7 @@ test('App SSR: locks Physics course by default for guests and unlocks for admin'
   assert.ok(adminHtml.includes('4. Zadania CKE'), 'Admin should render 4. Zadania CKE tab');
   assert.ok(adminHtml.includes('5. Sprawdzian'), 'Admin should render 5. Sprawdzian tab');
   assert.ok(adminHtml.includes('Fundamenty Matematyczne'), 'Admin should render Dział 1');
+  assert.ok(adminHtml.includes('Zadania maturalne CKE do tego tematu'), 'Admin should see inline CKE tasks right under topics');
   globalThis.localStorage.clear();
 });
 

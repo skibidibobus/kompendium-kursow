@@ -16,10 +16,11 @@ export const phys02Kinematyka = {
       blocks: [
         {
           type: 'prose',
-          heading: 'Układ odniesienia, droga i przemieszczenie',
+          heading: 'Układy inercjalne, transformacja Galileusza, droga i przemieszczenie',
           paragraphs: [
-            'Ruch jest pojęciem względnym — zawsze określamy go względem wybranego układu odniesienia. **Droga $s$** to długość toru przebytego przez ciało (zawsze nieujemna i nigdy nie maleje). **Przemieszczenie $\\Delta\\vec{r}$** to wektor łączący położenie początkowe z końcowym.',
-            'Z tego wynika kluczowa pułapka maturalna: **średnia szybkość** to $v_{\\text{śr}} = \\frac{s}{\\Delta t}$, natomiast **średnia prędkość** (wektorowo) to $\\vec{v}_{\\text{śr}} = \\frac{\\Delta\\vec{r}}{\\Delta t}$. Jeśli wrócisz do punktu startu, Twoja średnia prędkość wektorowa wynosi $0$, mimo że szybkość była dodatnia!',
+            'Ruch jest pojęciem względnym — zawsze określamy go względem wybranego układu odniesienia. **Układ inercjalny** to taki układ odniesienia, w którym ciało swobodne (gdy wypadkowa sił wynosi zero) spoczywa lub porusza się ruchem jednostajnym prostoliniowym; każdy układ poruszający się ze stałą prędkością $\\vec{v}_u = \\text{const}$ względem układu inercjalnego również jest inercjalny (w przeciwieństwie do układów przyspieszających lub obracających się — nieinercjalnych).',
+            '**Transformacja prędkości Galileusza** (klasyczne składanie prędkości): prędkość ciała $\\vec{v}$ względem nieruchomego układu odniesienia jest sumą wektorową prędkości ciała $\\vec{v}\'$ względem poruszającego się układu oraz prędkości tego układu $\\vec{v}_u$: $\\vec{v} = \\vec{v}\' + \\vec{v}_u$. Pamiętaj, że jest to dodawanie **wektorowe** (np. łódka płynąca w poprzek rzeki ma prędkość wypadkową względem brzegu $v = \\sqrt{v_\\text{ł}^2 + v_r^2}$).',
+            '**Droga $s$** to długość toru przebytego przez ciało (zawsze nieujemna i nigdy nie maleje). **Przemieszczenie $\\Delta\\vec{r}$** to wektor łączący położenie początkowe z końcowym. Z tego wynika kluczowa pułapka maturalna: **średnia szybkość** to $v_{\\text{śr}} = \\frac{s}{\\Delta t}$, natomiast **średnia prędkość** (wektorowo) to $\\vec{v}_{\\text{śr}} = \\frac{\\Delta\\vec{r}}{\\Delta t}$. Jeśli wrócisz do punktu startu, Twoja średnia prędkość wektorowa wynosi $0$, mimo że szybkość była dodatnia!',
           ],
         },
         {
@@ -41,7 +42,7 @@ export const phys02Kinematyka = {
           type: 'prose',
           heading: 'Równania ruchu i czytanie wykresów',
           paragraphs: [
-            'W ruchu jednostajnym ($a = 0$, $v = \\text{const}$): $x(t) = x_0 + vt$. W ruchu jednostajnie zmiennym ($a = \\text{const}$): $v(t) = v_0 + at$ oraz $x(t) = x_0 + v_0 t + \\frac{1}{2}at^2$. Przydatny wzór bez czasu (z Karty Wzorów lub do szybkiego wyprowadzenia): $v^2 - v_0^2 = 2as$.',
+            'W ruchu jednostajnym ($a = 0$, $v = \\text{const}$): $x(t) = x_0 + vt$. W ruchu jednostajnie zmiennym ($a = \\text{const}$): $v(t) = v_0 + at$ oraz $x(t) = x_0 + v_0 t + \\frac{1}{2}at^2$. Bardzo przydatny wzór bez czasu: $v^2 - v_0^2 = 2as$ — **uwaga: nie ma go w Karcie Wzorów CKE 2023**, ale błyskawicznie wyprowadza się go przez podstawienie $t = \\frac{v - v_0}{a}$ z $v(t)$ do równania drogi $s(t)$ (lub z twierdzenia o pracy i energii).',
             'Zasada wykresów: **nachylenie wykresu $x(t)$ daje prędkość $v$**, **nachylenie wykresu $v(t)$ daje przyspieszenie $a$**, a **pole pod wykresem $v(t)$ daje przemieszczenie $\\Delta x$** (uwaga: pole poniżej osi czasu ma znak minus — ciało cofa się!).',
           ],
         },
@@ -87,24 +88,26 @@ export const phys02Kinematyka = {
     },
     {
       id: 'pn2-4',
-      title: 'Ruch jednostajny po okręgu',
+      title: 'Ruch jednostajny i niejednostajny po okręgu',
       badge: 'Kinematyka obrotowa',
       intro:
-        'Mimo że wartość prędkości $v$ jest stała, ruch jednostajny po okręgu jest ruchem przyspieszonym — ponieważ nieustannie zmienia się kierunek wektora prędkości!',
+        'Mimo że w ruchu jednostajnym po okręgu wartość prędkości $v$ jest stała, ruch ten jest przyspieszony (zmienia się kierunek $\\vec{v}$). Gdy dodatkowo zmienia się wartość prędkości, pojawia się przyspieszenie styczne!',
       blocks: [
         {
           type: 'prose',
-          heading: 'Prędkość liniowa, kątowa i przyspieszenie dośrodkowe',
+          heading: 'Ruch jednostajny i niejednostajny po okręgu (Karta Wzorów CKE 2023)',
           paragraphs: [
             'Okres $T$ to czas jednego pełnego obiegu, częstotliwość $f = \\frac{1}{T}$ to liczba obiegów na sekundę ($\\text{Hz}$). Prędkość liniowa (styczna do okręgu): $v = \\frac{2\\pi r}{T} = 2\\pi r f$. Prędkość kątowa: $\\omega = \\frac{2\\pi}{T} = 2\\pi f\\,[\\text{rad/s}]$, skąd $v = \\omega r$.',
-            'Przyspieszenie dośrodkowe $\\vec{a}_d$ jest zawsze skierowane **do środka okręgu** (prostopadle do $\\vec{v}$) i ma wartość: $a_d = \\frac{v^2}{r} = \\omega^2 r$.',
+            'Przyspieszenie dośrodkowe (normalne) $\\vec{a}_d$ jest zawsze skierowane **do środka okręgu** (prostopadle do $\\vec{v}$), odpowiada za zmianę **kierunku** prędkości i ma wartość: $a_d = \\frac{v^2}{r} = \\omega^2 r$.',
+            '**Ruch niejednostajny po okręgu** (wszystkie poniższe wzory są w Karcie Wzorów CKE 2023!): gdy ciało na okręgu przyspiesza lub hamuje, opisujemy je **przyspieszeniem kątowym** $\\varepsilon = \\frac{\\Delta\\omega}{\\Delta t}\\,[\\text{rad/s}^2]$ (dla ruchu jednostajnie zmiennego po okręgu: $\\omega(t) = \\omega_0 + \\varepsilon t$, $\\alpha(t) = \\alpha_0 + \\omega_0 t + \\frac{1}{2}\\varepsilon t^2$).',
+            'Zmianie **wartości** prędkości liniowej odpowiada **przyspieszenie styczne** (skierowane wzdłuż stycznej do okręgu): $a_{\\text{st}} = \\frac{\\Delta v}{\\Delta t} = \\varepsilon r$. Ponieważ wektory $\\vec{a}_d$ i $\\vec{a}_{\\text{st}}$ są zawsze prostopadłe, **przyspieszenie całkowite** $\\vec{a} = \\vec{a}_d + \\vec{a}_{\\text{st}}$ ma wartość: $a = \\sqrt{a_d^2 + a_{\\text{st}}^2}$ (klasyczny schemat CKE: ruszająca ze spoczynku platforma obrotowa — w chwili $t = 0$ jest $a_d = 0$, więc $a = a_{\\text{st}}$, a później rośnie $a_d = (\\varepsilon t)^2 r$!).',
           ],
         },
         {
           type: 'diagram',
           svgId: 'svg-02-ruch-okrag',
           title: 'Rysunek 4. Wektory prędkości i przyspieszenia dośrodkowego na okręgu',
-          caption: 'Wektor prędkości v⃗ jest zawsze styczny do okręgu, a przyspieszenie dośrodkowe a_d celuje w środek okręgu.',
+          caption: 'W ruchu jednostajnym a_st = 0 i a = a_d; w ruchu niejednostajnym przyspieszenie całkowite jest sumą wektorową a_d (do środka) oraz a_st (stycznie).',
         },
       ],
     },
@@ -115,7 +118,9 @@ export const phys02Kinematyka = {
     { id: 'pf2-3', front: 'Ile wynosi prędkość w najwyższym punkcie rzutu ukośnego?', back: 'Wynosi $v = v_x = v_0\\cos\\alpha$ (składowa pionowa $v_y = 0$).', category: 'wzor' },
     { id: 'pf2-4', front: 'Jak zależy czas spadania w rzucie poziomym z wysokości $h$ od prędkości początkowej $v_0$?', back: 'Nie zależy od $v_0$! Wynosi $t = \\sqrt{\\frac{2h}{g}}$ (taki sam jak przy spadaniu swobodnym).', category: 'zjawisko' },
     { id: 'pf2-5', front: 'Wzory na przyspieszenie dośrodkowe w ruchu po okręgu:', back: '$a_d = \\frac{v^2}{r} = \\omega^2 r = \\frac{4\\pi^2 r}{T^2}$', category: 'wzor' },
-    { id: 'pf2-6', front: 'Jaki kąt między $\\vec{v}$ a $\\vec{a}_d$ występuje w ruchu jednostajnym po okręgu?', back: 'Zawsze $90^\\circ$ (wektory są prostopadłe).', category: 'zjawisko' },
+    { id: 'pf2-6', front: 'Jaki kąt między $\\vec{v}$ a $\\vec{a}_d$ występuje w ruchu po okręgu?', back: 'Zawsze $90^\\circ$ (wektory są prostopadłe).', category: 'zjawisko' },
+    { id: 'pf2-7', front: 'Wzory na przyspieszenie kątowe, styczne i całkowite w ruchu niejednostajnym po okręgu:', back: '$\\varepsilon = \\frac{\\Delta\\omega}{\\Delta t}$, $a_{\\text{st}} = \\varepsilon r$, $a = \\sqrt{a_d^2 + a_{\\text{st}}^2}$.', category: 'wzor' },
+    { id: 'pf2-8', front: 'Jak brzmi transformacja prędkości Galileusza między układami odniesienia?', back: '$\\vec{v} = \\vec{v}\' + \\vec{v}_u$ (prędkość ciała względem układu nieruchomego to suma wektorowa prędkości względem układu ruchomego i prędkości tego układu).', category: 'prawo' },
   ],
   quiz: [
     {
@@ -150,104 +155,26 @@ export const phys02Kinematyka = {
       correct: 2,
       explanation: 'Przemieszczenie $\\Delta\\vec{r} = \\vec{0}$, ponieważ punkt końcowy pokrywa się ze startowym. Średnia szybkość wynosi $8\\text{ m/s}$, ale średnia prędkość wektorowa wynosi $0\\text{ m/s}$.',
     },
-  ],
-  examTasks: [
     {
-      id: 'cke-02-wykres-vt',
-      source: 'CKE Maj 2022/2023 • Kinematyka z wykresem v(t)',
-      title: 'Wyznaczanie drogi i przyspieszenia z wykresu prędkości od czasu',
-      maxPoints: 3,
-      difficulty: 'podstawa',
-      arkuszeUrl: 'https://arkusze.pl/fizyka-matura-poziom-rozszerzony/',
-      svgId: 'svg-02-wykresy-ruchu',
-      diagramTitle: 'Zależność prędkości od czasu',
-      prompt:
-        'Wózek ruszył z miejsca ($v_0 = 0$) i poruszał się ruchem jednostajnie przyspieszonym przez $t_1 = 4{,}0\\text{ s}$, osiągając prędkość $v = 12\\text{ m/s}$, a następnie przez $t_2 = 6{,}0\\text{ s}$ jechał ze stałą prędkością $12\\text{ m/s}$. Oblicz całkowitą drogę przebytą przez wózek w czasie $10\\text{ s}$.',
-      expectedValue: 96,
-      tolerance: 0.5,
-      unit: 'm',
-      hint: 'Droga to pole pod wykresem $v(t)$: trójkąt o podstawie $4\\text{ s}$ i wysokości $12\\text{ m/s}$ plus prostokąt o podstawie $6\\text{ s}$ i wysokości $12\\text{ m/s}$.',
-      solutionSteps: [
-        'Droga w pierwszych $4\\text{ s}$: $s_1 = \\frac{1}{2} v t_1 = \\frac{1}{2} \\cdot 12 \\cdot 4{,}0 = 24\\text{ m}$.',
-        'Droga w kolejnych $6\\text{ s}$: $s_2 = v t_2 = 12 \\cdot 6{,}0 = 72\\text{ m}$.',
-        'Całkowita droga: $s = s_1 + s_2 = 24 + 72 = 96\\text{ m}$.',
-      ],
-      ckeKey: [
-        '1 pkt — poprawna metoda obliczenia drogi (pole pod wykresem lub równania ruchu dla obu etapów).',
-        '1 pkt — poprawne obliczenie $s_1$ i $s_2$.',
-        '1 pkt — poprawny wynik końcowy $96\\text{ m}$ z jednostką.',
-      ],
+      id: 'pq2-5',
+      q: 'Punkt na brzegu karuzeli o promieniu $r = 2{,}0\\text{ m}$ rusza ze spoczynku ze stałym przyspieszeniem kątowym $\\varepsilon = 1{,}5\\,\\text{rad/s}^2$. Ile wynosi wartość jego przyspieszenia całkowitego w chwili $t = 1{,}0\\text{ s}$?',
+      options: ['$3{,}0\\,\\text{m/s}^2$', '$4{,}5\\,\\text{m/s}^2$', '$\\sqrt{29{,}25}\\,\\text{m/s}^2 \\approx 5{,}4\\,\\text{m/s}^2$', '$7{,}5\\,\\text{m/s}^2$'],
+      correct: 2,
+      explanation: 'Przyspieszenie styczne wynosi $a_{\\text{st}} = \\varepsilon r = 1{,}5 \\cdot 2{,}0 = 3{,}0\\,\\text{m/s}^2$. Po czasie $t = 1{,}0\\text{ s}$ prędkość kątowa to $\\omega = \\varepsilon t = 1{,}5\\,\\text{rad/s}$, więc $a_d = \\omega^2 r = 2{,}25 \\cdot 2{,}0 = 4{,}5\\,\\text{m/s}^2$. Przyspieszenie całkowite: $a = \\sqrt{a_d^2 + a_{\\text{st}}^2} = \\sqrt{4{,}5^2 + 3{,}0^2} = \\sqrt{29{,}25} \\approx 5{,}4\\,\\text{m/s}^2$.',
+      examTip: 'W ruchu niejednostajnym po okręgu nie wolno dodawać $a_d$ i $a_{\\text{st}}$ algebraicznie — zawsze użyj twierdzenia Pitagorasa!',
     },
     {
-      id: 'cke-02-rzut-ukosny',
-      source: 'CKE Formuła 2023 • Zadanie wieloetapowe z rzutu',
-      title: 'Rzut ukośny z balkonu lub pod kątem',
-      maxPoints: 3,
-      difficulty: 'standard',
-      arkuszeUrl: 'https://arkusze.pl/fizyka-matura-poziom-rozszerzony/',
-      svgId: 'svg-02-rzut-ukosny',
-      prompt:
-        'Piłkę kopnięto z powierzchni boiska z prędkością początkową $v_0 = 20\\text{ m/s}$ pod kątem $\\alpha = 30^\\circ$ do poziomu. Pomiń opory powietrza i przyjmij $g = 10\\text{ m/s}^2$. Oblicz maksymalną wysokość $H_{\\max}$, na jaką wzniesie się piłka.',
-      expectedValue: 5.0,
-      tolerance: 0.1,
-      unit: 'm',
-      hint: 'Składowa pionowa prędkości początkowej to $v_{0y} = v_0\\sin 30^\\circ = 10\\text{ m/s}$. Czas wznoszenia: $t_w = v_{0y}/g$, wysokość: $H_{\\max} = \\frac{v_{0y}^2}{2g}$.',
-      solutionSteps: [
-        'Wyznaczamy składową pionową prędkości początkowej: $v_{0y} = v_0\\sin 30^\\circ = 20 \\cdot 0{,}5 = 10\\text{ m/s}$.',
-        'W najwyższym punkcie $v_y = 0$, więc czas wznoszenia wynosi $t_w = \\frac{v_{0y}}{g} = \\frac{10}{10} = 1{,}0\\text{ s}$.',
-        'Maksymalna wysokość: $H_{\\max} = v_{0y} t_w - \\frac{1}{2}gt_w^2 = 10 \\cdot 1 - 5 \\cdot 1^2 = 5{,}0\\text{ m}$.',
+      id: 'pq2-6',
+      q: 'W ruchu niejednostajnym po okręgu wektor przyspieszenia całkowitego $\\vec{a}$ tworzy z wektorem prędkości $\\vec{v}$ kąt ostry ($< 90^\\circ$). Oznacza to, że ciało:',
+      options: [
+        'porusza się ze stałą wartością prędkości',
+        'zwiększa wartość swojej prędkości (przyspiesza po okręgu)',
+        'zmniejsza wartość swojej prędkości (hamuje po okręgu)',
+        'porusza się po linii prostej',
       ],
-      ckeKey: [
-        '1 pkt — rozłożenie prędkości początkowej na składową pionową $v_{0y} = v_0\\sin\\alpha$.',
-        '1 pkt — warunek $v_y = 0$ w najwyższym punkcie toru.',
-        '1 pkt — poprawny wynik $H_{\\max} = 5{,}0\\text{ m}$.',
-      ],
-    },
-    {
-      id: 'cke-02-wzglednosc-rzeka',
-      source: 'CKE Formuła 2015/2023 • Względność ruchu',
-      title: 'Przeprawa łódki przez rzekę z prądem wody',
-      maxPoints: 3,
-      difficulty: 'standard',
-      arkuszeUrl: 'https://arkusze.pl/fizyka-matura-poziom-rozszerzony/',
-      prompt:
-        'Motorówka płynie z prędkością $v_m = 5{,}0\\text{ m/s}$ względem wody, kierując dziób prostopadle do brzegu rzeki o szerokości $d = 120\\text{ m}$. Prąd rzeki ma prędkość $v_r = 3{,}0\\text{ m/s}$. Oblicz, o ile metrów poniżej punktu na wprost miejsca startu motorówka dobije do przeciwległego brzegu.',
-      expectedValue: 72,
-      tolerance: 1,
-      unit: 'm',
-      hint: 'Czas przeprawy zależy wyłącznie od prędkości prostopadłej do brzegu: $t = d/v_m$. Znos prądu w tym czasie to $s = v_r \\cdot t$.',
-      solutionSteps: [
-        'Czas przeprawy przez rzekę: $t = \\frac{d}{v_m} = \\frac{120}{5{,}0} = 24\\text{ s}$.',
-        'Znos wzdłuż rzeki: $s = v_r \\cdot t = 3{,}0 \\cdot 24 = 72\\text{ m}$.',
-      ],
-      ckeKey: [
-        '1 pkt — obliczenie czasu przeprawy $t = d/v_m = 24\\text{ s}$.',
-        '1 pkt — obliczenie znosu $s = v_r \\cdot t = 72\\text{ m}$.',
-        '1 pkt — poprawny wynik z jednostką.',
-      ],
-    },
-    {
-      id: 'cke-02-spotkanie-cial',
-      source: 'CKE Formuła 2023 • Ruch prostoliniowy',
-      title: 'Pościg samochodu za rowerzystą',
-      maxPoints: 3,
-      difficulty: 'wyzwanie',
-      arkuszeUrl: 'https://arkusze.pl/fizyka-matura-poziom-rozszerzony/',
-      prompt:
-        'W chwili $t = 0$ samochód rusza z miejsca ze stałym przyspieszeniem $a = 2{,}0\\text{ m/s}^2$. W tej samej chwili mija go rowerzysta jadący ze stałą prędkością $v_r = 10\\text{ m/s}$. Po jakim czasie samochód dogoni rowerzystę?',
-      expectedValue: 10,
-      tolerance: 0.2,
-      unit: 's',
-      hint: 'W chwili spotkania przebyte drogi są równe: $\\frac{1}{2}at^2 = v_r t$ (dla $t > 0$).',
-      solutionSteps: [
-        'Droga samochodu: $s_s(t) = \\frac{1}{2}at^2$. Droga rowerzysty: $s_r(t) = v_r t$.',
-        'Warunek spotkania ($t > 0$): $\\frac{1}{2}at^2 = v_r t \\Rightarrow t = \\frac{2v_r}{a} = \\frac{2 \\cdot 10}{2{,}0} = 10\\text{ s}$.',
-      ],
-      ckeKey: [
-        '1 pkt — zapisanie równań ruchu obu ciał.',
-        '1 pkt — przyrównanie położeń $s_s(t) = s_r(t)$.',
-        '1 pkt — obliczenie czasu $t = 10\\text{ s}$.',
-      ],
+      correct: 1,
+      explanation: 'Kąt ostry między $\\vec{a}$ a $\\vec{v}$ oznacza, że składowa styczna $\\vec{a}_{\\text{st}}$ ma ten sam zwrot co prędkość $\\vec{v}$, więc wartość prędkości rośnie.',
     },
   ],
+  examTasks: [],
 };
