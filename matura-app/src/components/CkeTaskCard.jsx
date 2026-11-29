@@ -4,7 +4,9 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Download,
   ExternalLink,
+  Eye,
   FileText,
   HelpCircle,
   KeyRound,
@@ -13,6 +15,8 @@ import {
 } from 'lucide-react';
 import { MathText } from './MathText';
 import { DiagramRenderer } from './DiagramRenderer';
+import { CodeBlock } from './CodeBlock';
+import { checkNumericAnswer, checkTextAnswer } from '../utils/answerCheck';
 
 export function CkeTaskCard({
   task,
@@ -23,26 +27,41 @@ export function CkeTaskCard({
 }) {
   const [hintOpen, setHintOpen] = useState(false);
   const [solOpen, setSolOpen] = useState(false);
+  const [dataPreviewOpen, setDataPreviewOpen] = useState(false);
   const [numericInputs, setNumericInputs] = useState({});
   const [numericStatus, setNumericStatus] = useState({});
+  const [textInputs, setTextInputs] = useState({});
+  const [textStatus, setTextStatus] = useState({});
   const [choiceSelection, setChoiceSelection] = useState({});
   const [choiceChecked, setChoiceChecked] = useState({});
   const [tfSelection, setTfSelection] = useState({});
   const [tfChecked, setTfChecked] = useState({});
 
   const subtasks = Array.isArray(task.subtasks) && task.subtasks.length > 0 ? task.subtasks : null;
+  const dataFiles = Array.isArray(task.dataFiles)
+    ? task.dataFiles
+    : task.dataFile
+      ? [task.dataFile]
+      : [];
 
   const checkNumericValue = (key, rawVal, expectedValue, tolerance) => {
-    const cleaned = (rawVal || '').trim().replace(',', '.').replace(/\s+/g, '');
-    const num = Number.parseFloat(cleaned);
-    if (!Number.isFinite(num) || expectedValue === undefined) {
+    const res = checkNumericAnswer(rawVal, expectedValue, tolerance);
+    if (!res.valid) {
       setNumericStatus((prev) => ({ ...prev, [key]: 'invalid' }));
       return false;
     }
-    const tol = tolerance ?? Math.max(0.05 * Math.abs(expectedValue || 1), 1e-9);
-    const ok = Math.abs(num - expectedValue) <= tol;
-    setNumericStatus((prev) => ({ ...prev, [key]: ok ? 'ok' : 'wrong' }));
-    return ok;
+    setNumericStatus((prev) => ({ ...prev, [key]: res.ok ? 'ok' : 'wrong' }));
+    return res.ok;
+  };
+
+  const checkTextValue = (key, rawVal, expectedText, caseSensitive = false) => {
+    const res = checkTextAnswer(rawVal, expectedText, caseSensitive);
+    if (!res.valid) {
+      setTextStatus((prev) => ({ ...prev, [key]: 'invalid' }));
+      return false;
+    }
+    setTextStatus((prev) => ({ ...prev, [key]: res.ok ? 'ok' : 'wrong' }));
+    return res.ok;
   };
 
   const handleTopNumericCheck = () => {
@@ -57,8 +76,24 @@ export function CkeTaskCard({
     }
   };
 
+  const handleTopTextCheck = () => {
+    const ok = checkTextValue(
+      'main',
+      textInputs.main,
+      task.expectedText,
+      task.caseSensitive
+    );
+    if (ok && !isSolved) {
+      onToggleTask?.(task.id);
+    }
+  };
+
   const handleSubtaskNumericCheck = (sKey, st) => {
     checkNumericValue(sKey, numericInputs[sKey], st.expectedValue, st.tolerance);
+  };
+
+  const handleSubtaskTextCheck = (sKey, st) => {
+    checkTextValue(sKey, textInputs[sKey], st.expectedText, st.caseSensitive);
   };
 
   const handleChoiceSelect = (sKey, optIdx) => {
@@ -138,6 +173,56 @@ export function CkeTaskCard({
         />
       )}
 
+      {task.codeSnippet && (
+        <CodeBlock
+          code={task.codeSnippet.code}
+          lang={task.codeSnippet.lang || 'Pseudokod CKE'}
+          title={task.codeSnippet.title || ''}
+        />
+      )}
+
+      {dataFiles.length > 0 && (
+        <div className="cke-data-files">
+          <div className="cke-data-files-row">
+            <span className="cke-data-label">Pliki z danymi CKE:</span>
+            {dataFiles.map((df) => (
+              <a
+                key={df.name}
+                href={df.path}
+                download={df.name}
+                className="secondary-btn cke-data-dl-btn"
+                style={{ textDecoration: 'none' }}
+              >
+                <Download size={14} />
+                {df.name}
+              </a>
+            ))}
+            {dataFiles.some((df) => df.preview) && (
+              <button
+                type="button"
+                className="secondary-btn cke-data-dl-btn"
+                onClick={() => setDataPreviewOpen((v) => !v)}
+              >
+                <Eye size={14} />
+                {dataPreviewOpen ? 'Ukryj próbkę' : 'Podgląd próbki danych'}
+              </button>
+            )}
+          </div>
+          {dataPreviewOpen && (
+            <div className="cke-data-preview-list">
+              {dataFiles
+                .filter((df) => df.preview)
+                .map((df) => (
+                  <div key={df.name} className="cke-data-preview-box">
+                    <div className="cke-data-preview-name">{df.name} (początek pliku)</div>
+                    <pre className="code-block-pre">{df.preview}</pre>
+                  </div>
+                ))}
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Multi-part official CKE subtasks */}
       {subtasks ? (
         <div className="cke-subtasks-list">
@@ -163,6 +248,57 @@ export function CkeTaskCard({
                 <div className="cke-subtask-prompt">
                   <MathText text={st.prompt} />
                 </div>
+
+                {st.codeSnippet && (
+                  <CodeBlock
+                    code={st.codeSnippet.code}
+                    lang={st.codeSnippet.lang || 'Pseudokod CKE'}
+                    title={st.codeSnippet.title || ''}
+                  />
+                )}
+
+                {st.type === 'text' && st.expectedText !== undefined && (
+                  <div className="task-answer-row" style={{ marginBottom: 4 }}>
+                    <label className="task-answer-label" htmlFor={`ans-txt-${sKey}`}>
+                      {st.inputLabel || 'Twoja odpowiedź:'}
+                    </label>
+                    <div className="task-answer-controls">
+                      <input
+                        id={`ans-txt-${sKey}`}
+                        type="text"
+                        className="task-answer-input"
+                        placeholder={st.placeholder || 'Wpisz odpowiedź...'}
+                        value={textInputs[sKey] || ''}
+                        onChange={(e) =>
+                          setTextInputs((prev) => ({ ...prev, [sKey]: e.target.value }))
+                        }
+                      />
+                      <button
+                        type="button"
+                        className="primary-btn"
+                        style={{ padding: '7px 14px', fontSize: '0.84rem' }}
+                        onClick={() => handleSubtaskTextCheck(sKey, st)}
+                      >
+                        Sprawdź
+                      </button>
+                    </div>
+                    {textStatus[sKey] === 'ok' && (
+                      <div className="task-feedback ok">
+                        <CheckCircle2 size={15} /> Poprawna odpowiedź!
+                      </div>
+                    )}
+                    {textStatus[sKey] === 'wrong' && (
+                      <div className="task-feedback wrong">
+                        <HelpCircle size={15} /> Nie zgadza się z kluczem CKE — sprawdź zapis i format wyniku.
+                      </div>
+                    )}
+                    {textStatus[sKey] === 'invalid' && (
+                      <div className="task-feedback wrong">
+                        Wpisz odpowiedź przed sprawdzeniem.
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 {st.type === 'numeric' && st.expectedValue !== undefined && (
                   <div className="task-answer-row" style={{ marginBottom: 4 }}>
@@ -316,49 +452,94 @@ export function CkeTaskCard({
           })}
         </div>
       ) : (
-        /* Single-part numeric task input */
-        task.expectedValue !== undefined && (
-          <div className="task-answer-row">
-            <label className="task-answer-label" htmlFor={`ans-${task.id}`}>
-              Twoja odpowiedź liczbowa {task.unit ? `(${task.unit})` : ''}:
-            </label>
-            <div className="task-answer-controls">
-              <input
-                id={`ans-${task.id}`}
-                type="text"
-                className="task-answer-input"
-                placeholder="np. 12.5"
-                value={numericInputs.main || ''}
-                onChange={(e) =>
-                  setNumericInputs((prev) => ({ ...prev, main: e.target.value }))
-                }
-              />
-              <button
-                type="button"
-                className="primary-btn"
-                style={{ padding: '7px 14px', fontSize: '0.85rem' }}
-                onClick={handleTopNumericCheck}
-              >
-                Sprawdź
-              </button>
+        /* Single-part numeric or text task input */
+        <>
+          {task.expectedValue !== undefined && (
+            <div className="task-answer-row">
+              <label className="task-answer-label" htmlFor={`ans-${task.id}`}>
+                Twoja odpowiedź liczbowa {task.unit ? `(${task.unit})` : ''}:
+              </label>
+              <div className="task-answer-controls">
+                <input
+                  id={`ans-${task.id}`}
+                  type="text"
+                  className="task-answer-input"
+                  placeholder="np. 12.5"
+                  value={numericInputs.main || ''}
+                  onChange={(e) =>
+                    setNumericInputs((prev) => ({ ...prev, main: e.target.value }))
+                  }
+                />
+                <button
+                  type="button"
+                  className="primary-btn"
+                  style={{ padding: '7px 14px', fontSize: '0.85rem' }}
+                  onClick={handleTopNumericCheck}
+                >
+                  Sprawdź
+                </button>
+              </div>
+              {numericStatus.main === 'ok' && (
+                <div className="task-feedback ok">
+                  <CheckCircle2 size={15} /> Poprawna wartość!
+                </div>
+              )}
+              {numericStatus.main === 'wrong' && (
+                <div className="task-feedback wrong">
+                  <HelpCircle size={15} /> Spróbuj ponownie lub zajrzyj do podpowiedzi / klucza CKE.
+                </div>
+              )}
+              {numericStatus.main === 'invalid' && (
+                <div className="task-feedback wrong">
+                  Wpisz liczbę (np. 4.5 lub 4,5).
+                </div>
+              )}
             </div>
-            {numericStatus.main === 'ok' && (
-              <div className="task-feedback ok">
-                <CheckCircle2 size={15} /> Poprawna wartość!
+          )}
+
+          {task.expectedText !== undefined && (
+            <div className="task-answer-row">
+              <label className="task-answer-label" htmlFor={`ans-txt-${task.id}`}>
+                {task.inputLabel || 'Twoja odpowiedź:'}
+              </label>
+              <div className="task-answer-controls">
+                <input
+                  id={`ans-txt-${task.id}`}
+                  type="text"
+                  className="task-answer-input"
+                  placeholder={task.placeholder || 'Wpisz odpowiedź...'}
+                  value={textInputs.main || ''}
+                  onChange={(e) =>
+                    setTextInputs((prev) => ({ ...prev, main: e.target.value }))
+                  }
+                />
+                <button
+                  type="button"
+                  className="primary-btn"
+                  style={{ padding: '7px 14px', fontSize: '0.85rem' }}
+                  onClick={handleTopTextCheck}
+                >
+                  Sprawdź
+                </button>
               </div>
-            )}
-            {numericStatus.main === 'wrong' && (
-              <div className="task-feedback wrong">
-                <HelpCircle size={15} /> Spróbuj ponownie lub zajrzyj do podpowiedzi / klucza CKE.
-              </div>
-            )}
-            {numericStatus.main === 'invalid' && (
-              <div className="task-feedback wrong">
-                Wpisz liczbę (np. 4.5 lub 4,5).
-              </div>
-            )}
-          </div>
-        )
+              {textStatus.main === 'ok' && (
+                <div className="task-feedback ok">
+                  <CheckCircle2 size={15} /> Poprawna odpowiedź!
+                </div>
+              )}
+              {textStatus.main === 'wrong' && (
+                <div className="task-feedback wrong">
+                  <HelpCircle size={15} /> Nie zgadza się z kluczem CKE — sprawdź zapis i format wyniku.
+                </div>
+              )}
+              {textStatus.main === 'invalid' && (
+                <div className="task-feedback wrong">
+                  Wpisz odpowiedź przed sprawdzeniem.
+                </div>
+              )}
+            </div>
+          )}
+        </>
       )}
 
       <div className="exam-task-actions">
@@ -455,6 +636,13 @@ export function CkeTaskCard({
                       ))}
                     </ol>
                   )}
+                  {st.solutionCode && (
+                    <CodeBlock
+                      code={st.solutionCode.code}
+                      lang={st.solutionCode.lang || 'C++'}
+                      title={st.solutionCode.title || 'Rozwiązanie wzorcowe'}
+                    />
+                  )}
                   {st.ckeKey && st.ckeKey.length > 0 && (
                     <div className="callout emerald" style={{ marginTop: 8, marginBottom: 0 }}>
                       <div className="callout-title">Zasady oceniania (Klucz CKE) — Zad. {st.num}</div>
@@ -488,6 +676,13 @@ export function CkeTaskCard({
                     ))}
                   </ol>
                 </div>
+              )}
+              {task.solutionCode && (
+                <CodeBlock
+                  code={task.solutionCode.code}
+                  lang={task.solutionCode.lang || 'C++'}
+                  title={task.solutionCode.title || 'Rozwiązanie wzorcowe'}
+                />
               )}
               {task.ckeKey && task.ckeKey.length > 0 && (
                 <div className="callout emerald" style={{ marginTop: 10 }}>

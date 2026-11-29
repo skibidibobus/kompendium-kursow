@@ -50,6 +50,15 @@ const COURSE_CARDS = [
       'Komplet 76 pytań jawnych CKE (2026–2028) podzielony na 8 poziomów. Każde pytanie ma gotowy schemat wypowiedzi: Teza → 3 Argumenty → Kontekst.',
     highlights: ['76 pytań jawnych CKE', '76 rozbudowanych fiszek', '48 pytań sprawdzających'],
   },
+  {
+    id: 'informatyka',
+    badge: '12 działów • C++ / SQL / Excel',
+    title: 'Informatyka (PR)',
+    icon: Layers,
+    description:
+      'Od przypominajki C++ i pseudokodu CKE po algorytmikę, Excela, SQL i sieci IPv4. Zawiera prawdziwe zadania z arkuszy CKE 2023–2026 oraz pliki danych .txt.',
+    highlights: ['Podgląd 1. działu dla gości', 'Prawdziwe zadania CKE + pliki .txt', 'Sprawdziany na czas i kody C++'],
+  },
 ];
 
 export function WelcomePage({
@@ -234,13 +243,15 @@ export function WelcomePage({
 
               <p className="welcome-world-desc">
                 Kompletne kursy do matury z <strong>Języka Polskiego</strong> (Sprint 7h, Kurs
-                Główny, Matura Ustna) oraz <strong>Fizyki Rozszerzonej</strong> z zadaniami CKE,
-                fiszkami i sprawdzianami na czas.
+                Główny, Matura Ustna), <strong>Fizyki Rozszerzonej</strong> oraz{' '}
+                <strong>Informatyki Rozszerzonej</strong> (C++, SQL, Excel) z zadaniami CKE i
+                sprawdzianami na czas.
               </p>
 
               <div className="welcome-world-pills">
                 <span><BookOpen size={13} /> Polski PP + Ustna</span>
                 <span><Zap size={13} /> Fizyka PR + CKE</span>
+                <span><Layers size={13} /> Informatyka PR (C++)</span>
                 <span><Trophy size={13} /> Ranking Top 10</span>
               </div>
 
@@ -281,11 +292,11 @@ export function WelcomePage({
               <Sparkles size={14} />
               <span>Kompleksowa platforma maturalna</span>
             </div>
-            <h1>Przygotuj się do matury z polskiego bez chaosu i lania wody</h1>
+            <h1>Przygotuj się do matury z wielu przedmiotów bez chaosu i lania wody</h1>
             <p className="welcome-lead">
               Wszystkie notatki zgodne z wytycznymi CKE, interaktywne fiszki z pulą powtórek,
-              quizy tłumaczące najczęstsze pułapki oraz automatyczna synchronizacja postępów na
-              Twoim koncie.
+              quizy tłumaczące najczęstsze pułapki, prawdziwe arkusze CKE oraz automatyczna
+              synchronizacja postępów na Twoim koncie.
             </p>
 
             <div className="welcome-perks">
@@ -293,10 +304,10 @@ export function WelcomePage({
                 <CheckCircle2 size={15} /> Zapis postępów w chmurze
               </span>
               <span>
-                <Layers size={15} /> 3 dedykowane kursy
+                <Layers size={15} /> Polski • Fizyka • Informatyka
               </span>
               <span>
-                <Trophy size={15} /> Rankingi Top 10 z każdego kursu
+                <Trophy size={15} /> Rankingi Top 10 z kursów
               </span>
             </div>
           </div>
@@ -457,7 +468,7 @@ export function WelcomePage({
         <section className="welcome-courses-section">
           <div className="welcome-section-head">
             <h2>Co znajdziesz w środku?</h2>
-            <p>Trzy uzupełniające się kursy dopasowane do czasu i celu Twoich przygotowań.</p>
+            <p>Kompleksowy zestaw kursów maturalnych dopasowanych do przedmiotu i poziomu Twoich przygotowań.</p>
           </div>
 
           <div className="welcome-courses-grid">

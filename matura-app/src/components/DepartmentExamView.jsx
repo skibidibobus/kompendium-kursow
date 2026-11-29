@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { CheckCircle2, Clock, Play, RotateCcw, Send, Trophy, XCircle } from 'lucide-react';
 import { MathText } from './MathText';
+import { CodeBlock } from './CodeBlock';
+import { checkNumericAnswer, checkTextAnswer } from '../utils/answerCheck';
 
 function formatTimer(seconds) {
   const s = Math.max(0, seconds);
@@ -52,10 +54,12 @@ export function DepartmentExamView({
     const results = {};
     for (const t of tasks) {
       maxPts += t.maxPoints || 1;
-      const raw = (answers[t.id] || '').trim().replace(',', '.');
-      const num = Number.parseFloat(raw);
-      const tol = t.tolerance ?? 0.05 * Math.abs(t.expectedValue || 1);
-      const ok = Number.isFinite(num) && Math.abs(num - t.expectedValue) <= tol;
+      let ok = false;
+      if (t.expectedText !== undefined) {
+        ok = checkTextAnswer(answers[t.id], t.expectedText, t.caseSensitive).ok;
+      } else {
+        ok = checkNumericAnswer(answers[t.id], t.expectedValue, t.tolerance).ok;
+      }
       results[t.id] = ok;
       if (ok) earned += t.maxPoints || 1;
     }
@@ -175,20 +179,30 @@ export function DepartmentExamView({
               <MathText text={task.prompt} />
             </div>
 
-            <div className="exam-rounding-note">
-              <strong>Zaokrąglenie (CKE):</strong> <MathText text={task.roundingRule} />
-            </div>
+            {task.codeSnippet && (
+              <CodeBlock
+                code={task.codeSnippet.code}
+                lang={task.codeSnippet.lang || 'C++'}
+                title={task.codeSnippet.title || ''}
+              />
+            )}
+
+            {task.roundingRule && (
+              <div className="exam-rounding-note">
+                <strong>Format / CKE:</strong> <MathText text={task.roundingRule} />
+              </div>
+            )}
 
             <div className="task-answer-row">
               <label className="task-answer-label" htmlFor={`ex-${task.id}`}>
-                Odpowiedź ({task.unit}):
+                Odpowiedź{task.unit ? ` (${task.unit})` : ''}:
               </label>
               <input
                 id={`ex-${task.id}`}
                 type="text"
                 className="task-answer-input"
                 disabled={submitted}
-                placeholder="Wpisz liczbę..."
+                placeholder={task.expectedText !== undefined ? 'Wpisz odpowiedź...' : 'Wpisz liczbę...'}
                 value={answers[task.id] || ''}
                 onChange={(e) => setAnswers((prev) => ({ ...prev, [task.id]: e.target.value }))}
               />

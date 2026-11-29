@@ -4,6 +4,7 @@ import { LEVELS } from './data/levels';
 import { ORAL_LEVELS } from './data/oralLevels';
 import { KURS_PODSTAWOWY_LEVELS } from './data/kursPodstawowyLevels';
 import { FIZYKA_LEVELS } from './data/fizyka';
+import { INFORMATYKA_LEVELS } from './data/informatyka';
 import { RUBIK2_LEVELS, RUBIK3_LEVELS } from './data/rubik';
 import { Sidebar } from './components/Sidebar';
 import { BrandLogo } from './components/BrandLogo';
@@ -24,8 +25,8 @@ import { apiClient } from './api/client';
 const STORAGE_KEY = 'matura-polski-progress-v1';
 const AUTH_STORAGE_KEY = 'matura-polski-auth-v1';
 
-const VALID_COURSES = ['probna', 'kurs', 'ustna', 'fizyka', 'rubik2', 'rubik3'];
-const DEFAULT_PUBLIC_COURSES = ['probna', 'kurs', 'ustna', 'rubik2', 'rubik3'];
+const VALID_COURSES = ['probna', 'kurs', 'ustna', 'fizyka', 'informatyka', 'rubik2', 'rubik3'];
+const DEFAULT_PUBLIC_COURSES = ['probna', 'kurs', 'ustna', 'informatyka', 'rubik2', 'rubik3'];
 const PUBLIC_OPEN_COURSES = ['rubik2', 'rubik3'];
 
 const DEFAULT_LEVEL_BY_COURSE = {
@@ -33,6 +34,7 @@ const DEFAULT_LEVEL_BY_COURSE = {
   ustna: 101,
   kurs: 'dept-01',
   fizyka: 'phys-01',
+  informatyka: 'inf-01',
   rubik2: 'r2-01',
   rubik3: 'r3-01',
 };
@@ -42,6 +44,7 @@ const COURSE_LEVELS_MAP = {
   ustna: ORAL_LEVELS,
   kurs: KURS_PODSTAWOWY_LEVELS,
   fizyka: FIZYKA_LEVELS,
+  informatyka: INFORMATYKA_LEVELS,
   rubik2: RUBIK2_LEVELS,
   rubik3: RUBIK3_LEVELS,
 };
@@ -51,6 +54,7 @@ const COURSE_TITLES = {
   kurs: 'Matura Polski',
   ustna: 'Matura Polski',
   fizyka: 'Matura Fizyka',
+  informatyka: 'Matura Informatyka',
   rubik2: 'Kostka 2×2',
   rubik3: 'Kostka 3×3',
 };
@@ -60,6 +64,7 @@ const COURSE_LABELS = {
   kurs: 'Kurs Główny',
   ustna: 'Matura Ustna',
   fizyka: 'Fizyka (PR)',
+  informatyka: 'Informatyka (PR)',
   rubik2: 'Kostka 2×2 (Sub-10s)',
   rubik3: 'Kostka 3×3 (Sub-20s)',
 };
@@ -139,6 +144,7 @@ function normalizeActiveLevels(raw) {
     ustna: (saved && saved.ustna) || DEFAULT_LEVEL_BY_COURSE.ustna,
     kurs: (saved && saved.kurs) || DEFAULT_LEVEL_BY_COURSE.kurs,
     fizyka: (saved && saved.fizyka) || DEFAULT_LEVEL_BY_COURSE.fizyka,
+    informatyka: (saved && saved.informatyka) || DEFAULT_LEVEL_BY_COURSE.informatyka,
     rubik2: (saved && saved.rubik2) || DEFAULT_LEVEL_BY_COURSE.rubik2,
     rubik3: (saved && saved.rubik3) || DEFAULT_LEVEL_BY_COURSE.rubik3,
   };

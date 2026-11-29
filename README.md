@@ -1,19 +1,33 @@
-# Matura Podstawowa z Języka Polskiego
+# Platforma Edukacyjna — Kompleksowy Zestaw Kursów Maturalnych (i Speedcubingu)
 
-Kompleksowe repozytorium do przygotowania się do egzaminu maturalnego z języka polskiego na poziomie podstawowym (część pisemna i ustna). Projekt łączy ustrukturyzowane materiały merytoryczne w formacie Markdown z interaktywną aplikacją webową oraz lekkim backendem do śledzenia postępów.
+Kompleksowa platforma przygotowania do egzaminu maturalnego CKE (Formuła 2023) łącząca materiały z **wielu przedmiotów** w ustrukturyzowanej aplikacji webowej (React 19 + Vite) z własnym backendem Node.js (JWT, statystyki, Panel Admina i synchronizacja postępów).
+
+## Dostępne kursy na platformie
+
+1. **Język Polski (Poziom Podstawowy + Matura Ustna)**
+   - **Matura Próbna (Sprint 7h)** — 7 bloków skondensowanego przygotowania do matury pisemnej.
+   - **Kurs Główny (10 Działów CKE)** — pełne kompendium od Antyku po Współczesność, lektury obowiązkowe i rozprawka.
+   - **Matura Ustna** — komplet 76 pytań jawnych CKE (2026–2028) ze schematami wypowiedzi.
+2. **Fizyka (Poziom Rozszerzony — CKE)**
+   - **13 Działów CKE** (`phys-01` .. `phys-13`) od fundamentów matematycznych po fizykę współczesną, z diagramami SVG, wzorami KaTeX, autentycznymi zadaniami CKE i sprawdzianami na czas.
+3. **Informatyka (Poziom Rozszerzony — CKE)**
+   - **12 Działów CKE** (`inf-01` .. `inf-12`) od przypominajki C++ & STL i pseudokodu CKE, przez systemy liczbowe, logikę, algorytmikę, struktury danych i geometrię, po Excela, SQL oraz sieci IPv4 i bezpieczeństwo IT.
+   - Zawiera bloki kodu C++/SQL/Excel, tabele śladów/prawdy, prawdziwe zadania z arkuszy CKE (2023–2026) wraz z plikami danych `.txt` oraz sprawdziany na czas.
+4. **Akademia Kostki Rubika (2×2 i 3×3)**
+   - 14 poziomów od zera do Sub-10s (2×2) i Sub-20s (3×3), interaktywny podgląd 3D i Stoper WCA.
+
+---
 
 ## Struktura repozytorium
 
-- `00_PLAN_NAUKI.md` – `08_SZCZEGOLOWY_PLAN_KURSU_MATURALNEGO.md` — materiały powtórkowe obejmujące technikę pracy z arkuszem, notatkę syntetyzującą, epoki literackie, lektury obowiązkowe, matrycę motywów, konstrukcję rozprawki oraz szczegółowy plan kursu.
-- `pytania ustne/` — zestawy pytań jawnych i opracowań do matury ustnej pogrupowane poziomami (`poziom_01_antyk_renesans.md` – `poziom_08_totalitaryzm_wspolczesnosc.md`).
-- `matura-app/` — aplikacja frontendowa (React 19 + Vite) z interaktywnymi modułami nauki, quizami, zadaniami z arkusza i symulacją pytań ustnych.
-- `server/` — serwer backendowy (Node.js) obsługujący autoryzację (JWT) oraz trwały zapis postępów użytkownika.
-- `render.yaml` — konfiguracja wdrożenia backendu na platformie Render.
+- `00_PLAN_NAUKI.md` – `08_SZCZEGOLOWY_PLAN_KURSU_MATURALNEGO.md` — materiały powtórkowe do języka polskiego.
+- `pytania ustne/` — zestawy pytań jawnych i opracowań do matury ustnej.
+- `docs/fizyka/` oraz `docs/informatyka/` — plany nauki i szczegółowe sylabusy CKE dla przedmiotów rozszerzonych.
+- `matura-app/` — aplikacja frontendowa (React 19 + Vite 6 + KaTeX) hostowana na **GitHub Pages**.
+- `server/` — serwer backendowy (Node.js `>= 20.0.0`, ESM, zero zależności produkcyjnych) z autoryzacją JWT, Panelem Admina i synchronizacją do GitHub Gist, hostowany na **Render**.
+- `NOWY_KURS_AGENT_README.md` — przewodnik wdrożeniowy dodawania kolejnych przedmiotów na platformę.
 
-## Wymagania
-
-- Node.js w wersji `>= 20.0.0`
-- npm
+---
 
 ## Uruchomienie lokalne
 
@@ -25,9 +39,9 @@ npm start
 ```
 
 Zmienne środowiskowe wykorzystywane przez serwer:
-- `ADMIN_PASSWORD` — hasło dostępu
+- `ADMIN_PASSWORD` — hasło dostępu administratora
 - `JWT_SECRET` — klucz podpisu tokenów JWT
-- `PORT` — port nasłuchu serwera (opcjonalnie)
+- `PORT` — port nasłuchu serwera (opcjonalnie, domyślnie `3001`)
 
 ### 2. Frontend (`matura-app/`)
 
@@ -37,7 +51,7 @@ npm install
 npm run dev
 ```
 
-Aplikacja uruchomi się w trybie deweloperskim (domyślnie pod adresem `http://localhost:5173`).
+Aplikacja uruchomi się w trybie deweloperskim pod adresem `http://localhost:5173`.
 
 Budowanie wersji produkcyjnej:
 
@@ -47,16 +61,18 @@ npm run build
 npm run preview
 ```
 
+---
+
 ## Testy
 
-Testy backendu (wbudowany runner `node --test`):
+Testy backendu (`node --test`):
 
 ```bash
 cd server
 npm test
 ```
 
-Testy aplikacji frontendowej:
+Testy aplikacji frontendowej (E2E + wszystkie kursy):
 
 ```bash
 cd matura-app
@@ -65,4 +81,5 @@ npm test
 
 ## Wdrożenie
 
-Backend jest przygotowany do wdrożenia jako usługa Node.js na platformie Render na podstawie pliku `render.yaml` (`rootDir: server`, `startCommand: npm start`), z automatycznie generowanymi zmiennymi `ADMIN_PASSWORD` oraz `JWT_SECRET`.
+- **Frontend**: automatyczny deploy na **GitHub Pages** przez `.github/workflows/deploy.yml` po każdym pushu na `main`.
+- **Backend**: automatyczny redeploy na **Render** (`render.yaml`, `rootDir: server`).

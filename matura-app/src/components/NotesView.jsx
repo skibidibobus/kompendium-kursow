@@ -4,6 +4,7 @@ import { MathText } from './MathText';
 import { DiagramRenderer } from './DiagramRenderer';
 import { CkeTaskCard } from './CkeTaskCard';
 import { RubikCaseLab } from './RubikCaseLab';
+import { CodeBlock } from './CodeBlock';
 
 export function NotesView({
   level,
@@ -281,6 +282,53 @@ export function NotesView({
                         </div>
                       );
                     })}
+                  </div>
+                );
+              }
+              if (block.type === 'code') {
+                return (
+                  <CodeBlock
+                    key={bIdx}
+                    code={block.code}
+                    lang={block.lang || 'C++'}
+                    title={block.title || ''}
+                  />
+                );
+              }
+              if (block.type === 'table') {
+                return (
+                  <div key={bIdx} className="notes-table-wrap">
+                    {block.title && (
+                      <div className="notes-table-title">
+                        <MathText text={block.title} />
+                      </div>
+                    )}
+                    <div className="notes-table-scroll">
+                      <table className="notes-table">
+                        {Array.isArray(block.headers) && block.headers.length > 0 && (
+                          <thead>
+                            <tr>
+                              {block.headers.map((h, hIdx) => (
+                                <th key={hIdx}>
+                                  <MathText text={h} />
+                                </th>
+                              ))}
+                            </tr>
+                          </thead>
+                        )}
+                        <tbody>
+                          {(block.rows || []).map((row, rIdx) => (
+                            <tr key={rIdx}>
+                              {row.map((cell, cIdx) => (
+                                <td key={cIdx}>
+                                  <MathText text={cell} />
+                                </td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
                 );
               }

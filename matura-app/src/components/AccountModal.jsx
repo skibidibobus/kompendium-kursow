@@ -33,6 +33,7 @@ const ALL_COURSES_LIST = [
   { id: 'kurs', label: 'Kurs Główny' },
   { id: 'ustna', label: 'Matura Ustna' },
   { id: 'fizyka', label: 'Fizyka (PR)' },
+  { id: 'informatyka', label: 'Informatyka (PR)' },
   { id: 'rubik2', label: 'Kostka 2×2' },
   { id: 'rubik3', label: 'Kostka 3×3' },
 ];
@@ -42,6 +43,7 @@ const COURSE_LABELS = {
   kurs: 'Kurs Główny',
   ustna: 'Matura Ustna',
   fizyka: 'Fizyka (PR)',
+  informatyka: 'Informatyka (PR)',
   rubik2: 'Kostka 2×2',
   rubik3: 'Kostka 3×3',
 };

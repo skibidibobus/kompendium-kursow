@@ -9,6 +9,7 @@ const COURSE_BRAND_TITLES = {
   kurs: 'Matura Polski',
   ustna: 'Matura Polski',
   fizyka: 'Matura Fizyka',
+  informatyka: 'Matura Informatyka',
   rubik2: 'Kostka Rubika',
   rubik3: 'Kostka Rubika',
 };
@@ -18,6 +19,7 @@ const COURSE_BRAND_SUBTITLES = {
   kurs: 'Kurs 10 Działów CKE • Formuła 2023',
   probna: 'Sprint 7h • Matura Próbna',
   fizyka: 'Matura Rozszerzona • 13 Działów CKE',
+  informatyka: 'Matura Rozszerzona • 12 Działów CKE',
   rubik2: 'Ścieżka 2×2 • Od zera do Sub-10s',
   rubik3: 'Ścieżka 3×3 • Od zera do Sub-20s',
 };
@@ -228,9 +230,9 @@ export function Sidebar({
           <div className="subject-switcher" role="navigation" aria-label="Wybór przedmiotu">
             <button
               type="button"
-              className={`subject-tab ${activeCourse !== 'fizyka' ? 'active' : ''}`}
+              className={`subject-tab ${activeCourse !== 'fizyka' && activeCourse !== 'informatyka' ? 'active' : ''}`}
               onClick={() => {
-                if (activeCourse === 'fizyka') onSelectCourse('kurs');
+                if (activeCourse === 'fizyka' || activeCourse === 'informatyka') onSelectCourse('kurs');
               }}
             >
               Język Polski
@@ -247,6 +249,16 @@ export function Sidebar({
             </button>
             <button
               type="button"
+              className={`subject-tab ${activeCourse === 'informatyka' ? 'active' : ''} ${
+                !allowedCourses.includes('informatyka') ? 'locked' : ''
+              }`}
+              onClick={() => onSelectCourse('informatyka')}
+            >
+              {!allowedCourses.includes('informatyka') && <Lock size={11} style={{ marginRight: 4 }} />}
+              Informatyka (PR)
+            </button>
+            <button
+              type="button"
               className="subject-tab"
               onClick={() => onSelectCourse('rubik3')}
             >
@@ -254,7 +266,17 @@ export function Sidebar({
             </button>
           </div>
 
-          {activeCourse !== 'fizyka' ? (
+          {activeCourse === 'fizyka' ? (
+            <div className="physics-course-banner">
+              <span>Od 0 do 100% • Maj 2027</span>
+              <span>Zadania: arkusze.pl</span>
+            </div>
+          ) : activeCourse === 'informatyka' ? (
+            <div className="physics-course-banner">
+              <span>Od 0 do 100% • Maj 2027</span>
+              <span>C++ • SQL • Excel • CKE</span>
+            </div>
+          ) : (
             <div className="course-switcher" role="tablist" aria-label="Wybór kursu">
               <button
                 type="button"
@@ -292,11 +314,6 @@ export function Sidebar({
                 {!allowedCourses.includes('ustna') && <Lock size={11} style={{ marginRight: 3 }} />}
                 Matura Ustna
               </button>
-            </div>
-          ) : (
-            <div className="physics-course-banner">
-              <span>Od 0 do 100% • Maj 2027</span>
-              <span>Zadania: arkusze.pl</span>
             </div>
           )}
         </>

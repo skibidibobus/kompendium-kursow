@@ -24,6 +24,7 @@ import { LEVELS } from '../data/levels';
 import { KURS_PODSTAWOWY_LEVELS } from '../data/kursPodstawowyLevels';
 import { ORAL_LEVELS } from '../data/oralLevels';
 import { FIZYKA_LEVELS } from '../data/fizyka';
+import { INFORMATYKA_LEVELS } from '../data/informatyka';
 import { RUBIK2_LEVELS, RUBIK3_LEVELS } from '../data/rubik';
 
 const COURSES_META = [
@@ -31,6 +32,7 @@ const COURSES_META = [
   { id: 'kurs', label: 'Kurs Główny', shortLabel: 'Kurs Główny', levels: KURS_PODSTAWOWY_LEVELS },
   { id: 'ustna', label: 'Matura Ustna', shortLabel: 'Matura Ustna', levels: ORAL_LEVELS },
   { id: 'fizyka', label: 'Fizyka (PR)', shortLabel: 'Fizyka PR', levels: FIZYKA_LEVELS },
+  { id: 'informatyka', label: 'Informatyka (PR)', shortLabel: 'Informatyka PR', levels: INFORMATYKA_LEVELS },
   { id: 'rubik2', label: 'Kostka Rubika 2×2', shortLabel: 'Kostka 2×2', levels: RUBIK2_LEVELS },
   { id: 'rubik3', label: 'Kostka Rubika 3×3', shortLabel: 'Kostka 3×3', levels: RUBIK3_LEVELS },
 ];

@@ -3,7 +3,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { hashPassword } from './auth.js';
 
-export const ALL_COURSES = ['probna', 'kurs', 'ustna', 'fizyka', 'rubik2', 'rubik3'];
+export const ALL_COURSES = ['probna', 'kurs', 'ustna', 'fizyka', 'informatyka', 'rubik2', 'rubik3'];
 export const DEFAULT_STUDENT_COURSES = ['probna', 'kurs', 'ustna'];
 const LEGACY_FULL_ACCESS_USERNAMES = new Set(['dominik-3607', 'blanka-6113', 'hubert-9626']);
 
@@ -121,6 +121,7 @@ export const DEFAULT_PROGRESS = {
     ustna: 101,
     kurs: 'dept-01',
     fizyka: 'phys-01',
+    informatyka: 'inf-01',
     rubik2: 'r2-01',
     rubik3: 'r3-01',
   },
@@ -151,6 +152,7 @@ export function sanitizeProgress(raw) {
       ustna: savedLevels.ustna ?? 101,
       kurs: savedLevels.kurs ?? 'dept-01',
       fizyka: savedLevels.fizyka ?? 'phys-01',
+      informatyka: savedLevels.informatyka ?? 'inf-01',
       rubik2: savedLevels.rubik2 ?? 'r2-01',
       rubik3: savedLevels.rubik3 ?? 'r3-01',
     },
@@ -188,6 +190,7 @@ function classifyNoteCourse(noteId) {
   const id = String(noteId || '');
   if (id.startsWith('r2n')) return 'rubik2';
   if (id.startsWith('r3n')) return 'rubik3';
+  if (id.startsWith('infn')) return 'informatyka';
   if (id.startsWith('pn')) return 'fizyka';
   if (id.startsWith('kn')) return 'kurs';
   if (id.startsWith('u')) return 'ustna';
@@ -198,6 +201,7 @@ function classifyCardCourse(cardId) {
   const id = String(cardId || '');
   if (id.startsWith('r2f')) return 'rubik2';
   if (id.startsWith('r3f')) return 'rubik3';
+  if (id.startsWith('inff')) return 'informatyka';
   if (id.startsWith('pf')) return 'fizyka';
   if (id.startsWith('kf')) return 'kurs';
   if (id.startsWith('uf')) return 'ustna';
@@ -208,6 +212,7 @@ function classifyQuizCourse(quizKey) {
   const key = String(quizKey || '');
   if (key.startsWith('r2-')) return 'rubik2';
   if (key.startsWith('r3-')) return 'rubik3';
+  if (key.startsWith('inf-')) return 'informatyka';
   if (key.startsWith('phys-')) return 'fizyka';
   if (key.startsWith('dept-')) return 'kurs';
   const num = Number(key);

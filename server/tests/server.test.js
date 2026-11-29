@@ -431,4 +431,70 @@ describe('Backend Auth, Account Generator & Progress Isolation', () => {
     const lockData = await lockRes.json();
     assert.deepEqual(lockData.user.allowedCourses, ['rubik3']);
   });
+
+  it('11. Locks informatyka by default for students, toggles access via admin, and classifies informatyka progress', async () => {
+    const createRes = await fetch(`${baseUrl}/api/admin/users`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${adminToken}`,
+      },
+      body: JSON.stringify({ displayName: 'MaturaInfStudent' }),
+    });
+    assert.equal(createRes.status, 201);
+    const created = await createRes.json();
+    assert.equal(created.user.allowedCourses.includes('informatyka'), false);
+
+    // Admin grants informatyka access
+    const unlockRes = await fetch(`${baseUrl}/api/admin/users/${created.user.id}/courses`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${adminToken}`,
+      },
+      body: JSON.stringify({ allowedCourses: [...created.user.allowedCourses, 'informatyka'] }),
+    });
+    assert.equal(unlockRes.status, 200);
+    const unlockData = await unlockRes.json();
+    assert.ok(unlockData.user.allowedCourses.includes('informatyka'));
+
+    const loginRes = await fetch(`${baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: created.user.username, password: created.plainPassword }),
+    });
+    const loginData = await loginRes.json();
+    assert.ok(loginData.user.allowedCourses.includes('informatyka'));
+
+    const saveRes = await fetch(`${baseUrl}/api/progress`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${loginData.token}`,
+      },
+      body: JSON.stringify({
+        progress: {
+          theme: 'dark',
+          activeCourse: 'informatyka',
+          activeLevelByCourse: { informatyka: 'inf-02' },
+          checkedNotes: { 'infn1-1': true, 'infn2-1': true },
+          cardStatus: { 'inff1-1': 'known', 'inff2-1': 'review' },
+          quizScores: { 'inf-01': 9 },
+          quizAttempts: { 'inf-01': 2 },
+        },
+      }),
+    });
+    assert.equal(saveRes.status, 200);
+
+    const lbRes = await fetch(`${baseUrl}/api/public/leaderboard?course=informatyka`);
+    assert.equal(lbRes.status, 200);
+    const lbData = await lbRes.json();
+    const student = lbData.leaderboard.find((u) => u.displayName === 'MaturaInfStudent');
+    assert.ok(student);
+    assert.equal(student.stats.notesCount, 2);
+    assert.equal(student.stats.knownCards, 1);
+    assert.equal(student.stats.quizzesTaken, 1);
+    assert.equal(student.stats.quizAttempts, 2);
+    assert.equal(student.stats.xp, 2 * 15 + 1 * 10 + 1 * 80);
+  });
 });
