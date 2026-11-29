@@ -1,0 +1,160 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { loadComponent } from './helpers/component-loader.js';
+
+const { OWOW_LEVELS } = await loadComponent('/src/data/owow/index.js');
+const { DepartmentExamView } = await loadComponent('/src/components/DepartmentExamView.jsx');
+const { WelcomePage } = await loadComponent('/src/components/WelcomePage.jsx');
+const { default: App } = await loadComponent('/src/App.jsx');
+const React = (await import('react')).default;
+const { renderToStaticMarkup } = await import('react-dom/server');
+
+test('OWoW Course (OWOW_LEVELS): 10 departments, unique IDs, >=200 flashcards, >=150 quizzes, 3 timed simulators', () => {
+  assert.equal(OWOW_LEVELS.length, 10);
+
+  const noteIds = new Set();
+  const cardIds = new Set();
+  const quizIds = new Set();
+  const examTaskIds = new Set();
+  let totalNotes = 0;
+  let totalCards = 0;
+  let totalQuiz = 0;
+  let simulatorCount = 0;
+
+  OWOW_LEVELS.forEach((dept, idx) => {
+    assert.equal(dept.id, `owow-${String(idx + 1).padStart(2, '0')}`);
+    assert.equal(dept.displayNum, idx + 1);
+    assert.ok(dept.title && dept.subtitle && dept.duration);
+    assert.ok(Array.isArray(dept.notes) && dept.notes.length >= 3, `${dept.id} should have >=3 notes`);
+    assert.ok(Array.isArray(dept.flashcards) && dept.flashcards.length >= 20, `${dept.id} should have >=20 flashcards`);
+    assert.ok(Array.isArray(dept.quiz) && dept.quiz.length >= 15, `${dept.id} should have >=15 quiz questions`);
+
+    for (const note of dept.notes) {
+      assert.ok(note.id.startsWith('on'), `Note id ${note.id} must start with 'on'`);
+      assert.ok(!noteIds.has(note.id), `Duplicate note id: ${note.id}`);
+      noteIds.add(note.id);
+      assert.ok(Array.isArray(note.blocks) && note.blocks.length >= 1, `Note ${note.id} must have blocks`);
+      totalNotes += 1;
+    }
+
+    for (const card of dept.flashcards) {
+      assert.ok(card.id.startsWith('of'), `Card id ${card.id} must start with 'of'`);
+      assert.ok(!cardIds.has(card.id), `Duplicate card id: ${card.id}`);
+      cardIds.add(card.id);
+      assert.ok(card.front && card.back, `Card ${card.id} needs front and back`);
+      totalCards += 1;
+    }
+
+    for (const q of dept.quiz) {
+      assert.ok(q.id.startsWith('oq'), `Quiz id ${q.id} must start with 'oq'`);
+      assert.ok(!quizIds.has(q.id), `Duplicate quiz id: ${q.id}`);
+      quizIds.add(q.id);
+      assert.equal(q.options.length, 4, `Quiz ${q.id} must have 4 options`);
+      assert.ok(q.correct >= 0 && q.correct <= 3, `Quiz ${q.id} correct must be 0..3`);
+      assert.ok(q.explanation, `Quiz ${q.id} must have explanation`);
+      assert.ok(Array.isArray(q.whyWrong) && q.whyWrong.length === 4, `Quiz ${q.id} must have 4 whyWrong notes`);
+      totalQuiz += 1;
+    }
+
+    if (dept.exam) {
+      simulatorCount += 1;
+      assert.equal(dept.exam.timeLimitMin, 20, `${dept.id} simulator should have 20-minute limit`);
+      assert.equal(dept.exam.tasks.length, 20, `${dept.id} simulator should have 20 questions`);
+      for (const t of dept.exam.tasks) {
+        assert.ok(t.id.startsWith('ex-owow-'), `Simulator task ${t.id} must start with 'ex-owow-'`);
+        assert.ok(!examTaskIds.has(t.id), `Duplicate simulator task id: ${t.id}`);
+        examTaskIds.add(t.id);
+        assert.equal(t.options.length, 4, `Task ${t.id} must have 4 options`);
+        assert.ok(t.correct >= 0 && t.correct <= 3, `Task ${t.id} correct must be 0..3`);
+        assert.ok(t.officialAnswer && t.shortExplanation);
+      }
+    }
+  });
+
+  assert.ok(totalNotes >= 35, `Expected >=35 notes, got ${totalNotes}`);
+  assert.ok(totalCards >= 200, `Expected >=200 flashcards, got ${totalCards}`);
+  assert.ok(totalQuiz >= 150, `Expected >=150 quiz questions, got ${totalQuiz}`);
+  assert.equal(simulatorCount, 3, 'Expected 3 Stage 1 simulators (departments 5, 9, 10)');
+});
+
+test('OWoW App SSR: locked by default for guests, unlocked for admin and authorized student', () => {
+  globalThis.localStorage.setItem(
+    'matura-polski-progress-v1',
+    JSON.stringify({
+      activeCourse: 'owow',
+      activeLevelByCourse: { owow: 'owow-01' },
+    })
+  );
+  const guestHtml = renderToStaticMarkup(React.createElement(App));
+  assert.ok(guestHtml.includes('Ten kurs jest obecnie zablokowany'), 'Guest should see locked OWoW course');
+
+  globalThis.localStorage.setItem(
+    'matura-polski-auth-v1',
+    JSON.stringify({
+      token: 'test-admin-token',
+      user: { id: 'admin', username: 'admin', displayName: 'Admin', role: 'admin' },
+    })
+  );
+  globalThis.localStorage.setItem(
+    'matura-polski-progress-v1:user:admin',
+    JSON.stringify({
+      activeCourse: 'owow',
+      activeLevelByCourse: { owow: 'owow-10' },
+    })
+  );
+  const adminHtml = renderToStaticMarkup(React.createElement(App));
+  assert.ok(adminHtml.includes('Olimpiada OWoW'), 'Admin should render Olimpiada OWoW brand');
+  assert.ok(adminHtml.includes('4. Symulator I etapu'), 'Admin on owow-10 should see 4. Symulator I etapu tab');
+  assert.ok(adminHtml.includes('Wielka Powtórka'), 'Admin should render Dział 10 content');
+
+  globalThis.localStorage.setItem(
+    'matura-polski-auth-v1',
+    JSON.stringify({
+      token: 'test-student-token',
+      user: {
+        id: 'stu-owow',
+        username: 'oliwia-1234',
+        displayName: 'Oliwia',
+        role: 'student',
+        allowedCourses: ['probna', 'kurs', 'ustna', 'owow'],
+      },
+    })
+  );
+  globalThis.localStorage.setItem(
+    'matura-polski-progress-v1:user:oliwia-1234',
+    JSON.stringify({
+      activeCourse: 'owow',
+      activeLevelByCourse: { owow: 'owow-01' },
+    })
+  );
+  const studentHtml = renderToStaticMarkup(React.createElement(App));
+  assert.ok(studentHtml.includes('Regulamin OWoW 2026/2027'), 'Authorized student should see OWoW notes');
+  globalThis.localStorage.clear();
+});
+
+test('DepartmentExamView and WelcomePage render OWoW simulator and hub card cleanly', () => {
+  const dept10 = OWOW_LEVELS[9];
+  const simHtml = renderToStaticMarkup(
+    React.createElement(DepartmentExamView, {
+      level: dept10,
+      savedExamScore: 19,
+      onSaveExamScore: () => {},
+    })
+  );
+  assert.ok(simHtml.includes('PEŁNY SYMULATOR I ETAPU OWoW'), 'Should render full OWoW simulator title');
+  assert.ok(simHtml.includes('19/20 pkt'), 'Should display saved score out of 20');
+
+  const welcomeHtml = renderToStaticMarkup(
+    React.createElement(WelcomePage, {
+      theme: 'dark',
+      onToggleTheme: () => {},
+      onLoginSuccess: () => {},
+      onReturnToCourse: () => {},
+      onLogout: () => {},
+      onEnterGuest: () => {},
+      onOpenRanking: () => {},
+    })
+  );
+  assert.ok(welcomeHtml.includes('Olimpiada Wiedzy o Wynalazczości'), 'WelcomePage should include OWoW card');
+  assert.ok(welcomeHtml.includes('Otwórz Kurs OWoW'), 'WelcomePage should include OWoW CTA');
+});

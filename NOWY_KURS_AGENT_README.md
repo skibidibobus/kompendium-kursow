@@ -35,9 +35,13 @@ Ten dokument jest kompletnym przewodnikiem wdrożeniowym dla kolejnego agenta AI
 | `kurs` | Kurs Główny (Polski) | `matura-app/src/data/kursPodstawowyLevels.js` | `dept-01` .. `dept-10` | `kn*` | `kf*` | `kq*` | Publiczny (gość: dział 1) + uczniowie |
 | `ustna` | Matura Ustna | `matura-app/src/data/oralLevels.js` | `101` .. `108` (liczby >= 100) | `u*` | `uf*` | `uq*` | Publiczny (gość: dział 1) + uczniowie |
 | `fizyka` | Fizyka (PR) | `matura-app/src/data/fizyka/index.js` | `phys-01` .. `phys-13` | `pn*` | `pf*` | `pq*` | **Tylko admin** (uczniowie przez Panel Admina) |
+| `informatyka` | Informatyka (PR) | `matura-app/src/data/informatyka/index.js` | `inf-01` .. `inf-12` | `infn*` | `inff*` | `infq*` | Publiczny (gość: dział 1) + uczniowie |
+| `rubik2` | Kostka 2×2 | `matura-app/src/data/rubik/index.js` | `r2-01` .. `r2-06` | `r2n*` | `r2f*` | `r2q*` | Publiczny otwarty |
+| `rubik3` | Kostka 3×3 | `matura-app/src/data/rubik/index.js` | `r3-01` .. `r3-08` | `r3n*` | `r3f*` | `r3q*` | Publiczny otwarty |
+| `owow` | Olimpiada OWoW (I etap) | `matura-app/src/data/owow/index.js` | `owow-01` .. `owow-10` | `on*` | `of*` | `oq*` | **Tylko admin** (uczniowie przez Panel Admina) |
 
 > **KRYTYCZNA ZASADA PREFIKSÓW!**
-> Funkcje `classifyNoteCourse`, `classifyCardCourse` i `classifyQuizCourse` w `server/store.js` klasyfikują postęp i XP ucznia na podstawie prefiksów ID. Nowy kurs **MUSI** mieć całkowicie unikalne, niekolidujące prefiksy (np. dla matematyki: dział `math-01`, notatki `mn1-1`, fiszki `mf1-1`, quiz `mq1-1`, zadania CKE `cke-math-01-1`, sprawdzian `ex-math-01-1`). **Uwaga:** sprawdź, aby prefiks nie zaczynał się od `u`, `kn`, `kf`, `pn`, `pf`, `dept-`, `phys-`!
+> Funkcje `classifyNoteCourse`, `classifyCardCourse` i `classifyQuizCourse` w `server/store.js` klasyfikują postęp i XP ucznia na podstawie prefiksów ID. Nowy kurs **MUSI** mieć całkowicie unikalne, niekolidujące prefiksy (np. dla matematyki: dział `math-01`, notatki `mn1-1`, fiszki `mf1-1`, quiz `mq1-1`, zadania CKE `cke-math-01-1`, sprawdzian `ex-math-01-1`). **Uwaga:** sprawdź, aby prefiks nie zaczynał się od `u`, `kn`, `kf`, `pn`, `pf`, `infn`, `inff`, `r2`, `r3`, `on`, `of`, `dept-`, `phys-`, `inf-`, `owow-`!
 
 ---
 

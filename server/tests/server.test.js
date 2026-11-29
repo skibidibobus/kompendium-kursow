@@ -497,4 +497,88 @@ describe('Backend Auth, Account Generator & Progress Isolation', () => {
     assert.equal(student.stats.quizAttempts, 2);
     assert.equal(student.stats.xp, 2 * 15 + 1 * 10 + 1 * 80);
   });
+
+  it('12. Locks owow by default for students, toggles access via admin, and classifies owow progress & leaderboard', async () => {
+    const meAdminRes = await fetch(`${baseUrl}/api/auth/me`, {
+      headers: { Authorization: `Bearer ${adminToken}` },
+    });
+    assert.equal(meAdminRes.status, 200);
+    const meAdmin = await meAdminRes.json();
+    assert.ok(meAdmin.user.allowedCourses.includes('owow'));
+
+    const createRes = await fetch(`${baseUrl}/api/admin/users`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${adminToken}`,
+      },
+      body: JSON.stringify({ displayName: 'OlimpijczykOwow' }),
+    });
+    assert.equal(createRes.status, 201);
+    const created = await createRes.json();
+    assert.equal(created.user.allowedCourses.includes('owow'), false);
+
+    const unlockRes = await fetch(`${baseUrl}/api/admin/users/${created.user.id}/courses`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${adminToken}`,
+      },
+      body: JSON.stringify({ allowedCourses: [...created.user.allowedCourses, 'owow'] }),
+    });
+    assert.equal(unlockRes.status, 200);
+    const unlockData = await unlockRes.json();
+    assert.ok(unlockData.user.allowedCourses.includes('owow'));
+
+    const loginRes = await fetch(`${baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: created.user.username, password: created.plainPassword }),
+    });
+    const loginData = await loginRes.json();
+    assert.ok(loginData.user.allowedCourses.includes('owow'));
+
+    const saveRes = await fetch(`${baseUrl}/api/progress`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${loginData.token}`,
+      },
+      body: JSON.stringify({
+        progress: {
+          theme: 'dark',
+          activeCourse: 'owow',
+          activeLevelByCourse: { owow: 'owow-02' },
+          checkedNotes: { 'on1-1': true, 'on1-2': true },
+          cardStatus: { 'of1-1': 'known', 'of1-2': 'known', 'of2-1': 'review' },
+          quizScores: { 'owow-01': 14 },
+          quizAttempts: { 'owow-01': 2 },
+        },
+      }),
+    });
+    assert.equal(saveRes.status, 200);
+
+    const lbRes = await fetch(`${baseUrl}/api/public/leaderboard?course=owow`);
+    assert.equal(lbRes.status, 200);
+    const lbData = await lbRes.json();
+    const olympian = lbData.leaderboard.find((u) => u.displayName === 'OlimpijczykOwow');
+    assert.ok(olympian);
+    assert.equal(olympian.stats.notesCount, 2);
+    assert.equal(olympian.stats.knownCards, 2);
+    assert.equal(olympian.stats.quizzesTaken, 1);
+    assert.equal(olympian.stats.quizAttempts, 2);
+    assert.equal(olympian.stats.xp, 2 * 15 + 2 * 10 + 1 * 80);
+
+    const lockRes = await fetch(`${baseUrl}/api/admin/users/${created.user.id}/courses`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${adminToken}`,
+      },
+      body: JSON.stringify({ allowedCourses: ['probna', 'kurs', 'ustna'] }),
+    });
+    assert.equal(lockRes.status, 200);
+    const lockData = await lockRes.json();
+    assert.equal(lockData.user.allowedCourses.includes('owow'), false);
+  });
 });

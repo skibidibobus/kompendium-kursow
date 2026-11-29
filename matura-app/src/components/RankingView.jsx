@@ -12,6 +12,7 @@ const RANKING_TABS = [
   { id: 'informatyka', label: 'Informatyka (PR)' },
   { id: 'rubik2', label: 'Kostka 2×2' },
   { id: 'rubik3', label: 'Kostka 3×3' },
+  { id: 'owow', label: 'Olimpiada OWoW' },
 ];
 
 const THREE_COURSE_CARDS = [

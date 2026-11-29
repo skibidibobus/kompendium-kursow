@@ -12,6 +12,7 @@ const COURSE_BRAND_TITLES = {
   informatyka: 'Matura Informatyka',
   rubik2: 'Kostka Rubika',
   rubik3: 'Kostka Rubika',
+  owow: 'Olimpiada OWoW',
 };
 
 const COURSE_BRAND_SUBTITLES = {
@@ -22,6 +23,7 @@ const COURSE_BRAND_SUBTITLES = {
   informatyka: 'Matura Rozszerzona • 12 Działów CKE',
   rubik2: 'Ścieżka 2×2 • Od zera do Sub-10s',
   rubik3: 'Ścieżka 3×3 • Od zera do Sub-20s',
+  owow: 'I Etap PZSWiR • 10 Działów (2026/27)',
 };
 
 export function Sidebar({
@@ -73,6 +75,7 @@ export function Sidebar({
   const totalLevels = levels?.length || 0;
   const progressPct = totalLevels > 0 ? Math.round((completedLevelsCount / totalLevels) * 100) : 0;
   const isRubikCourse = activeCourse === 'rubik2' || activeCourse === 'rubik3';
+  const isPolskiCourse = activeCourse === 'probna' || activeCourse === 'kurs' || activeCourse === 'ustna';
   const rubikRank = isRubikCourse ? getRubikRank(activeCourse, completedLevelsCount) : null;
 
   return (
@@ -230,9 +233,9 @@ export function Sidebar({
           <div className="subject-switcher" role="navigation" aria-label="Wybór przedmiotu">
             <button
               type="button"
-              className={`subject-tab ${activeCourse !== 'fizyka' && activeCourse !== 'informatyka' ? 'active' : ''}`}
+              className={`subject-tab ${isPolskiCourse ? 'active' : ''}`}
               onClick={() => {
-                if (activeCourse === 'fizyka' || activeCourse === 'informatyka') onSelectCourse('kurs');
+                if (!isPolskiCourse) onSelectCourse('kurs');
               }}
             >
               Język Polski
@@ -259,6 +262,16 @@ export function Sidebar({
             </button>
             <button
               type="button"
+              className={`subject-tab ${activeCourse === 'owow' ? 'active' : ''} ${
+                !allowedCourses.includes('owow') ? 'locked' : ''
+              }`}
+              onClick={() => onSelectCourse('owow')}
+            >
+              {!allowedCourses.includes('owow') && <Lock size={11} style={{ marginRight: 4 }} />}
+              Olimpiada OWoW
+            </button>
+            <button
+              type="button"
               className="subject-tab"
               onClick={() => onSelectCourse('rubik3')}
             >
@@ -275,6 +288,11 @@ export function Sidebar({
             <div className="physics-course-banner">
               <span>Od 0 do 100% • Maj 2027</span>
               <span>C++ • SQL • Excel • CKE</span>
+            </div>
+          ) : activeCourse === 'owow' ? (
+            <div className="physics-course-banner">
+              <span>I Etap • 20 pytań / 20 min</span>
+              <span>PZSWiR 2026/27</span>
             </div>
           ) : (
             <div className="course-switcher" role="tablist" aria-label="Wybór kursu">

@@ -3,7 +3,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { hashPassword } from './auth.js';
 
-export const ALL_COURSES = ['probna', 'kurs', 'ustna', 'fizyka', 'informatyka', 'rubik2', 'rubik3'];
+export const ALL_COURSES = ['probna', 'kurs', 'ustna', 'fizyka', 'informatyka', 'rubik2', 'rubik3', 'owow'];
 export const DEFAULT_STUDENT_COURSES = ['probna', 'kurs', 'ustna'];
 const LEGACY_FULL_ACCESS_USERNAMES = new Set(['dominik-3607', 'blanka-6113', 'hubert-9626']);
 
@@ -124,6 +124,7 @@ export const DEFAULT_PROGRESS = {
     informatyka: 'inf-01',
     rubik2: 'r2-01',
     rubik3: 'r3-01',
+    owow: 'owow-01',
   },
   checkedNotes: {},
   completedTasks: {},
@@ -155,6 +156,7 @@ export function sanitizeProgress(raw) {
       informatyka: savedLevels.informatyka ?? 'inf-01',
       rubik2: savedLevels.rubik2 ?? 'r2-01',
       rubik3: savedLevels.rubik3 ?? 'r3-01',
+      owow: savedLevels.owow ?? 'owow-01',
     },
     checkedNotes:
       raw.checkedNotes && typeof raw.checkedNotes === 'object' && !Array.isArray(raw.checkedNotes)
@@ -191,6 +193,7 @@ function classifyNoteCourse(noteId) {
   if (id.startsWith('r2n')) return 'rubik2';
   if (id.startsWith('r3n')) return 'rubik3';
   if (id.startsWith('infn')) return 'informatyka';
+  if (id.startsWith('on')) return 'owow';
   if (id.startsWith('pn')) return 'fizyka';
   if (id.startsWith('kn')) return 'kurs';
   if (id.startsWith('u')) return 'ustna';
@@ -202,6 +205,7 @@ function classifyCardCourse(cardId) {
   if (id.startsWith('r2f')) return 'rubik2';
   if (id.startsWith('r3f')) return 'rubik3';
   if (id.startsWith('inff')) return 'informatyka';
+  if (id.startsWith('of')) return 'owow';
   if (id.startsWith('pf')) return 'fizyka';
   if (id.startsWith('kf')) return 'kurs';
   if (id.startsWith('uf')) return 'ustna';
@@ -213,6 +217,7 @@ function classifyQuizCourse(quizKey) {
   if (key.startsWith('r2-')) return 'rubik2';
   if (key.startsWith('r3-')) return 'rubik3';
   if (key.startsWith('inf-')) return 'informatyka';
+  if (key.startsWith('owow-')) return 'owow';
   if (key.startsWith('phys-')) return 'fizyka';
   if (key.startsWith('dept-')) return 'kurs';
   const num = Number(key);
@@ -229,23 +234,27 @@ export function computeProgressStats(progress) {
 
   for (const [noteId, done] of Object.entries(p.checkedNotes || {})) {
     if (!done) continue;
-    byCourse[classifyNoteCourse(noteId)].notesCount += 1;
+    const c = classifyNoteCourse(noteId);
+    if (byCourse[c]) byCourse[c].notesCount += 1;
   }
 
   for (const [cardId, status] of Object.entries(p.cardStatus || {})) {
     const c = classifyCardCourse(cardId);
+    if (!byCourse[c]) continue;
     if (status === 'known') byCourse[c].knownCards += 1;
     else if (status === 'review') byCourse[c].reviewCards += 1;
   }
 
   for (const quizKey of Object.keys(p.quizScores || {})) {
-    byCourse[classifyQuizCourse(quizKey)].quizzesTaken += 1;
+    const c = classifyQuizCourse(quizKey);
+    if (byCourse[c]) byCourse[c].quizzesTaken += 1;
   }
 
   for (const [quizKey, attempts] of Object.entries(p.quizAttempts || {})) {
     const num = Number(attempts);
     if (Number.isFinite(num) && num > 0) {
-      byCourse[classifyQuizCourse(quizKey)].quizAttempts += num;
+      const c = classifyQuizCourse(quizKey);
+      if (byCourse[c]) byCourse[c].quizAttempts += num;
     }
   }
 

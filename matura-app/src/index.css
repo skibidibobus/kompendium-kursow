@@ -3862,7 +3862,7 @@ button {
 
 .welcome-worlds-grid {
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
   gap: 18px;
 }
 
@@ -3881,6 +3881,114 @@ button {
 
 .welcome-world-rubik {
   border-color: rgba(56, 189, 248, 0.35);
+}
+
+.welcome-world-owow {
+  border-color: rgba(245, 158, 11, 0.38);
+}
+
+.welcome-world-owow-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #f59e0b, #fbbf24, #d97706);
+}
+
+.owow-badge {
+  background: rgba(245, 158, 11, 0.14);
+  color: #f59e0b;
+  border-color: rgba(245, 158, 11, 0.3);
+}
+
+.owow-brand-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(217, 119, 6, 0.1));
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  color: #f59e0b;
+  flex-shrink: 0;
+}
+
+.exam-mcq-options {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.exam-mcq-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated, rgba(255, 255, 255, 0.03));
+  color: var(--text);
+  font-size: 0.92rem;
+  line-height: 1.45;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.exam-mcq-opt:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.exam-mcq-opt.selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.exam-mcq-opt.correct {
+  border-color: rgba(34, 197, 94, 0.6);
+  background: rgba(34, 197, 94, 0.14);
+}
+
+.exam-mcq-opt.wrong {
+  border-color: rgba(239, 68, 68, 0.6);
+  background: rgba(239, 68, 68, 0.14);
+}
+
+.exam-mcq-opt:disabled {
+  cursor: default;
+}
+
+.exam-mcq-letter {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.78rem;
+  background: rgba(148, 163, 184, 0.16);
+  color: var(--text);
+  flex-shrink: 0;
+}
+
+.exam-mcq-opt.selected .exam-mcq-letter {
+  background: var(--accent);
+  color: #fff;
+}
+
+.exam-mcq-opt.correct .exam-mcq-letter {
+  background: #22c55e;
+  color: #fff;
+}
+
+.exam-mcq-opt.wrong .exam-mcq-letter {
+  background: #ef4444;
+  color: #fff;
 }
 
 .welcome-world-rubik-bar {

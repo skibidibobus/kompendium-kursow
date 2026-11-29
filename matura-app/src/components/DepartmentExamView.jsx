@@ -25,12 +25,14 @@ export function DepartmentExamView({
   const [started, setStarted] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(totalSeconds);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [answers, setAnswers] = useState({});
 
   useEffect(() => {
     setStarted(false);
     setSubmitted(false);
     setSecondsLeft(totalSeconds);
+    setElapsedSeconds(0);
     setAnswers({});
   }, [level?.id, totalSeconds]);
 
@@ -55,7 +57,9 @@ export function DepartmentExamView({
     for (const t of tasks) {
       maxPts += t.maxPoints || 1;
       let ok = false;
-      if (t.expectedText !== undefined) {
+      if (Array.isArray(t.options)) {
+        ok = answers[t.id] !== undefined && Number(answers[t.id]) === t.correct;
+      } else if (t.expectedText !== undefined) {
         ok = checkTextAnswer(answers[t.id], t.expectedText, t.caseSensitive).ok;
       } else {
         ok = checkNumericAnswer(answers[t.id], t.expectedValue, t.tolerance).ok;
@@ -68,6 +72,7 @@ export function DepartmentExamView({
 
   useEffect(() => {
     if (started && !submitted && secondsLeft === 0) {
+      setElapsedSeconds(totalSeconds);
       setSubmitted(true);
       const { earned } = gradeTasks();
       onSaveExamScore?.(level.id, earned);
@@ -83,8 +88,13 @@ export function DepartmentExamView({
   }
 
   const maxPtsTotal = tasks.reduce((acc, t) => acc + (t.maxPoints || 1), 0);
+  const isMcqExam = tasks.some((t) => Array.isArray(t.options));
+  const answeredMcqCount = isMcqExam
+    ? tasks.filter((t) => answers[t.id] !== undefined).length
+    : 0;
 
   const handleSubmit = () => {
+    setElapsedSeconds(Math.max(0, totalSeconds - secondsLeft));
     setSubmitted(true);
     const { earned } = gradeTasks();
     onSaveExamScore?.(level.id, earned);
@@ -93,6 +103,7 @@ export function DepartmentExamView({
   const handleRestart = () => {
     setAnswers({});
     setSecondsLeft(totalSeconds);
+    setElapsedSeconds(0);
     setSubmitted(false);
     setStarted(true);
   };
@@ -100,12 +111,20 @@ export function DepartmentExamView({
   if (!started) {
     return (
       <div className="exam-intro-card">
-        <div className="exam-intro-badge">TRYB SPRAWDZIANU NA CZAS • CKE</div>
+        <div className="exam-intro-badge">
+          {exam.badge || 'TRYB SPRAWDZIANU NA CZAS • CKE'}
+        </div>
         <h2>{exam.title}</h2>
         <p>
-          Rozwiąż <strong>{tasks.length} zadania</strong> w czasie <strong>{exam.timeLimitMin} minut</strong>.
-          Wpisujesz wyłącznie odpowiedzi końcowe — bez podpowiedzi i rozwiązań w trakcie pisania.
-          Każde zadanie zawiera dokładną informację o sposobie zaokrąglenia wyniku (jak na maturze CKE).
+          {exam.description ? (
+            <MathText text={exam.description} />
+          ) : (
+            <>
+              Rozwiąż <strong>{tasks.length} zadania</strong> w czasie <strong>{exam.timeLimitMin} minut</strong>.
+              Wpisujesz wyłącznie odpowiedzi końcowe — bez podpowiedzi i rozwiązań w trakcie pisania.
+              Każde zadanie zawiera dokładną informację o sposobie zaokrąglenia wyniku (jak na maturze CKE).
+            </>
+          )}
         </p>
         {savedExamScore !== undefined && (
           <div className="callout callout-emerald" style={{ marginBottom: 16 }}>
@@ -131,12 +150,16 @@ export function DepartmentExamView({
         <div>
           <strong>{exam.title}</strong>
           <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-            Wpisz same odpowiedzi liczbowe zgodnie z zasadą zaokrąglania w zadaniu.
+            {exam.headerHint
+              ? exam.headerHint
+              : isMcqExam
+                ? `Zaznacz odpowiedzi (${answeredMcqCount}/${tasks.length}). Przy remisie w OWoW decyduje czas.`
+                : 'Wpisz same odpowiedzi liczbowe zgodnie z zasadą zaokrąglania w zadaniu.'}
           </div>
         </div>
         <div className={`exam-timer-pill ${secondsLeft < 180 && !submitted ? 'urgent' : ''}`}>
           <Clock size={16} />
-          <span>{submitted ? 'Zakończono' : formatTimer(secondsLeft)}</span>
+          <span>{submitted ? `Czas: ${formatTimer(elapsedSeconds)}` : formatTimer(secondsLeft)}</span>
         </div>
       </div>
 
@@ -144,7 +167,7 @@ export function DepartmentExamView({
         <div className="callout callout-emerald">
           <div className="callout-title" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <Trophy size={16} />
-            Wynik sprawdzianu: {graded.earned}/{graded.maxPts} pkt ({Math.round((graded.earned / graded.maxPts) * 100)}%)
+            Wynik sprawdzianu: {graded.earned}/{graded.maxPts} pkt ({Math.round((graded.earned / graded.maxPts) * 100)}%) • Czas: {formatTimer(elapsedSeconds)}
           </div>
           <p style={{ margin: '6px 0 0' }}>
             {secondsLeft === 0 ? 'Czas upłynął — sprawdzian został automatycznie oceniony.' : 'Sprawdź poniżej klucz odpowiedzi i krótkie wyjaśnienia.'}
@@ -193,20 +216,45 @@ export function DepartmentExamView({
               </div>
             )}
 
-            <div className="task-answer-row">
-              <label className="task-answer-label" htmlFor={`ex-${task.id}`}>
-                Odpowiedź{task.unit ? ` (${task.unit})` : ''}:
-              </label>
-              <input
-                id={`ex-${task.id}`}
-                type="text"
-                className="task-answer-input"
-                disabled={submitted}
-                placeholder={task.expectedText !== undefined ? 'Wpisz odpowiedź...' : 'Wpisz liczbę...'}
-                value={answers[task.id] || ''}
-                onChange={(e) => setAnswers((prev) => ({ ...prev, [task.id]: e.target.value }))}
-              />
-            </div>
+            {Array.isArray(task.options) ? (
+              <div className="exam-mcq-options" role="radiogroup" aria-label={`Odpowiedzi do zadania ${idx + 1}`}>
+                {task.options.map((opt, optIdx) => {
+                  const isSelected = answers[task.id] !== undefined && Number(answers[task.id]) === optIdx;
+                  const isOptCorrect = submitted && optIdx === task.correct;
+                  const isOptWrong = submitted && isSelected && optIdx !== task.correct;
+                  const letter = String.fromCharCode(65 + optIdx);
+                  return (
+                    <button
+                      key={optIdx}
+                      type="button"
+                      disabled={submitted}
+                      className={`exam-mcq-opt ${isSelected ? 'selected' : ''} ${
+                        isOptCorrect ? 'correct' : ''
+                      } ${isOptWrong ? 'wrong' : ''}`}
+                      onClick={() => setAnswers((prev) => ({ ...prev, [task.id]: optIdx }))}
+                    >
+                      <span className="exam-mcq-letter">{letter}</span>
+                      <span><MathText text={opt} /></span>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="task-answer-row">
+                <label className="task-answer-label" htmlFor={`ex-${task.id}`}>
+                  Odpowiedź{task.unit ? ` (${task.unit})` : ''}:
+                </label>
+                <input
+                  id={`ex-${task.id}`}
+                  type="text"
+                  className="task-answer-input"
+                  disabled={submitted}
+                  placeholder={task.expectedText !== undefined ? 'Wpisz odpowiedź...' : 'Wpisz liczbę...'}
+                  value={answers[task.id] || ''}
+                  onChange={(e) => setAnswers((prev) => ({ ...prev, [task.id]: e.target.value }))}
+                />
+              </div>
+            )}
 
             {submitted && (
               <div className="task-solution-box">

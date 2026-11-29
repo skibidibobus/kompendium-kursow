@@ -13,3 +13,6 @@ server/data/
 # OS & internal agent artifacts
 .DS_Store
 .agents/
+
+# Pobrane źródłowe PDF-y do kursu OWoW (duże pliki lokalne)
+docs/owow/zrodla/

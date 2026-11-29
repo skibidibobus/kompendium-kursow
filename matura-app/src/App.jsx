@@ -6,6 +6,7 @@ import { KURS_PODSTAWOWY_LEVELS } from './data/kursPodstawowyLevels';
 import { FIZYKA_LEVELS } from './data/fizyka';
 import { INFORMATYKA_LEVELS } from './data/informatyka';
 import { RUBIK2_LEVELS, RUBIK3_LEVELS } from './data/rubik';
+import { OWOW_LEVELS } from './data/owow';
 import { Sidebar } from './components/Sidebar';
 import { BrandLogo } from './components/BrandLogo';
 import { RubikBrandLogo } from './components/RubikBrandLogo';
@@ -25,7 +26,7 @@ import { apiClient } from './api/client';
 const STORAGE_KEY = 'matura-polski-progress-v1';
 const AUTH_STORAGE_KEY = 'matura-polski-auth-v1';
 
-const VALID_COURSES = ['probna', 'kurs', 'ustna', 'fizyka', 'informatyka', 'rubik2', 'rubik3'];
+const VALID_COURSES = ['probna', 'kurs', 'ustna', 'fizyka', 'informatyka', 'rubik2', 'rubik3', 'owow'];
 const DEFAULT_PUBLIC_COURSES = ['probna', 'kurs', 'ustna', 'informatyka', 'rubik2', 'rubik3'];
 const PUBLIC_OPEN_COURSES = ['rubik2', 'rubik3'];
 
@@ -37,6 +38,7 @@ const DEFAULT_LEVEL_BY_COURSE = {
   informatyka: 'inf-01',
   rubik2: 'r2-01',
   rubik3: 'r3-01',
+  owow: 'owow-01',
 };
 
 const COURSE_LEVELS_MAP = {
@@ -47,6 +49,7 @@ const COURSE_LEVELS_MAP = {
   informatyka: INFORMATYKA_LEVELS,
   rubik2: RUBIK2_LEVELS,
   rubik3: RUBIK3_LEVELS,
+  owow: OWOW_LEVELS,
 };
 
 const COURSE_TITLES = {
@@ -57,6 +60,7 @@ const COURSE_TITLES = {
   informatyka: 'Matura Informatyka',
   rubik2: 'Kostka 2×2',
   rubik3: 'Kostka 3×3',
+  owow: 'Olimpiada OWoW',
 };
 
 const COURSE_LABELS = {
@@ -67,6 +71,7 @@ const COURSE_LABELS = {
   informatyka: 'Informatyka (PR)',
   rubik2: 'Kostka 2×2 (Sub-10s)',
   rubik3: 'Kostka 3×3 (Sub-20s)',
+  owow: 'Olimpiada OWoW (I etap)',
 };
 
 function parseHashRoute() {
@@ -74,6 +79,7 @@ function parseHashRoute() {
   const h = String(window.location.hash || '').toLowerCase();
   if (h.startsWith('#/kostka-rubika/2x2')) return { showWelcome: false, course: 'rubik2' };
   if (h.startsWith('#/kostka-rubika')) return { showWelcome: false, course: 'rubik3' };
+  if (h.startsWith('#/owow')) return { showWelcome: false, course: 'owow' };
   if (h.startsWith('#/matura')) return { showWelcome: false, course: null };
   return null;
 }
@@ -84,6 +90,7 @@ function syncHashRoute(showWelcome, course) {
   if (!showWelcome) {
     if (course === 'rubik2') targetHash = '#/kostka-rubika/2x2';
     else if (course === 'rubik3') targetHash = '#/kostka-rubika/3x3';
+    else if (course === 'owow') targetHash = '#/owow';
     else targetHash = '#/matura';
   }
   if (window.location.hash !== targetHash && window.history?.replaceState) {
@@ -147,6 +154,7 @@ function normalizeActiveLevels(raw) {
     informatyka: (saved && saved.informatyka) || DEFAULT_LEVEL_BY_COURSE.informatyka,
     rubik2: (saved && saved.rubik2) || DEFAULT_LEVEL_BY_COURSE.rubik2,
     rubik3: (saved && saved.rubik3) || DEFAULT_LEVEL_BY_COURSE.rubik3,
+    owow: (saved && saved.owow) || DEFAULT_LEVEL_BY_COURSE.owow,
   };
 }
 
@@ -252,9 +260,11 @@ export function App() {
     syncHashRoute(showWelcome, activeCourse);
     if (typeof document !== 'undefined' && typeof window !== 'undefined' && window.location?.protocol?.startsWith('http')) {
       if (showWelcome) {
-        document.title = 'SkibidiBobus — Matura CKE & Kostka Rubika';
+        document.title = 'SkibidiBobus — Matura CKE, OWoW & Kostka Rubika';
       } else if (activeCourse === 'rubik2' || activeCourse === 'rubik3') {
         document.title = 'Akademia Kostki Rubika — 2×2 & 3×3';
+      } else if (activeCourse === 'owow') {
+        document.title = 'Olimpiada Wiedzy o Wynalazczości — I Etap';
       } else if (activeCourse === 'fizyka') {
         document.title = 'Matura Fizyka (PR)';
       } else {
@@ -688,7 +698,8 @@ export function App() {
         onEnterGuest={() => dismissWelcome(false)}
         onOpenRanking={() => dismissWelcome(true)}
         onEnterRubik={(rubikCourse) => dismissWelcome(false, rubikCourse || 'rubik3')}
-        onEnterMatura={() => dismissWelcome(false, isRubikCourse ? 'kurs' : null)}
+        onEnterOwow={() => dismissWelcome(false, 'owow')}
+        onEnterMatura={() => dismissWelcome(false, isRubikCourse || activeCourse === 'owow' ? 'kurs' : null)}
       />
     );
   }
@@ -1166,7 +1177,9 @@ export function App() {
                     >
                       <span className="stage-left">
                         <ClipboardCheck size={17} />
-                        5. Sprawdzian
+                        {(activeLevel?.examTasks?.length || 0) > 0
+                          ? `5. ${activeLevel.exam.tabLabel || 'Sprawdzian'}`
+                          : `4. ${activeLevel.exam.tabLabel || 'Sprawdzian'}`}
                       </span>
                       <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
                         {examScores[activeLevel?.id] !== undefined

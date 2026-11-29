@@ -36,6 +36,7 @@ const ALL_COURSES_LIST = [
   { id: 'informatyka', label: 'Informatyka (PR)' },
   { id: 'rubik2', label: 'Kostka 2×2' },
   { id: 'rubik3', label: 'Kostka 3×3' },
+  { id: 'owow', label: 'Olimpiada OWoW' },
 ];
 
 const COURSE_LABELS = {
@@ -46,6 +47,7 @@ const COURSE_LABELS = {
   informatyka: 'Informatyka (PR)',
   rubik2: 'Kostka 2×2',
   rubik3: 'Kostka 3×3',
+  owow: 'Olimpiada OWoW',
 };
 
 function formatDateTime(iso) {

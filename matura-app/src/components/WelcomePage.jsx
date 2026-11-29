@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   GraduationCap,
   Layers,
+  Lightbulb,
   LogIn,
   LogOut,
   Mic,
@@ -71,6 +72,7 @@ export function WelcomePage({
   onEnterGuest,
   onOpenRanking,
   onEnterRubik = null,
+  onEnterOwow = null,
   onEnterMatura = null,
 }) {
   const [previewCube, setPreviewCube] = useState(() =>
@@ -127,7 +129,7 @@ export function WelcomePage({
           <BrandLogo size={38} />
           <div>
             <strong>SkibidiBobus • Platforma Nauki</strong>
-            <span>Matura CKE 2026–2028 &amp; Akademia Kostki Rubika</span>
+            <span>Matura CKE, Olimpiada OWoW &amp; Akademia Kostki Rubika</span>
           </div>
         </div>
 
@@ -152,7 +154,7 @@ export function WelcomePage({
         <section className="welcome-worlds-section" aria-label="Wybór ścieżki nauki">
           <div className="welcome-section-head" style={{ marginBottom: 18 }}>
             <h2>Wybierz swój dział na dziś</h2>
-            <p>Osobna podstrona speedcubingu 2×2 i 3×3 albo komplet kursów maturalnych.</p>
+            <p>Komplet kursów maturalnych, przygotowanie do I etapu Olimpiady OWoW albo speedcubing 2×2 i 3×3.</p>
           </div>
 
           <div className="welcome-worlds-grid">
@@ -280,6 +282,46 @@ export function WelcomePage({
                 >
                   <Trophy size={15} />
                   Zobacz Rankingi
+                </button>
+              </div>
+            </article>
+
+            <article className="welcome-world-card welcome-world-owow">
+              <div className="welcome-world-owow-bar" aria-hidden="true" />
+              <div className="welcome-world-top">
+                <div className="welcome-world-brand">
+                  <div className="owow-brand-icon" aria-hidden="true">
+                    <Lightbulb size={22} />
+                  </div>
+                  <div>
+                    <span className="note-badge owow-badge">I Etap • PZSWiR 2026/2027</span>
+                    <h3>Olimpiada Wiedzy o Wynalazczości</h3>
+                  </div>
+                </div>
+              </div>
+
+              <p className="welcome-world-desc">
+                Kompleksowy kurs teoretyczny pod <strong>I etap online (20 pytań / 20 min)</strong>:
+                Regulamin OWoW, pełna <strong>Ustawa Prawo własności przemysłowej</strong>,{' '}
+                <em>Najkrótsza historia wynalazków</em> B. Orłowskiego, interaktywne fiszki i
+                symulatory na czas.
+              </p>
+
+              <div className="welcome-world-pills">
+                <span><BookOpen size={13} /> 10 Działów (PWP + Orłowski)</span>
+                <span><Layers size={13} /> 240+ Fiszek</span>
+                <span><Timer size={13} /> 3 Symulatory I etapu</span>
+              </div>
+
+              <div className="welcome-world-actions">
+                <button
+                  type="button"
+                  className="primary-btn"
+                  onClick={() => (onEnterOwow ? onEnterOwow() : onEnterGuest?.())}
+                >
+                  <Lightbulb size={16} />
+                  Otwórz Kurs OWoW
+                  <ArrowRight size={16} />
                 </button>
               </div>
             </article>

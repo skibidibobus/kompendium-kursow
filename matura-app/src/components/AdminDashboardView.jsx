@@ -26,6 +26,7 @@ import { ORAL_LEVELS } from '../data/oralLevels';
 import { FIZYKA_LEVELS } from '../data/fizyka';
 import { INFORMATYKA_LEVELS } from '../data/informatyka';
 import { RUBIK2_LEVELS, RUBIK3_LEVELS } from '../data/rubik';
+import { OWOW_LEVELS } from '../data/owow';
 
 const COURSES_META = [
   { id: 'probna', label: 'Matura Próbna (7h)', shortLabel: 'Sprint 7h', levels: LEVELS },
@@ -35,6 +36,7 @@ const COURSES_META = [
   { id: 'informatyka', label: 'Informatyka (PR)', shortLabel: 'Informatyka PR', levels: INFORMATYKA_LEVELS },
   { id: 'rubik2', label: 'Kostka Rubika 2×2', shortLabel: 'Kostka 2×2', levels: RUBIK2_LEVELS },
   { id: 'rubik3', label: 'Kostka Rubika 3×3', shortLabel: 'Kostka 3×3', levels: RUBIK3_LEVELS },
+  { id: 'owow', label: 'Olimpiada OWoW (I etap)', shortLabel: 'OWoW', levels: OWOW_LEVELS },
 ];
 
 const DEFAULT_STUDENT_CREATE_COURSES = ['probna', 'kurs', 'ustna', 'rubik2', 'rubik3'];
