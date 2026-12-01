@@ -1,6 +1,6 @@
-# Instrukcja dla Agenta AI: Dodawanie nowego kursu na platformie Matura
+# Instrukcja dla Agenta AI: Dodawanie nowego kursu na platformie Kompendium Kursów
 
-Ten dokument jest kompletnym przewodnikiem wdrożeniowym dla kolejnego agenta AI pracującego nad tym repozytorium. Postępuj według poniższych kroków, aby dodać nowy kurs maturalny (np. Matematyka PP/PR, Angielski, Chemia, Biologia, Historia itd.) w sposób czysty, spójny z architekturą aplikacji, przetestowany, w pełni zintegrowany z **panelem zarządzania dostępem kont** oraz poprawnie wdrożony przez **GitHub (GitHub Pages + Render)**.
+Ten dokument jest kompletnym przewodnikiem wdrożeniowym dla kolejnego agenta AI pracującego nad repozytorium **`skibidibobus/kompendium-kursow`**. Postępuj według poniższych kroków, aby dodać nowy kurs (maturalny, olimpijski lub specjalistyczny, np. Matematyka PP/PR, Angielski, Chemia, Biologia, Historia itd.) w sposób czysty, spójny z architekturą aplikacji, przetestowany, z własnym linkiem podstrony (`#/<courseId>`), w pełni zintegrowany z **panelem zarządzania dostępem kont** oraz poprawnie wdrożony przez **GitHub (GitHub Pages + Render)**.
 
 ---
 
@@ -21,24 +21,24 @@ Ten dokument jest kompletnym przewodnikiem wdrożeniowym dla kolejnego agenta AI
 ## 2. Architektura projektu i obecne kursy
 
 ### Stack technologiczny
-- **Frontend (`matura-app/`)**: React 19 + Vite 6 + KaTeX (`katex`) + `lucide-react`. Brak zewnętrznego routera — nawigacja stanowa w `src/App.jsx`.
+- **Frontend (`matura-app/`)**: React 19 + Vite 6 + KaTeX (`katex`) + `lucide-react`. Nawigacja stanowa i routing podstron oparty o hash URL w `src/data/coursesCatalog.js` + `src/App.jsx` (każdy kurs ma własny link `https://skibidibobus.github.io/kompendium-kursow/#/<ścieżka>`).
 - **Backend (`server/`)**: Czysty Node.js (`>= 20.0.0`, ESM, zero zewnętrznych zależności produkcyjnych), własny router HTTP (`server/index.js`), autoryzacja JWT (`server/auth.js`), baza JSON z automatyczną synchronizacją do prywatnego GitHub Gist (`server/store.js`) oraz moduł płatności/AI (`server/monetization.js`).
 - **Deployment**:
-  - Frontend: **GitHub Pages** — automatyczny build i publikacja przy każdym `git push origin main` przez `.github/workflows/deploy.yml`.
-  - Backend: **Render** (`https://matura-polski-backend.onrender.com`) — automatyczny redeploy z `main` na podstawie `render.yaml` (`rootDir: server`).
+  - **Frontend (GitHub Pages)**: `https://skibidibobus.github.io/kompendium-kursow/` — automatyczny build i publikacja przy każdym `git push origin main` przez `.github/workflows/deploy.yml` (`Deploy Kompendium Kursów to GitHub Pages`).
+  - **Backend (Render)**: `https://matura-polski-backend.onrender.com` (konfiguracja `render.yaml`, `rootDir: server`, zmienna `VITE_API_URL` w GitHub Actions) — automatyczny redeploy z `main`.
 
 ### Mapa istniejących kursów (NIE powielaj ID ani prefiksów!)
 
-| `courseId` | Nazwa w UI | Plik główny danych | Format ID działu | Prefiks notatek | Prefiks fiszek | Prefiks quizów | Domyślny dostęp |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `probna` | Matura Próbna (7h) | `matura-app/src/data/levels.js` | `1` .. `7` (liczby < 100) | `n*` | `f*` | `q*` | Publiczny (gość: dział 1) + uczniowie |
-| `kurs` | Kurs Główny (Polski) | `matura-app/src/data/kursPodstawowyLevels.js` | `dept-01` .. `dept-10` | `kn*` | `kf*` | `kq*` | Publiczny (gość: dział 1) + uczniowie |
-| `ustna` | Matura Ustna | `matura-app/src/data/oralLevels.js` | `101` .. `108` (liczby >= 100) | `u*` | `uf*` | `uq*` | Publiczny (gość: dział 1) + uczniowie |
-| `fizyka` | Fizyka (PR) | `matura-app/src/data/fizyka/index.js` | `phys-01` .. `phys-13` | `pn*` | `pf*` | `pq*` | **Tylko admin** (uczniowie przez Panel Admina) |
-| `informatyka` | Informatyka (PR) | `matura-app/src/data/informatyka/index.js` | `inf-01` .. `inf-12` | `infn*` | `inff*` | `infq*` | Publiczny (gość: dział 1) + uczniowie |
-| `rubik2` | Kostka 2×2 | `matura-app/src/data/rubik/index.js` | `r2-01` .. `r2-06` | `r2n*` | `r2f*` | `r2q*` | Publiczny otwarty |
-| `rubik3` | Kostka 3×3 | `matura-app/src/data/rubik/index.js` | `r3-01` .. `r3-08` | `r3n*` | `r3f*` | `r3q*` | Publiczny otwarty |
-| `owow` | Olimpiada OWoW (I etap) | `matura-app/src/data/owow/index.js` | `owow-01` .. `owow-10` | `on*` | `of*` | `oq*` | **Tylko admin** (uczniowie przez Panel Admina) |
+| `courseId` | Nazwa w UI | Podstrona (`hashPath`) | Plik główny danych | Format ID działu | Prefiksy (notatki / fiszki / quiz) | Domyślny dostęp |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `probna` | Matura Próbna (7h) | `#/polski/probna` | `matura-app/src/data/levels.js` | `1` .. `7` (liczby < 100) | `n*` / `f*` / `q*` | Publiczny (gość: dział 1) + uczniowie |
+| `kurs` | Kurs Główny (Polski) | `#/polski` | `matura-app/src/data/kursPodstawowyLevels.js` | `dept-01` .. `dept-10` | `kn*` / `kf*` / `kq*` | Publiczny (gość: dział 1) + uczniowie |
+| `ustna` | Matura Ustna | `#/polski/ustna` | `matura-app/src/data/oralLevels.js` | `101` .. `108` (liczby >= 100) | `u*` / `uf*` / `uq*` | Publiczny (gość: dział 1) + uczniowie |
+| `fizyka` | Fizyka (PR) | `#/fizyka` | `matura-app/src/data/fizyka/index.js` | `phys-01` .. `phys-13` | `pn*` / `pf*` / `pq*` | **Tylko admin** (uczniowie przez Panel Admina) |
+| `informatyka` | Informatyka (PR) | `#/informatyka` | `matura-app/src/data/informatyka/index.js` | `inf-01` .. `inf-12` | `infn*` / `inff*` / `infq*` | Gość: dział 1; uczniowie: przez Panel Admina |
+| `rubik2` | Kostka 2×2 | `#/kostka-rubika/2x2` | `matura-app/src/data/rubik/index.js` | `r2-01` .. `r2-06` | `r2n*` / `r2f*` / `r2q*` | Publiczny otwarty |
+| `rubik3` | Kostka 3×3 | `#/kostka-rubika/3x3` | `matura-app/src/data/rubik/index.js` | `r3-01` .. `r3-08` | `r3n*` / `r3f*` / `r3q*` | Publiczny otwarty |
+| `owow` | Olimpiada OWoW (I etap) | `#/owow` | `matura-app/src/data/owow/index.js` | `owow-01` .. `owow-10` | `on*` / `of*` / `oq*` | **Tylko admin** (uczniowie przez Panel Admina) |
 
 > **KRYTYCZNA ZASADA PREFIKSÓW!**
 > Funkcje `classifyNoteCourse`, `classifyCardCourse` i `classifyQuizCourse` w `server/store.js` klasyfikują postęp i XP ucznia na podstawie prefiksów ID. Nowy kurs **MUSI** mieć całkowicie unikalne, niekolidujące prefiksy (np. dla matematyki: dział `math-01`, notatki `mn1-1`, fiszki `mf1-1`, quiz `mq1-1`, zadania CKE `cke-math-01-1`, sprawdzian `ex-math-01-1`). **Uwaga:** sprawdź, aby prefiks nie zaczynał się od `u`, `kn`, `kf`, `pn`, `pf`, `infn`, `inff`, `r2`, `r3`, `on`, `of`, `dept-`, `phys-`, `inf-`, `owow-`!
@@ -227,25 +227,22 @@ Przejdź po kolei przez **każdy** punkt poniżej — pominięcie któregokolwie
 
 ---
 
-### Etap B — Panel Admina i możliwość edycji dostępu kont (BARDZO WAŻNE!)
+### Etap B — Katalog kursów, Panel Admina i edycja dostępu kont (BARDZO WAŻNE!)
 
-Użytkownik wyraźnie wymaga możliwości **wygodnego edytowania dostępu kont uczniów do nowych treści**. W aplikacji istnieją **dwa** miejsca z panelem zarządzania dostępem — zaktualizuj **OBA**:
-
-1. **`matura-app/src/components/AdminDashboardView.jsx`** (główny Panel Admina):
-   - Zaimportuj tablicę poziomów nowego kursu (np. `import { <COURSE>_LEVELS } from '../data/<courseId>';`) — **uwaga:** jeśli `FIZYKA_LEVELS` jeszcze tam nie ma, przy okazji również ją dodaj, aby admin mógł zarządzać WSZYSTKIMI kursami z jednego miejsca!
-   - Dodaj wpis do `COURSES_META` (linia ~27):
+1. **`matura-app/src/data/coursesCatalog.js`** (CENTRALNY KATALOG KURSÓW I PODSTRON):
+   - Dodaj nowy kurs do `ALL_COURSES_CATALOG`:
      ```js
-     { id: '<courseId>', label: '<Pełna nazwa kursu>', shortLabel: '<Krótka etykieta>', levels: <COURSE>_LEVELS },
+     { id: '<courseId>', label: '<Pełna nazwa kursu>', shortLabel: '<Krótka etykieta>', hashPath: '#/<courseId>' },
      ```
-   - Dzięki dodaniu wpisu do `COURSES_META` automatycznie pojawią się:
-     - **Przycisk-pigułka (`course-access-pill`) przy każdym uczniu** w zakładce `Konta i Dostępy` pozwalający jednym kliknięciem włączyć/wyłączyć dostęp do kursu (`POST /api/admin/users/:id/courses`).
-     - **Karta ze statystykami kursu** w zakładce `Statystyki i Przegląd` (liczba odblokowanych kont, aktywnych uczniów, średni %, lider).
-     - **Chip postępu ucznia** na liście uczniów.
-   - **Dobre ulepszenie UX**: W formularzu tworzenia konta (`handleCreateUser`, okolice linii 330 i 714) warto dodać checkboxy / pigułki wyboru początkowych kursów (`newAllowedCourses` przekazywane jako `allowedCourses` do `apiClient.createUser`), aby admin mógł od razu przy zakładaniu konta wybrać, do których kursów uczeń dostaje dostęp!
+   - Jeśli kurs ma być domyślnie przyznawany nowym uczniom we frontendowych formularzach, dodaj jego ID do `DEFAULT_STUDENT_COURSE_IDS` (musi być spójne z `DEFAULT_STUDENT_COURSES` w `server/store.js`).
+   - Dodaj regułę parsowania nowej podstrony w `parseCourseHashRoute()` (np. `if (h.startsWith('#/<courseId>')) return { showWelcome: false, course: '<courseId>' };`), dzięki czemu bezpośredni link `https://skibidibobus.github.io/kompendium-kursow/#/<courseId>` od razu otworzy nowy kurs i nie zostanie nadpisany przez `probna` ani zapisany postęp z serwera.
 
-2. **`matura-app/src/components/AccountModal.jsx`** (szybki podgląd konta / modal):
-   - Dodaj nowy kurs (oraz ewentualnie brakującą `fizyka`) do `ALL_COURSES_LIST` (linia ~31) oraz `COURSE_LABELS` (linia ~37).
-   - Zapewnia to spójność edycji uprawnień także w oknie modalnym konta oraz poprawne nazwy aktywnego kursu w rankingu modala.
+2. **`matura-app/src/components/AdminDashboardView.jsx`** (główny Panel Admina):
+   - Zaimportuj tablicę poziomów nowego kursu (`import { <COURSE>_LEVELS } from '../data/<courseId>';`) i dopisz ją do słownika `COURSE_LEVELS_BY_ID`.
+   - Reszta UI (`COURSES_META`, przyciski-pigułki `course-access-pill` w zakładce `Konta i Dostępy`, formularz tworzenia konta `newAllowedCourses`, karty statystyk oraz chipy postępu) pobiera listę kursów **automatycznie z `ALL_COURSES_CATALOG`**.
+
+3. **`matura-app/src/components/AccountModal.jsx`** (szybki podgląd konta / modal):
+   - `ALL_COURSES_LIST` i `COURSE_LABELS` zasilają się **automatycznie z `coursesCatalog.js`** — po zaktualizowaniu katalogu sprawdź tylko, czy modal poprawnie renderuje nowy kurs w uprawnieniach i rankingu.
 
 ---
 
@@ -253,34 +250,26 @@ Użytkownik wyraźnie wymaga możliwości **wygodnego edytowania dostępu kont u
 
 1. **`matura-app/src/App.jsx`**:
    - Zaimportuj `<COURSE>_LEVELS` z `./data/<courseId>`.
-   - Dodaj `'<courseId>'` do `VALID_COURSES` (linia ~23).
-   - Jeśli kurs ma być dostępny dla gości (podgląd 1. działu), dodaj go do `DEFAULT_PUBLIC_COURSES` (linia ~24). Jeśli ma być domyślnie zablokowany (tylko admin + uprawnieni uczniowie), **NIE** dodawaj go do `DEFAULT_PUBLIC_COURSES`.
-   - Dodaj `<courseId>: '<pierwszy-level-id>'` do `DEFAULT_LEVEL_BY_COURSE` (linia ~26) i do `normalizeActiveLevels()` (linia ~76).
-   - Dodaj gałąź dla `activeCourse === '<courseId>'` przy wyznaczaniu `currentLevels` (linia ~421) — najlepiej zastąpić zagnieżdżone ternary słownikiem `COURSE_LEVELS_MAP[activeCourse]`.
-   - **Zaktualizuj nagłówek mobilny** (linia ~605, `mobile-topbar-text`) — użyj słownika `COURSE_TITLES[activeCourse]` zamiast na sztywno wpisanego `Matura Polski`.
-   - **Napraw przyciski przekierowania na ekranie blokady** (linia ~754, `locked-course-actions`) — zamień 3-elementowy ternary na słownik `COURSE_LABELS[c]`, aby dla `fizyka` i nowego kursu wyświetlała się właściwa nazwa!
-   - **Uogólnij zakładki `4. Zadania CKE` i `5. Sprawdzian`** (linie ~890, 970, 981):
-     - Zamiast sztywnego `activeCourse === 'fizyka'`, wyświetlaj zakładkę `4. Zadania CKE`, gdy `(activeLevel?.examTasks?.length || 0) > 0`, a zakładkę `5. Sprawdzian`, gdy `Boolean(activeLevel?.exam)` (lub użyj listy kursów obsługujących te zakładki).
+   - Dodaj `'<courseId>'` do `VALID_COURSES`, `DEFAULT_LEVEL_BY_COURSE`, `COURSE_LEVELS_MAP`, `COURSE_TITLES`, `COURSE_LABELS` oraz `COURSE_DOCUMENT_TITLES` (tytuł karty w przeglądarce: np. `'<Nazwa Kursu> • Kompendium Kursów'`).
+   - Jeśli kurs ma być dostępny dla gości (podgląd 1. działu), dodaj go do `DEFAULT_PUBLIC_COURSES`. Jeśli ma być domyślnie zablokowany (tylko admin + uprawnieni uczniowie), **NIE** dodawaj go do `DEFAULT_PUBLIC_COURSES`.
+   - Zakładki `4. Zadania CKE` i `5. Sprawdzian` działają już dynamicznie na podstawie `activeLevel?.examTasks` oraz `activeLevel?.exam` (sprawdź jedynie ewentualne etykiety kursów niematuralnych).
 
 2. **`matura-app/src/components/Sidebar.jsx`**:
-   - Dodaj podtytuł kursu w `COURSE_BRAND_SUBTITLES` (linia ~5) oraz tytuł w słowniku `COURSE_BRAND_TITLES` (zamiast binarnego `activeCourse === 'fizyka' ? ... : ...` w linii ~75).
-   - Dodaj przycisk nowego przedmiotu w `.subject-switcher` (linie ~142–162) z ikoną `<Lock size={11} />`, gdy `!allowedCourses.includes('<courseId>')`.
-   - Zaktualizuj sekcję poniżej `.subject-switcher` (linie ~164–208):
-     - Dla przedmiotów z podkursami (jak Język Polski: `probna`, `kurs`, `ustna`) pokazuj `.course-switcher`.
-     - Dla przedmiotów jednokursowych (jak Fizyka czy nowy przedmiot) pokazuj dopasowany baner (`.physics-course-banner` / `.course-info-banner`) z celem i źródłem zadań.
+   - Dodaj tytuł w `COURSE_BRAND_TITLES` oraz podtytuł w `COURSE_BRAND_SUBTITLES`.
+   - Dodaj przycisk nowego przedmiotu w `.subject-switcher` z ikoną `<Lock size={11} />`, gdy `!allowedCourses.includes('<courseId>')`, oraz dopasowany baner pod przełącznikiem (pigułka „Kopiuj link” korzysta automatycznie z `COURSE_HASH_PATHS`).
 
 3. **`matura-app/src/index.css`**:
-   - **UWAGA NA `.subject-switcher` (linia ~3230)!** Obecnie ma na sztywno `grid-template-columns: 1fr 1fr;` (tylko 2 kolumny). Przy 3+ przedmiotach zmień układ na elastyczny, np. `grid-template-columns: repeat(auto-fit, minmax(95px, 1fr));` lub `display: flex; flex-wrap: wrap;` tak, aby zakładki wyglądały czysto na desktopie i na telefonie (`mobile-open`).
+   - Upewnij się, że `.subject-switcher` układa wszystkie przyciski przedmiotów czysto na desktopie i na telefonie (`mobile-open`).
 
 4. **`matura-app/src/components/DiagramRenderer.jsx`** (jeśli kurs ma schematy SVG):
-   - Zaimportuj słownik diagramów nowego kursu i połącz go z `PHYSICS_DIAGRAMS`:
+   - Zaimportuj słownik diagramów nowego kursu i połącz go w `ALL_DIAGRAMS`:
      ```js
      const ALL_DIAGRAMS = { ...PHYSICS_DIAGRAMS, ...NEW_COURSE_DIAGRAMS };
      ```
 
 5. **`matura-app/src/components/RankingView.jsx`** i **`WelcomePage.jsx`** (opcjonalnie):
-   - Dodaj zakładkę nowego kursu w `RankingView.jsx`, jeśli użytkownik chce dla niego publiczny ranking.
-   - Dodaj kartę kursu w `WelcomePage.jsx`, jeśli kurs ma być widoczny już na stronie powitalnej (dla kursów prywatnych/tylko dla admina zwykle pomijamy lub oznaczamy odznaką).
+   - Dodaj zakładkę nowego kursu w `RankingView.jsx`, jeśli ma mieć publiczny ranking.
+   - Dodaj kartę kursu (z przyciskami `Otwórz kurs` i `Kopiuj link`) w `WelcomePage.jsx`, jeśli ma być widoczny na stronie startowej.
 
 ---
 
@@ -327,7 +316,9 @@ Domyślne dane admina lokalnie: login `admin`, hasło z `ADMIN_PASSWORD` (domyś
 ## 6. Jak korzystać z GitHuba i wdrożyć zmiany
 
 ### Konfiguracja repozytorium
+- **Repozytorium GitHub**: `skibidibobus/kompendium-kursow`
 - **Remote `origin`**: `https://github.com/skibidibobus/kompendium-kursow.git`
+- **Adres produkcji (GitHub Pages)**: `https://skibidibobus.github.io/kompendium-kursow/` (bezpośredni link do kursu: `https://skibidibobus.github.io/kompendium-kursow/#/<courseId>`)
 - **Gałąź produkcyjna**: `main`
 - **GitHub CLI (`gh`)**: zainstalowane i zalogowane na konto `skibidibobus` (protokół HTTPS, uprawnienia: `repo`, `workflow`, `gist`). Jeśli `gh` nie jest w domyślnym `PATH`, znajduje się w `/Users/hubertlichorobiec/.local/bin/gh`.
 
@@ -359,11 +350,12 @@ git push origin main
 
 ### Weryfikacja wdrożenia po `git push`
 
-1. **Frontend (GitHub Pages)** — sprawdź status workflow `.github/workflows/deploy.yml`:
+1. **Frontend (GitHub Pages)** — sprawdź status workflow `.github/workflows/deploy.yml` i żywą stronę `https://skibidibobus.github.io/kompendium-kursow/`:
    ```bash
    gh run list --limit 5
    # Opcjonalnie poczekaj na zakończenie najnowszego runa:
    gh run watch
+   gh api repos/skibidibobus/kompendium-kursow/pages --jq '{status, html_url}'
    ```
 2. **Backend (Render)** — po ok. 1–3 minutach od pusha sprawdź, czy serwer wstał z nową wersją:
    ```bash
@@ -381,8 +373,9 @@ git push origin main
 
 Zanim napiszesz podsumowanie użytkownikowi, potwierdź że:
 - [ ] Dane nowego kursu są w `matura-app/src/data/<courseId>/` z unikalnymi, niekolidującymi prefiksami ID.
+- [ ] Katalog kursów (`matura-app/src/data/coursesCatalog.js`) ma wpis w `ALL_COURSES_CATALOG` oraz obsługę podstrony `#/<courseId>` w `parseCourseHashRoute()`.
 - [ ] Backend (`server/store.js`) obsługuje nowy kurs w `ALL_COURSES`, `DEFAULT_PROGRESS`, `sanitizeProgress`, klasyfikatorach (`classify*Course`) oraz `computeProgressStats`.
-- [ ] **Panel Admina** (`AdminDashboardView.jsx`) oraz **AccountModal** (`AccountModal.jsx`) pozwalają jednym kliknięciem włączać/wyłączać dostęp do nowego kursu dla każdego ucznia i wyświetlają statystyki tego kursu.
+- [ ] **Panel Admina** (`AdminDashboardView.jsx` — `COURSE_LEVELS_BY_ID`) oraz **AccountModal** (`AccountModal.jsx`) pozwalają jednym kliknięciem włączać/wyłączać dostęp do nowego kursu dla każdego ucznia i wyświetlają statystyki tego kursu.
 - [ ] Nawigacja (`Sidebar.jsx`, `App.jsx`, `index.css`) poprawnie przełącza kursy na desktopie i mobile, pokazuje kłódkę bez uprawnień i obsługuje zakładki (3 lub 5 w zależności od kursu).
 - [ ] Wszystkie wzory LaTeX i `**bold**` renderują się czysto przez `MathText`, a ewentualne diagramy SVG działają w trybie ciemnym i jasnym.
 - [ ] Przeszły wszystkie testy (`cd server && npm test`, `cd matura-app && npm test`) oraz `cd matura-app && npm run build`.
