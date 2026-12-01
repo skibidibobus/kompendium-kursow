@@ -228,15 +228,16 @@ export const owow01RegulaminPodstawy = {
               },
             },
             {
-              term: 'Twórca a współtwórcy (Art. 9)',
-              desc: 'Twórcą jest wyłącznie osoba fizyczna, która rzeczywiście wniosła wkład twórczy (pomoc techniczna nie daje współautorstwa).',
+              term: 'Twórca, współtwórcy i rola organizacji takich jak PZSWiR (Art. 8 ust. 3, Art. 9, Art. 11 ust. 2)',
+              desc: 'Twórcą jest wyłącznie osoba fizyczna wnosząca wkład twórczy; organizacje popierania własności przemysłowej mogą wspierać twórców.',
               details: {
-                summary: 'Współtwórcom projektu wynalazczego uprawnienia przysługują wspólnie, proporcjonalnie do ich wkładu pracy twórczej.',
+                summary: 'Współtwórcom projektu wynalazczego uprawnienia przysługują wspólnie (Art. 8 ust. 3 i Art. 11 ust. 2), a Art. 9 nadaje rolę organizacjom społecznym (takim jak PZSWiR!).',
                 bullets: [
                   'Osoba udzielająca jedynie pomocy technicznej, organizacyjnej lub finansowej NIE jest współtwórcą.',
-                  'Osobą prawną (np. spółką) nie można oznaczyć jako „twórcy” — twórcą jest zawsze człowiek.',
+                  'Osoby prawnej (np. spółki) nie można oznaczyć jako „twórcy” — twórcą jest zawsze człowiek.',
+                  '**Art. 9 PWP:** przedstawiciele organizacji społecznych popierania własności przemysłowej mogą zgodnie ze statutami udzielać pomocy twórcom i występować w ich interesie przed sądami oraz (z zastrzeżeniem art. 236) przed UPRP.',
                 ],
-                essayUse: 'Współtwórcy w braku odmiennej umowy mają równe udziały? Nie — wg wkładu pracy, a w sporze rozstrzyga sąd.',
+                essayUse: 'Współtwórcom przysługują uprawnienia wspólnie (Art. 8 ust. 3 i Art. 11 ust. 2), a Art. 9 stanowi podstawę prawną wsparcia twórców przez organizacje społeczne.',
               },
             },
           ],

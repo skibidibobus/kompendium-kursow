@@ -34,7 +34,7 @@ export const owow07HistoriaSredniowieczeRenesans = {
               details: {
                 summary: 'Zestawienie najważniejszych chińskich wynalazków z Rozdziału IX:',
                 bullets: [
-                  '**Papier (Caj Lun, ok. 105 r. n.e.):** z włókien roślinnych (kora morwy, konopie, szmaty) — znacznie tańszy od papirusu i pergaminu; trafił do Europy przez Arabów.',
+                  '**Papier (Chiny, starożytność):** wytwarzany z miazgi drzewnej, konopi i szmat — praktyczny, stosunkowo trwały i znacznie tańszy od papirusu czy pergaminu; trafił do Europy przez Arabów.',
                   '**Druk:** najpierw druk drzeworytowy, a ok. 1000 lat temu kowal **Pi Szeng** wynalazł **ruchome czcionki** (wypalane z gliny).',
                   '**Proch czarny (dymny):** mieszanina saletry, siarki i węgla drzewnego — najpierw używany do fajerwerków i rakiet, później w broni palnej.',
                   '**Kompas magnetyczny:** igła z namagnesowanego żelaza (lub łyżeczka magnetytowa) — zrewolucjonizował żeglugę oceaniczną.',
@@ -146,26 +146,26 @@ export const owow07HistoriaSredniowieczeRenesans = {
           items: [
             {
               term: 'Optyka i pomiar czasu: luneta, mikroskop, zegar wahadłowy',
-              desc: 'Holenderscy szlifierze soczewek (początek XVII w.) → Galileusz (luneta astronomiczna) → Leeuwenhoek/Hooke (mikroskop) → Christian Huygens (zegar wahadłowy).',
+              desc: 'Holenderscy szlifierze soczewek (początek XVII w.) → Galileusz (luneta astronomiczna) → mikroskop → Christian Huygens (zegar wahadłowy).',
               details: {
-                summary: 'Zastosowanie wahadła w zegarze przez Holendra Christiana Huygensa (1657 r.) zwiększyło dokładność pomiaru czasu z ~15 minut błędu dziennie do kilkunastu sekund!',
+                summary: 'Zastosowanie wahadła w zegarze przez uczonego holenderskiego Christiana Huygensa radykalnie zwiększyło dokładność pomiaru czasu!',
                 bullets: [
-                  'Później w XVIII w. Anglik **John Harrison** zbudował precyzyjny **chronometr morski**, który rozwiązał problem wyznaczania **długości geograficznej** na oceanach.',
+                  'Dokładny pomiar czasu i przyrządy optyczne (luneta, mikroskop) otworzyły drogę do nowoczesnej astronomii, nawigacji i biologii.',
                 ],
-                essayUse: 'Zegar wahadłowy = **Christian Huygens**.',
+                essayUse: 'Zegar wahadłowy = **Christian Huygens** (Rozdz. XII Orłowskiego).',
               },
             },
             {
-              term: 'Próżnia, ciśnienie i maszyny liczące',
-              desc: 'Evangelista Torricelli (barometr), Otto von Guericke (pompa próżniowa i półkule magdeburskie), Blaise Pascal i Gottfried Leibniz (kalkulatory).',
+              term: 'Próżnia, ciśnienie i maszyna licząca (arymometr)',
+              desc: 'Evangelista Torricelli (barometr), Otto von Guericke (pompa próżniowa i półkule magdeburskie), Blaise Pascal (arymometr).',
               details: {
                 summary: 'Odkrycia ciśnienia atmosferycznego doprowadziły wprost do wynalazku pompy ssącej i później maszyny parowej:',
                 bullets: [
-                  '**Evangelista Torricelli (Włochy):** wynalazł **barometr rtęciowy** (1643/1644) i udowodnił istnienie ciśnienia atmosferycznego.',
-                  '**Otto von Guericke (Niemcy):** zbudował **pompę próżniową** (słynny pokaz z półkulami magdeburskimi, których nie mogło rozerwać 16 koni).',
-                  '**Blaise Pascal (Francja):** w wieku 19 lat zbudował mechaniczną maszynę dodającą/odejmującą (**Pascalina**, 1642); później **Leibniz** dodał mnożenie.',
+                  '**Evangelista Torricelli (Włochy):** skonstruował **barometr** i udowodnił istnienie ciśnienia atmosferycznego.',
+                  '**Otto von Guericke (burmistrz Magdeburga):** zbudował **pompę próżniową** (słynny pokaz z miedzianymi półkulami magdeburskimi).',
+                  '**Blaise Pascal (Francja):** dziewiętnastoletni syn poborcy podatkowego skonstruował **arymometr** — pierwszą mechaniczną maszynę do liczenia (1642).',
                 ],
-                essayUse: 'Torricelli = barometr; Guericke = pompa próżniowa; Pascal = maszyna licząca.',
+                essayUse: 'Torricelli = barometr; Guericke = pompa próżniowa; Pascal = arymometr (maszyna licząca).',
               },
             },
             {
@@ -199,7 +199,7 @@ export const owow07HistoriaSredniowieczeRenesans = {
     {
       id: 'of7-2',
       front: 'Wymień tzw. „cztery wielkie wynalazki” starożytnych i średniowiecznych Chin.',
-      back: '1) **Papier** (Caj Lun), 2) **Druk** (drzeworytowy i ruchome czcionki Pi Szenga), 3) **Proch czarny**, 4) **Kompas magnetyczny**.',
+      back: '1) **Papier** (z miazgi drzewnej, konopi i szmat), 2) **Druk** (drzeworytowy i ruchome czcionki Pi Szenga), 3) **Proch czarny**, 4) **Kompas magnetyczny**.',
       hint: 'Wszystkie cztery trafiły później do Europy i odmieniły świat.',
       category: 'historia',
     },
@@ -289,8 +289,8 @@ export const owow07HistoriaSredniowieczeRenesans = {
     },
     {
       id: 'of7-15',
-      front: 'Kto zbudował pierwszą mechaniczną maszynę liczącą (dodającą) w wieku 19 lat?',
-      back: 'Francuz **Blaise Pascal** (1642 r., tzw. Pascalina). Później Gottfried Leibniz rozwinął koncepcję o mnożenie.',
+      front: 'Kto zbudował pierwszą mechaniczną maszynę liczącą (arymometr) w wieku 19 lat?',
+      back: 'Francuz **Blaise Pascal** (syn poborcy podatkowego, który chciał ułatwić ojcu żmudne obliczenia — Rozdział XII Orłowskiego).',
       hint: 'Rozdział XII Orłowskiego.',
       category: 'wynalazca',
     },
@@ -317,10 +317,10 @@ export const owow07HistoriaSredniowieczeRenesans = {
     },
     {
       id: 'of7-19',
-      front: 'Jakie znaczenie miał chronometr morski Johna Harrisona w XVIII wieku?',
-      back: 'Umożliwił dokładne wyznaczanie **długości geograficznej** na otwartym morzu dzięki utrzymaniu precyzyjnego czasu portu macierzystego na kołyszącym się statku.',
-      hint: 'Szerokość geograficzną wyznaczano z gwiazd/Słońca; długość wymagała dokładnego zegara.',
-      category: 'wynalazca',
+      front: 'Kto według Rozdziału XII Orłowskiego jako pierwszy zaczął tworzyć regularne oddziały piechoty uzbrojone w broń palną i strzelające salwami?',
+      back: '**Turcy** — nowa taktyka ognia salwowego (a później muszkiety na widełkach) sprawiła, że bitwy w polu coraz częściej rozstrzygała siła ognia, a nie starcie wręcz.',
+      hint: 'Rozdział XII: „Nowe wspaniałe możliwości”.',
+      category: 'historia',
     },
     {
       id: 'of7-20',
@@ -385,7 +385,7 @@ export const owow07HistoriaSredniowieczeRenesans = {
       options: [
         'Pi Szeng',
         'Czuko Liang',
-        'Caj Lun',
+        'Johannes Gutenberg',
         'Konfucjusz',
       ],
       correct: 0,
@@ -393,10 +393,10 @@ export const owow07HistoriaSredniowieczeRenesans = {
       whyWrong: [
         'Poprawna odpowiedź — kowal Pi Szeng.',
         'Czuko Liang według Rozdziału IX wynalazł taczki.',
-        'Caj Lun (I–II w. n.e.) uchodzi za wynalazcę/kodyfikatora produkcji papieru w Chinach.',
+        'Johannes Gutenberg wprowadził metalowe ruchome czcionki i prasę śrubową w Europie dopiero ok. 1450 r. (Rozdz. XI).',
         'Konfucjusz był filozofem z VI–V w. p.n.e., nie drukarzem.',
       ],
-      examTip: 'Trzech chińskich klasyków na testach: Caj Lun = papier; Pi Szeng = ruchome czcionki; Czuko Liang = taczki.',
+      examTip: 'Dwaj chińscy wynalazcy z nazwiska u Orłowskiego (Rozdz. IX): Pi Szeng = ruchome czcionki; Czuko Liang = taczki.',
     },
     {
       id: 'oq7-3',
@@ -548,7 +548,7 @@ export const owow07HistoriaSredniowieczeRenesans = {
         'Gutenberg udoskonalił druk.',
         'Pascal skonstruował mechaniczną maszynę liczącą (Pascalinę).',
       ],
-      examTip: 'Huygens = zegar wahadłowy; Harrison (XVIII w.) = chronometr morski.',
+      examTip: 'Huygens = zegar wahadłowy (Rozdział XII Orłowskiego).',
     },
     {
       id: 'oq7-11',
@@ -586,7 +586,7 @@ export const owow07HistoriaSredniowieczeRenesans = {
         'Krosno mechaniczne stworzył Edmund Cartwright w 1785 r.',
         'Telegraf elektryczny powstał w XIX w. (Morse i in.).',
       ],
-      examTip: 'Pascal (1642) = pierwsza szerzej znana maszyna licząca (dodawanie/odejmowanie); Leibniz = także mnożenie.',
+      examTip: 'Blaise Pascal = arymometr (pierwsza mechaniczna maszyna do liczenia, Rozdz. XII Orłowskiego).',
     },
     {
       id: 'oq7-13',

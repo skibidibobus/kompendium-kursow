@@ -1,8 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { loadComponent } from './helpers/component-loader.js';
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const { OWOW_LEVELS } = await loadComponent('/src/data/owow/index.js');
+const { NotesView } = await loadComponent('/src/components/NotesView.jsx');
+const { QuizView } = await loadComponent('/src/components/QuizView.jsx');
 const { DepartmentExamView } = await loadComponent('/src/components/DepartmentExamView.jsx');
 const { WelcomePage } = await loadComponent('/src/components/WelcomePage.jsx');
 const { default: App } = await loadComponent('/src/App.jsx');
@@ -157,4 +163,40 @@ test('DepartmentExamView and WelcomePage render OWoW simulator and hub card clea
   );
   assert.ok(welcomeHtml.includes('Olimpiada Wiedzy o Wynalazczości'), 'WelcomePage should include OWoW card');
   assert.ok(welcomeHtml.includes('Otwórz Kurs OWoW'), 'WelcomePage should include OWoW CTA');
+});
+
+test('OWoW views and content never leak matura/CKE labels and stay aligned with official PZSWiR sources', () => {
+  const dept1 = OWOW_LEVELS[0];
+  const notesHtml = renderToStaticMarkup(
+    React.createElement(NotesView, {
+      level: dept1,
+      checkedNotes: {},
+      onToggleNote: () => {},
+      onGoNext: () => {},
+    })
+  );
+  assert.ok(!/Zastosowanie na maturze|Wskazówka CKE|\bCKE\b/i.test(notesHtml), 'OWoW NotesView must not render matura/CKE labels');
+
+  const quizHtml = renderToStaticMarkup(
+    React.createElement(QuizView, {
+      level: dept1,
+      bestScore: 0,
+      onCompleteQuiz: () => {},
+      onNextLevel: () => {},
+    })
+  );
+  assert.ok(!/Wskazówka CKE|Zastosowanie na maturze|\bCKE\b/i.test(quizHtml), 'OWoW QuizView must not render matura/CKE labels');
+
+  const notesSrc = fs.readFileSync(path.resolve(__dirname, '../src/components/NotesView.jsx'), 'utf8');
+  const quizSrc = fs.readFileSync(path.resolve(__dirname, '../src/components/QuizView.jsx'), 'utf8');
+  assert.ok(notesSrc.includes('Wskazówka na I etap OWoW:'), 'NotesView should label OWoW tips specifically for OWoW');
+  assert.ok(quizSrc.includes('💡 Wskazówka na OWoW:'), 'QuizView should label OWoW tips specifically for OWoW');
+
+  const serializedOwow = JSON.stringify(OWOW_LEVELS);
+  assert.ok(!/\bCKE\b|matur[ayęeio]/i.test(serializedOwow), 'OWoW course data must not mention matura or CKE');
+  assert.ok(!/Art\. 55\b|Art\. 213\b|Art\. 25 ust\. 4\b|Art\. 103 ust\. 3 pkt 1\b/.test(serializedOwow), 'OWoW data must not contain outdated/wrong PWP article citations');
+  assert.ok(!/Caj Lun|John Harrison|Leibniz|Witruwiusz/.test(serializedOwow), 'OWoW history data must not cite authors absent from Orlowski (1993)');
+  assert.ok(serializedOwow.includes('Art. 30'), 'OWoW data should cite Art. 30 for patent dodatkowy');
+  assert.ok(serializedOwow.includes('Art. 197 ust. 3'), 'OWoW data should cite Art. 197 ust. 3 for topography 2-year window');
+  assert.ok(serializedOwow.includes('Art. 236 ust. 1'), 'OWoW data should cite Art. 236 ust. 1/1¹ for UPRP representation');
 });

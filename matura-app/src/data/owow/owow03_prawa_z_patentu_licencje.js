@@ -123,7 +123,7 @@ export const owow03PrawaZPatentuLicencje = {
           variant: 'blue',
           title: 'Używacz późniejszy (Art. 75)',
           items: [
-            'Obok używacza uprzedniego ustawa zna też **używacza późniejszego** (Art. 75): dotyczy osoby, która w dobrej wierze rozpoczęła korzystanie z wynalazku po wygaśnięciu patentu (lub przed przywróceniem terminu / w okresie przejściowym) — może korzystać dalej w swoim przedsiębiorstwie za odpowiednim wynagrodzeniem dla uprawnionego.',
+            'Obok używacza uprzedniego ustawa zna też **używacza późniejszego** (Art. 75): dotyczy osoby, która w dobrej wierze uzyskała albo nabyła patent przeniesiony następnie (na podstawie art. 74) na rzecz osoby uprawnionej — albo uzyskała w dobrej wierze licencję — i korzystała z wynalazku **co najmniej przez rok przed wszczęciem postępowania o przeniesienie patentu**. Może z niego dalej korzystać w swoim przedsiębiorstwie za ustalonym wynagrodzeniem (przenoszone tylko łącznie z przedsiębiorstwem).',
           ],
         },
       ],
@@ -615,7 +615,7 @@ export const owow03PrawaZPatentuLicencje = {
         'Udziela się jej wyłącznie na znaki towarowe oraz oznaczenia geograficzne',
       ],
       correct: 0,
-      explanation: 'Licencję przymusową wydaje UPRP w trybie postępowania spornego (Art. 255 ust. 1 pkt 5). Jest ona zawsze niewyłączna (Art. 84) i odpłatna (opłata licencyjna ustalana w decyzji).',
+      explanation: 'Licencję przymusową wydaje UPRP w trybie postępowania spornego (Art. 255 ust. 1 pkt 5). Zgodnie z Art. 83 jest ona zawsze niewyłączna, a na mocy Art. 84 — odpłatna (za opłatą licencyjną).',
       whyWrong: [
         'Poprawna odpowiedź — niewyłączna, odpłatna, udzielana przez UPRP.',
         'Udziela jej UPRP (a nie sąd rejonowy) i nigdy nie może być wyłączna.',

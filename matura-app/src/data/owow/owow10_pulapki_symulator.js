@@ -50,7 +50,7 @@ export const owow10PulapkiSymulator = {
               details: {
                 summary: 'Zestawienie od najkrótszych do najdłuższych terminów:',
                 bullets: [
-                  '**2 lata:** maksymalny czas jawnego używania handlowego topografii przed zgłoszeniem w UPRP (Art. 199).',
+                  '**2 lata:** maksymalny czas jawnego używania handlowego topografii przed zgłoszeniem w UPRP (Art. 197 ust. 3).',
                   '**18 miesięcy:** termin ogłoszenia zgłoszenia wynalazku w BUP (Art. 43).',
                   '**5 lat (maks.):** dodatkowe prawo ochronne SPC dla leków i środków ochrony roślin (Art. 75¹).',
                   '**10 lat:** wzór użytkowy (od zgłoszenia, **nieprzedłużalne**), znak towarowy (od zgłoszenia, **przedłużalne bez końca**), topografia (od końca roku obrotu lub zgłoszenia — maks. 15 lat od utrwalenia).',
@@ -142,16 +142,16 @@ export const owow10PulapkiSymulator = {
     },
     {
       id: 'of10-5',
-      front: 'Który wynalazek z PWP daje ulgę w nowości dla własnego ujawnienia przez twórcę (12 mies.), a który 2-letnie okno po komercjalizacji?',
-      back: '12-mies. ulga od ujawnienia przez twórcę: **wzór przemysłowy** (Art. 103 ust. 3). 2-letnie okno od pierwszego jawnego wykorzystania handlowego: **topografia układu scalonego** (Art. 199).',
+      front: 'Który przedmiot PWP daje ulgę w nowości dla własnego ujawnienia przez twórcę (12 mies.), a który 2-letnie okno po komercjalizacji?',
+      back: '12-mies. ulga od ujawnienia przez twórcę: **wzór przemysłowy** (Art. 103 ust. 3 pkt 2). 2-letnie okno od pierwszego jawnego wykorzystania handlowego: **topografia układu scalonego** (Art. 197 ust. 3).',
       hint: 'Wynalazek i wzór użytkowy NIE mają ogólnej ulgi na własne publikacje twórcy!',
       category: 'pulapka',
     },
     {
       id: 'of10-6',
       front: 'Jakie dwie rzeczy wspólne oraz jaka jedna kluczowa różnica dzielą używacza uprzedniego (Art. 71) i używacza późniejszego (Art. 75)?',
-      back: 'Obaj działają **w dobrej wierze** i przenoszą prawo **tylko z przedsiębiorstwem**. Różnica: używacz **uprzedni** korzysta **bezpłatnie**, a **późniejszy** za **odpowiednim wynagrodzeniem**.',
-      hint: 'Uprzedni zaczął przed datą pierwszeństwa; późniejszy po wygaśnięciu patentu przed przywróceniem.',
+      back: 'Obaj działają **w dobrej wierze** i przenoszą prawo **tylko z przedsiębiorstwem**. Różnica: używacz **uprzedni** korzysta **bezpłatnie**, a **późniejszy** za **ustalonym wynagrodzeniem**.',
+      hint: 'Uprzedni korzystał już przed pierwszeństwem; późniejszy uzyskał/nabył patent (lub licencję) przeniesiony później na uprawnionego z art. 74 i korzystał min. rok przed wszczęciem postępowania.',
       category: 'prawo',
     },
     {
@@ -399,22 +399,22 @@ export const owow10PulapkiSymulator = {
     },
     {
       id: 'oq10-7',
-      q: 'Czym różni się przesłanka zdolności rejestracyjnej wzoru użytkowego od przesłanki wzoru przemysłowego oraz topografii układu scalonego?',
+      q: 'Czym różnią się ustawowe przesłanki ochrony wzoru użytkowego, wzoru przemysłowego oraz topografii układu scalonego (Dz.U. z 2023 r. poz. 1170)?',
       options: [
-        'Wzór użytkowy: nowość i użyteczność (kształt/budowa); Wzór przemysłowy: nowość i indywidualny charakter (wygląd); Topografia: oryginalność',
+        'Wzór użytkowy: nowość i przemysłowe zastosowanie (kształt/budowa); Wzór przemysłowy: nowość i indywidualny charakter (wygląd); Topografia: oryginalność',
         'Wszystkie trzy muszą spełniać przesłankę poziomu wynalazczego',
-        'Wzór użytkowy wymaga indywidualnego charakteru, a wzór przemysłowy użyteczności technicznej',
+        'Wzór użytkowy wymaga indywidualnego charakteru, a wzór przemysłowy przemysłowego zastosowania technicznego',
         'Topografia wymaga zdolności odróżniającej w obrocie, a wzór użytkowy braku wyłączeń estetycznych',
       ],
       correct: 0,
-      explanation: 'PWP przypisuje każdemu przedmiotowi własny zestaw przesłanek: Wzór użytkowy (Art. 94) = nowość + użyteczność; Wzór przemysłowy (Art. 102) = nowość + indywidualny charakter; Topografia (Art. 197) = oryginalność.',
+      explanation: 'PWP przypisuje każdemu przedmiotowi własny zestaw przesłanek: Wzór użytkowy (Art. 94) = nowość + nadawanie się do przemysłowego zastosowania (kształt/budowa); Wzór przemysłowy (Art. 102) = nowość + indywidualny charakter; Topografia (Art. 197) = oryginalność.',
       whyWrong: [
         'Poprawna odpowiedź — precyzyjne rozróżnienie z Art. 94, 102 i 197 PWP.',
         'Poziom wynalazczy dotyczy wyłącznie patentu na wynalazek (Art. 24).',
         'Role wzoru użytkowego i przemysłowego zostały odwrócone.',
         'Zdolność odróżniająca jest cechą znaku towarowego (Art. 120).',
       ],
-      examTip: 'Powtórz w myślach 5 haseł: Wynalazek → poziom wynalazczy; Wzór uż. → użyteczność; Wzór przem. → indywidualny charakter; Topografia → oryginalność; Znak → zdolność odróżniająca.',
+      examTip: 'Powtórz w myślach 5 haseł: Wynalazek → poziom wynalazczy; Wzór uż. → kształt/budowa + przemysłowe zastosowanie; Wzór przem. → indywidualny charakter; Topografia → oryginalność; Znak → zdolność odróżniająca.',
     },
     {
       id: 'oq10-8',
@@ -783,7 +783,7 @@ export const owow10PulapkiSymulator = {
         id: 'ex-owow-10-8',
         title: 'Topografia układu scalonego',
         maxPoints: 1,
-        prompt: 'W jakim maksymalnym terminie od pierwszego jawnego wykorzystania handlowego trzeba zgłosić topografię układu scalonego w UPRP (Art. 199 ust. 1)?',
+        prompt: 'W jakim maksymalnym terminie od pierwszego jawnego wykorzystania handlowego trzeba zgłosić topografię układu scalonego w UPRP (Art. 197 ust. 3)?',
         options: [
           'W ciągu 2 lat',
           'W ciągu 6 miesięcy',
@@ -791,8 +791,8 @@ export const owow10PulapkiSymulator = {
           'W ciągu 5 lat',
         ],
         correct: 0,
-        officialAnswer: 'A — W ciągu 2 lat (Art. 199 ust. 1 PWP)',
-        shortExplanation: 'Po jawnym wykorzystaniu handlowym dłuższym niż 2 lata przed zgłoszeniem nie udziela się prawa z rejestracji topografii.',
+        officialAnswer: 'A — W ciągu 2 lat (Art. 197 ust. 3 PWP)',
+        shortExplanation: 'Zgodnie z Art. 197 ust. 3 po jawnym wykorzystaniu handlowym dłuższym niż 2 lata przed zgłoszeniem nie udziela się prawa z rejestracji topografii.',
       },
       {
         id: 'ex-owow-10-9',
@@ -847,7 +847,7 @@ export const owow10PulapkiSymulator = {
         options: [
           'Mydło — Celtowie; taczki — Czuko Liang; ruchome czcionki — Pi Szeng',
           'Mydło — Rzymianie; taczki — Pi Szeng; ruchome czcionki — Czuko Liang',
-          'Mydło — Fenicjanie; taczki — Archimedes; ruchome czcionki — Caj Lun',
+          'Mydło — Fenicjanie; taczki — Archimedes; ruchome czcionki — Ktesibios',
           'Mydło — Grecy; taczki — Leonardo da Vinci; ruchome czcionki — Gutenberg',
         ],
         correct: 0,

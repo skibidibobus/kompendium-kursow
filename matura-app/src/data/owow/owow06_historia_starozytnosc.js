@@ -69,15 +69,16 @@ export const owow06HistoriaStarozytnosc = {
           type: 'grid',
           items: [
             {
-              term: 'Koło garncarskie → Koło jezdne',
-              desc: 'Koło narodziło się najpierw w warsztacie garncarskim (lub jako krążek do przędzenia), zanim zastosowano je w transporcie!',
+              term: 'Koło jezdne → Koło garncarskie (pierwsza maszyna produkcyjna!)',
+              desc: 'Według B. Orłowskiego w Mezopotamii najpierw powstało koło jezdne, a w kilkaset lat po nim — koło garncarskie!',
               details: {
-                summary: 'Początkowo ciężkie ładunki przetaczano po podkładanych okrąglakach; dopiero połączenie pełnego koła drewnianego z osią dało wóz.',
+                summary: 'Początkowo ciężkie ładunki przetaczano po podkładanych okrąglakach; połączenie pełnego koła drewnianego z osią dało wóz, a w kilkaset lat później w Mezopotamii pojawiło się koło garncarskie.',
                 bullets: [
-                  'Pierwsze koła były **pełne** (zbijane z desek), bardzo ciężkie.',
-                  'Zastosowanie siły zwierząt pociągowych (woły) wraz z **radłem** (później pługiem) wielokrotnie zwiększyło plony.',
+                  'Pierwsze koła jezdne były **pełne** (zbijane z desek), bardzo ciężkie — dopiero później wynaleziono lżejsze **koło szprychowe**.',
+                  'Orłowski nazywa **koło garncarskie** **„pierwszą maszyną produkcyjną”**, znacznie przyspieszającą formowanie naczyń.',
+                  'Zastosowanie siły zwierząt pociągowych (woły) wraz z **radłem** wielokrotnie zwiększyło plony.',
                 ],
-                essayUse: 'Zapamiętaj kolejność u Orłowskiego: najpierw obracające się koło garncarskie i podkładane bale, potem wóz na pełnych kołach, a znacznie później koło szprychowe.',
+                essayUse: 'Zapamiętaj dokładną kolejność z książki Orłowskiego (Rozdz. V): najpierw **koło jezdne**, a w kilkaset lat później **koło garncarskie** (pierwsza maszyna produkcyjna)!',
               },
             },
             {
@@ -182,7 +183,7 @@ export const owow06HistoriaStarozytnosc = {
                   '**Beton rzymski:** uzyskany dzięki złożom **pucolanów** (popiołu wulkanicznego z okolic Pozzuoli) — wiązał nawet pod wodą!',
                   '**Hypokaustum:** powietrzne centralne ogrzewanie podłogowe i ścienne domów/łaźni, stworzone przez **Sergiusza Oratę** z Neapolu.',
                   '**Akwedukty i mosty łukowe** oparte na półkolistych sklepieniach (w tym słynny Pont du Gard).',
-                  '**Młyn wodny:** wykorzystanie koła wodnego (podsiębiernego i nasiębiernego) do mielenia ziarna za pomocą przekładni zębatej (Witruwiusz).',
+                  '**Młyn wodny:** wykorzystanie koła wodnego (podsiębiernego i nasiębiernego) do mielenia ziarna za pomocą przekładni zębatej.',
                 ],
                 essayUse: 'Zapamiętaj nazwisko **Sergiusz Orata** (centralne ogrzewanie powietrzne) i termin **pucolany** (składnik rzymskiego betonu)!',
               },
@@ -217,9 +218,9 @@ export const owow06HistoriaStarozytnosc = {
     },
     {
       id: 'of6-4',
-      front: 'W jakim rzemiośle (zanim trafiło do wozów) po raz pierwszy zastosowano obracające się koło?',
-      back: 'W **garncarstwie** — jako koło garncarskie do formowania symetrycznych naczyń z gliny.',
-      hint: 'Początkowo ciężary przetaczano na podkładanych pniach (okrąglakach).',
+      front: 'Co według B. Orłowskiego pojawiło się w Mezopotamii w kilkaset lat po kole jezdnym i zostało nazwane „pierwszą maszyną produkcyjną”?',
+      back: '**Koło garncarskie** — dzięki jego obrotowi można było znacznie szybciej i równiej formować naczynia z gliny.',
+      hint: 'Uwaga na kolejność w książce Orłowskiego: najpierw koło jezdne, a kilkaset lat później koło garncarskie!',
       category: 'historia',
     },
     {
@@ -405,22 +406,22 @@ export const owow06HistoriaStarozytnosc = {
     },
     {
       id: 'oq6-3',
-      q: 'Gdzie po raz pierwszy zastosowano koło jako element obrotowy według Rozdziału III Orłowskiego?',
+      q: 'Który wynalazek pojawił się w Mezopotamii w kilkaset lat po kole jezdnym i został określony przez B. Orłowskiego jako „pierwsza maszyna produkcyjna”?',
       options: [
-        'W garncarstwie (koło garncarskie), zanim zaczęto je stosować w wozach',
-        'W egipskich żurawiach do wznoszenia piramid',
-        'W greckich zegarach mechanicznych',
-        'W rzymskich lokomotywach',
+        'Koło garncarskie',
+        'Egipski żuraw szaduf',
+        'Grecki zegar wodny (klepsydra)',
+        'Rzymski młyn wodny',
       ],
       correct: 0,
-      explanation: 'Orłowski wskazuje, że obracające się krążki pojawiły się najpierw w garncarstwie (koło garncarskie) oraz przy przędzeniu, zanim złączono parę kół osią w pojeździe.',
+      explanation: 'Orłowski pisze dosłownie: „W kilkaset lat po kole jezdnym pojawiło się, również w Mezopotamii, koło garncarskie. Dzięki jego obrotowi łatwiej było formować naczynia. Była to więc pierwsza maszyna produkcyjna”.',
       whyWrong: [
-        'Poprawna odpowiedź — najpierw koło garncarskie, potem wóz.',
-        'Egipcjanie przy budowie piramid posługiwali się płozami, dźwigniami i równiami pochyłymi.',
-        'Greckie zegary były wodne (klepsydry) lub słoneczne, nie mechaniczne zębate wieżowe.',
-        'Lokomotywy powstały dopiero w XIX wieku.',
+        'Poprawna odpowiedź — koło garncarskie (pierwsza maszyna produkcyjna wg Orłowskiego).',
+        'Szaduf był prostą dźwignią nawadniającą w Egipcie.',
+        'Zegar wodny służył do pomiaru czasu, a nie do produkcji wyrobów.',
+        'Młyn wodny pojawił się dopiero pod koniec starożytności (u Greków i Rzymian).',
       ],
-      examTip: 'Koło garncarskie wyprzedziło koło jezdne w transporcie.',
+      examTip: 'Uważaj na dokładny tekst Orłowskiego: najpierw koło jezdne, a kilkaset lat później koło garncarskie („pierwsza maszyna produkcyjna”).',
     },
     {
       id: 'oq6-4',
@@ -622,7 +623,7 @@ export const owow06HistoriaStarozytnosc = {
         'Zastosowanie silników elektrycznych',
       ],
       correct: 0,
-      explanation: 'W epoce hellenistyczno-rzymskiej powstał młyn wodny (opisany m.in. przez Witruwiusza), który wykorzystywał energię płynącej wody do obracania ciężkich kamieni młyńskich.',
+      explanation: 'W ostatnich wiekach starożytności powstał młyn wodny, który wykorzystywał energię płynącej wody do obracania ciężkich kamieni młyńskich za pomocą przekładni zębatej.',
       whyWrong: [
         'Poprawna odpowiedź — młyn wodny.',
         'Wiatraki w Europie pojawiły się znacznie później — w średniowieczu (Rozdział X).',
@@ -644,7 +645,7 @@ export const owow06HistoriaStarozytnosc = {
       explanation: 'Przy obfitości taniej siły roboczej niewolników elity greckie i rzymskie traktowały mechanikę głównie jako dziedzinę wojenno-rozrywkową lub budowlaną, bez potrzeby zastępowania pracy ręcznej maszynami.',
       whyWrong: [
         'Poprawna odpowiedź — czynnik ekonomiczno-społeczny (niewolnictwo).',
-        'Koła zębate były znane i opisane (choćby w mechanizmie z Antykithiry czy u Witruwiusza).',
+        'W starożytności nie istniał żaden zakaz stosowania kół zębatych — mechanizmy napędowe i zębate były znane (m.in. w ośrodku aleksandryjskim).',
         'Metale (brąz, żelazo) wytapiano już powszechnie.',
         'Ustawa PWP jest polską ustawą z 2000 r.',
       ],

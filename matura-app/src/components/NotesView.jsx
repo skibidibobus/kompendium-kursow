@@ -41,6 +41,7 @@ export function NotesView({
   };
 
   const notes = level?.notes || [];
+  const isOwowLevel = String(level?.id || '').startsWith('owow-');
   const examTasks = level?.examTasks || [];
   const tasksByTopic = {};
   examTasks.forEach((t) => {
@@ -263,7 +264,9 @@ export function NotesView({
                                 <div className="detail-essay">
                                   <Sparkles size={14} style={{ flexShrink: 0, marginTop: 2 }} />
                                   <div>
-                                    <strong>Zastosowanie na maturze:</strong>{' '}
+                                    <strong>
+                                      {isOwowLevel ? 'Wskazówka na I etap OWoW:' : 'Zastosowanie na maturze:'}
+                                    </strong>{' '}
                                     <MathText text={item.details.essayUse} />
                                   </div>
                                 </div>

@@ -35,9 +35,9 @@ export const owow02WynalazkiPatenty = {
               details: {
                 summary: 'Wyjątek pracowniczy jest jednym z najczęściej pytanych artykułów na I etapie!',
                 bullets: [
-                  'Zasada: prawo przysługuje pracodawcy (chyba że strony umówiły się inaczej).',
-                  'Umowa zlecenie / o dzieło (Art. 11 ust. 4): jeżeli umowa nie stanowi inaczej, prawo przysługuje zamawiającemu, gdy wynalazek powstał w wyniku wykonania umowy.',
-                  'Pomoc przedsiębiorcy (Art. 11 ust. 5): jeśli pracownik stworzył wynalazek poza obowiązkami, ale przy pomocy przedsiębiorcy (sprzęt, materiały), przedsiębiorca może korzystać z niego we własnym zakresie, a prawo do patentu ma twórca!',
+                  'Zasada (Art. 11 ust. 3): w razie dokonania wynalazku w wyniku obowiązków ze stosunku pracy **albo z realizacji innej umowy** (np. zlecenia, o dzieło), prawo przysługuje pracodawcy lub zamawiającemu, chyba że strony ustaliły inaczej.',
+                  'Umowa między przedsiębiorcami (Art. 11 ust. 4): przedsiębiorcy mogą w łączącej ich umowie wskazać podmiot uprawniony do uzyskania patentu.',
+                  'Pomoc przedsiębiorcy (Art. 11 ust. 5): jeśli twórca stworzył wynalazek poza obowiązkami, ale przy pomocy przedsiębiorcy (sprzęt, materiały), przedsiębiorca może korzystać z niego we własnym zakresie, a prawo do patentu ma twórca (chyba że umowa o pomoc stanowi inaczej)!',
                 ],
                 essayUse: 'Rozróżnij Art. 11 ust. 3 (obowiązki pracownicze → patent dla pracodawcy) od Art. 11 ust. 5 (tylko pomoc przedsiębiorcy → patent dla twórcy, licencja ustawowa dla firmy).',
               },
@@ -49,7 +49,7 @@ export const owow02WynalazkiPatenty = {
                 summary: 'Terminy pierwszeństwa konwencyjnego (Konwencja paryska) to absolutny pewniak testowy:',
                 bullets: [
                   '**12 miesięcy** — dla zgłoszeń **wynalazków** i **wzorów użytkowych**.',
-                  '**6 miesięcy** — dla zgłoszeń **wzorów przemysłowych** (oraz znaków towarowych na gruncie Konwencji paryskiej / Art. 125).',
+                  '**6 miesięcy** — dla zgłoszeń **wzorów przemysłowych** (Art. 14 pkt 2) oraz **znaków towarowych** (Art. 124).',
                   'Zgłoszenie uważa się za dokonane w dniu wpływu do UPRP z zachowaniem formy pisemnej (w tym elektronicznie).',
                 ],
                 essayUse: '12 miesięcy dla rozwiązań technicznych (wynalazek, wzór użytkowy), 6 miesięcy dla wzoru przemysłowego!',
@@ -102,7 +102,7 @@ export const owow02WynalazkiPatenty = {
                 bullets: [
                   'Forma ujawnienia nie ma znaczenia: artykuł, wykład ustny, film na YouTube, sprzedaż, wystawa.',
                   'Nawet sam twórca może „zniszczyć” sobie nowość, jeśli opublikuje artykuł PRZED zgłoszeniem w UPRP!',
-                  'Wyjątek z Art. 25 ust. 4 (6 miesięcy): ujawnienie było wynikiem oczywistego nadużycia wobec zgłaszającego (np. kradzież i publikacja) albo wystawienia na oficjalnej wystawie.',
+                  'Wyjątek z **Art. 25 ust. 5** (6 miesięcy przed dniem zgłoszenia): ujawnienie było wynikiem oczywistego nadużycia wobec zgłaszającego lub jego poprzednika prawnego (np. kradzież i publikacja); osobno działa pierwszeństwo wystawowe (Art. 15¹).',
                   'W stanie techniki przy ocenie nowości uwzględnia się także wcześniejsze, jeszcze nieopublikowane polskie/EP/PCT zgłoszenia (Art. 25 ust. 3).',
                 ],
                 essayUse: 'W Polsce obowiązuje nowość **światowa (absolutna)**, a nie tylko krajowa!',
@@ -233,26 +233,27 @@ export const owow02WynalazkiPatenty = {
             },
             {
               term: 'Konwersja zgłoszenia (Art. 38)',
-              desc: 'W toku rozpatrywania zgłoszenia patentowego zgłaszający może złożyć wniosek o udzielenie prawa ochronnego na wzór użytkowy.',
+              desc: 'W toku rozpatrywania zgłoszenia wynalazku lub w ciągu 2 miesięcy od uprawomocnienia się odmowy patentu można wnieść o wzór użytkowy.',
               details: {
                 summary: 'Świetne koło ratunkowe: jeśli rozwiązanie nie ma wystarczającego poziomu wynalazczego na patent, ale dotyczy kształtu/budowy przedmiotu, można je przekształcić we wzór użytkowy!',
                 bullets: [
+                  'Termin: w toku rozpatrywania zgłoszenia wynalazku **albo w okresie 2 miesięcy** od daty uprawomocnienia się decyzji o odmowie udzielenia patentu.',
                   'Zachowuje się pierwotną datę zgłoszenia (pierwszeństwo) wynalazku!',
-                  'W drugą stronę (ze wzoru użytkowego na patent) konwersja wprost z Art. 38 nie działa.',
+                  'W drugą stronę (ze wzoru użytkowego na patent) konwersja z Art. 38 nie działa.',
                 ],
-                essayUse: 'Jednokierunkowa ścieżka ratunkowa: wynalazek → wzór użytkowy (Art. 38 PWP).',
+                essayUse: 'Jednokierunkowa ścieżka ratunkowa: wynalazek → wzór użytkowy (Art. 38 PWP, w toku postępowania lub do 2 mies. po prawomocnej odmowie).',
               },
             },
             {
-              term: 'Patent dodatkowy (Art. 55) — ulepszenie',
-              desc: 'Uprawniony z patentu może uzyskać patent dodatkowy na ulepszenia lub uzupełnienia swojego wynalazku, jeśli nie mogą być stosowane samoistnie.',
+              term: 'Patent dodatkowy (Art. 30 i Art. 91) — ulepszenie',
+              desc: 'Uprawniony z patentu może uzyskać patent dodatkowy na ulepszenia lub uzupełnienia swojego wynalazku niemogące być stosowane samoistnie.',
               details: {
-                summary: 'Patent dodatkowy dzieli los patentu głównego i wygasa razem z nim.',
+                summary: 'Zgodnie z Art. 30 można uzyskać także patent dodatkowy do już uzyskanego patentu dodatkowego. Zasadniczo traci moc wraz z patentem głównym (Art. 91).',
                 bullets: [
-                  'Warunek: ulepszenie ma cechy wynalazku, ale nie może być stosowane samoistnie (bez wynalazku głównego).',
-                  'Wygasa jednocześnie z patentem głównym (Art. 55 ust. 2).',
+                  'Warunek (Art. 30): ulepszenie ma cechy wynalazku, ale nie może być stosowane samoistnie (bez wynalazku głównego).',
+                  'Utrata mocy (Art. 91): wraz z patentem głównym tracą moc patenty dodatkowe — z ważnym wyjątkiem: jeśli patent główny traci moc z przyczyny niemającej wpływu na wynalazek dodatkowy, patenty dodatkowe stają się samodzielnymi patentami na pozostały okres patentu głównego!',
                 ],
-                essayUse: 'Nie myl „patentu dodatkowego” (Art. 55 — na ulepszenie) z „dodatkowym prawem ochronnym SPC” (Art. 75¹ — przedłużenie ochrony leków).',
+                essayUse: 'Nie myl „patentu dodatkowego” (Art. 30 — na ulepszenie) z „dodatkowym prawem ochronnym SPC” (Art. 75¹ — przedłużenie ochrony leków).',
               },
             },
           ],
@@ -313,9 +314,9 @@ export const owow02WynalazkiPatenty = {
     },
     {
       id: 'of2-8',
-      front: 'Kiedy ujawnienie wynalazku przed zgłoszeniem (w okresie 6 mies.) NIE pozbawia go nowości (Art. 25 ust. 4)?',
-      back: 'Gdy nastąpiło w wyniku **oczywistego nadużycia** w stosunku do zgłaszającego lub jego poprzednika prawnego (albo w ramach pierwszeństwa wystawowego z Art. 15¹).',
-      hint: 'Termin ochronny przy nadużyciu: 6 miesięcy przed datą zgłoszenia.',
+      front: 'Kiedy ujawnienie wynalazku w ciągu 6 miesięcy przed dniem zgłoszenia NIE pozbawia go nowości (Art. 25 ust. 5)?',
+      back: 'Gdy nastąpiło nie wcześniej niż **6 miesięcy przed dniem zgłoszenia** i było spowodowane **oczywistym nadużyciem** w stosunku do zgłaszającego lub jego poprzednika prawnego.',
+      hint: 'Osobno działa pierwszeństwo z wystawy międzynarodowej (Art. 15¹ — również 6 miesięcy).',
       category: 'prawo',
     },
     {
@@ -397,16 +398,16 @@ export const owow02WynalazkiPatenty = {
     },
     {
       id: 'of2-20',
-      front: 'Czym jest konwersja zgłoszenia z Art. 38 PWP?',
-      back: 'Możliwością złożenia wniosku przez zgłaszającego wynalazek (w toku rozpatrywania przed wydaniem decyzji) o udzielenie zamiast patentu **prawa ochronnego na wzór użytkowy** z zachowaniem pierwotnej daty zgłoszenia.',
+      front: 'Czym jest konwersja zgłoszenia z Art. 38 PWP i kiedy można o nią wnieść?',
+      back: 'Możliwością złożenia przez zgłaszającego wynalazek (w toku rozpatrywania lub **w ciągu 2 miesięcy** od uprawomocnienia się odmowy patentu) wniosku o udzielenie **prawa ochronnego na wzór użytkowy** z zachowaniem pierwotnej daty zgłoszenia.',
       hint: 'Działa w jedną stronę: wynalazek → wzór użytkowy.',
       category: 'procedura',
     },
     {
       id: 'of2-21',
-      front: 'Co to jest patent dodatkowy (Art. 55 PWP) i kiedy wygasa?',
-      back: 'Patent na ulepszenia lub uzupełnienia wynalazku już opatentowanego, które **nie mogą być stosowane samoistnie**. Dzieli los patentu głównego i **wygasa jednocześnie z nim**.',
-      hint: 'Udzielany uprawnionemu z patentu głównego.',
+      front: 'Co to jest patent dodatkowy (Art. 30 i Art. 91 PWP) i jaki jest jego los po utracie mocy przez patent główny?',
+      back: 'Patent na ulepszenia lub uzupełnienia wynalazku już opatentowanego, które **nie mogą być stosowane samoistnie** (Art. 30). Zasadniczo **traci moc wraz z patentem głównym** (Art. 91), chyba że patent główny stracił moc z przyczyny niemającej wpływu na patent dodatkowy — wtedy staje się samodzielnym patentem na pozostały okres.',
+      hint: 'Udzielany uprawnionemu z patentu głównego (można też uzyskać patent dodatkowy do patentu dodatkowego).',
       category: 'definicja',
     },
     {
@@ -526,7 +527,7 @@ export const owow02WynalazkiPatenty = {
         'Indywidualny charakter jest przesłanką wzoru przemysłowego, a nie patentu.',
         'Oryginalność to cecha topografii/utworu, a podobieństwo fonetyczne dotyczy znaków towarowych.',
       ],
-      examTip: 'Naucz się rozdzielać przesłanki: Patent = nowość + poziom wynalazczy + przemysłowa stosowalność; Wzór użytkowy = nowość + użyteczność (brak poziomu wynalazczego!); Wzór przemysłowy = nowość + indywidualny charakter.',
+      examTip: 'Naucz się rozdzielać przesłanki: Patent = nowość + poziom wynalazczy + przemysłowa stosowalność; Wzór użytkowy = nowość + przemysłowa stosowalność (brak poziomu wynalazczego, trwała postać); Wzór przemysłowy = nowość + indywidualny charakter.',
     },
     {
       id: 'oq2-6',
@@ -697,21 +698,21 @@ export const owow02WynalazkiPatenty = {
         'Znak towarowy nie może stać się wynalazkiem.',
         'UPRP nie przekształca zgłoszeń w projekty racjonalizatorskie.',
       ],
-      examTip: 'Art. 38 to częsty ratunek, gdy rozwiązanie ma nowość i użyteczność, ale ekspert UPRP kwestionuje poziom wynalazczy.',
+      examTip: 'Art. 38 to częsty ratunek, gdy rozwiązanie w trwałej postaci ma nowość i przemysłową stosowalność, ale ekspert UPRP kwestionuje poziom wynalazczy.',
     },
     {
       id: 'oq2-15',
-      q: 'Jaki jest warunek uzyskania patentu dodatkowego (Art. 55 PWP) oraz kiedy on wygasa?',
+      q: 'Jaki jest warunek uzyskania patentu dodatkowego (Art. 30 PWP) oraz jaki jest jego zasadniczy los po utracie mocy przez patent główny (Art. 91)?',
       options: [
-        'Dotyczy ulepszeń/uzupełnień wynalazku niezdolnych do samoistnego stosowania i wygasa jednocześnie z patentem głównym',
+        'Dotyczy ulepszeń/uzupełnień wynalazku niemogących być stosowanych samoistnie i zasadniczo traci moc wraz z patentem głównym',
         'Przedłuża ochronę dowolnego wynalazku mechanicznego z 20 do 25 lat',
         'Jest udzielany wyłącznie na produkty lecznicze po wygaśnięciu patentu',
         'Może zostać uzyskany przez dowolną osobę trzecią bez zgody właściciela patentu głównego',
       ],
       correct: 0,
-      explanation: 'Zgodnie z Art. 55 PWP uprawniony z patentu może uzyskać patent dodatkowy na ulepszenia lub uzupełnienia wynalazku posiadające cechy wynalazku, a niemogące być stosowane samoistnie. Patent dodatkowy wygasa jednocześnie z patentem głównym.',
+      explanation: 'Zgodnie z Art. 30 PWP uprawniony z patentu może uzyskać patent dodatkowy na ulepszenia lub uzupełnienia wynalazku posiadające cechy wynalazku, a niemogące być stosowane samoistnie. Zgodnie z Art. 91 wraz z patentem głównym tracą moc patenty dodatkowe (chyba że przyczyna nie dotyczy wynalazku dodatkowego — wówczas staje się on samodzielnym patentem).',
       whyWrong: [
-        'Poprawna odpowiedź — dokładna treść Art. 55 PWP.',
+        'Poprawna odpowiedź — dokładna treść Art. 30 i Art. 91 PWP.',
         'Patent dodatkowy nie przedłuża czasu trwania patentu głównego.',
         'Dla leków po wygaśnięciu patentu służy dodatkowe prawo ochronne (SPC — Art. 75¹), a nie patent dodatkowy.',
         'Patent dodatkowy uzyskuje uprawniony z patentu głównego (osoba trzecia uzyskałaby tzw. patent zależny).',

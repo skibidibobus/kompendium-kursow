@@ -19,6 +19,14 @@ export function QuizView({ level, savedScore, onSaveScore, onNextLevel, hasNextL
   const [optionOrders, setOptionOrders] = useState([]);
 
   const quiz = level?.quiz || [];
+  const levelIdStr = String(level?.id || '');
+  const isOwowLevel = levelIdStr.startsWith('owow-');
+  const isRubikLevel = levelIdStr.startsWith('r2-') || levelIdStr.startsWith('r3-');
+  const examTipLabel = isOwowLevel
+    ? '💡 Wskazówka na OWoW:'
+    : isRubikLevel
+      ? '💡 Wskazówka:'
+      : '💡 Wskazówka CKE:';
   const total = quiz.length;
   const passThreshold = Math.ceil(total * 0.75);
   const answeredCount = Object.keys(answers).length;
@@ -132,7 +140,7 @@ export function QuizView({ level, savedScore, onSaveScore, onNextLevel, hasNextL
                 )}
                 {q.examTip && (
                   <div className="quiz-exam-tip">
-                    <strong>💡 Wskazówka CKE:</strong> <MathText text={q.examTip} />
+                    <strong>{examTipLabel}</strong> <MathText text={q.examTip} />
                   </div>
                 )}
               </div>

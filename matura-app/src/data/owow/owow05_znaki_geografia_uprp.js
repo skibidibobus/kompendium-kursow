@@ -133,15 +133,15 @@ export const owow05ZnakiGeografiaUprp = {
           items: [
             {
               term: 'Urząd Patentowy RP i Eksperci (Art. 259–278)',
-              desc: 'Centralny organ administracji rządowej z siedzibą w Warszawie, nadzorowany przez Prezesa Rady Ministrów (lub właściwego ministra gospodarki).',
+              desc: 'Centralny organ administracji rządowej z siedzibą w Warszawie, podległy Radzie Ministrów i nadzorowany przez ministra właściwego ds. gospodarki (Art. 259–260).',
               details: {
                 summary: 'Na czele UPRP stoi Prezes powoływany przez Prezesa Rady Ministrów. Zgłoszenia badają niezależni eksperci.',
                 bullets: [
                   'Droga do zawodu **eksperta UPRP** (Art. 266): wyższe wykształcenie, obywatelstwo polskie, znajomość co najmniej 1 języka obcego, odbycie **aplikacji eksperckiej** oraz **asesury**.',
                   '**Kolegia orzekające do spraw spornych** (Art. 279): rozstrzygają spory m.in. o unieważnienie, wygaśnięcie i licencje przymusowe (Art. 255). Od decyzji służy skarga do sądu administracyjnego (WSA → NSA).',
-                  'Pełnomocnikiem przed UPRP w sprawach zgłoszeń wynalazków/wzorów może być **rzecznik patentowy** (lub osoba świadcząca usługi transgraniczne; w sprawach znaków towarowych także adwokat i radca prawny — Art. 236).',
+                  'Pełnomocnik przed UPRP (Art. 236): w sprawach **wynalazków, produktów leczniczych/ochrony roślin (SPC), wzorów użytkowych i topografii** — wyłącznie **rzecznik patentowy** (lub usługodawca transgraniczny); natomiast w sprawach **znaków towarowych, wzorów przemysłowych i oznaczeń geograficznych** — rzecznik patentowy, **adwokat lub radca prawny** (Art. 236 ust. 1¹).',
                 ],
-                essayUse: 'Wiedza o **rzeczniku patentowym** i **ekspercie UPRP** bardzo często pojawia się w pytaniach testowych!',
+                essayUse: 'Wiedza o podziale pełnomocników (Art. 236 ust. 1 vs 1¹) oraz o **ekspercie UPRP** bardzo często pojawia się w pytaniach testowych!',
               },
             },
             {
@@ -341,9 +341,9 @@ export const owow05ZnakiGeografiaUprp = {
     },
     {
       id: 'of5-15',
-      front: 'Kto może być pełnomocnikiem strony w sprawach dokonywania zgłoszeń wynalazków i wzorów użytkowych przed UPRP (Art. 236 PWP)?',
-      back: '**Rzecznik patentowy** (lub osoba świadcząca usługi transgraniczne w tym zakresie). W sprawach **znaków towarowych** pełnomocnikiem może być także **adwokat lub radca prawny**.',
-      hint: 'Do zgłoszenia patentu adwokat bez uprawnień rzecznika patentowego nie wystarczy!',
+      front: 'Kto może być pełnomocnikiem strony przed UPRP w sprawach wynalazków/wzorów użytkowych, a kto w sprawach znaków, wzorów przemysłowych i oznaczeń geograficznych (Art. 236)?',
+      back: 'Wynalazki, SPC, wzory użytkowe i topografie (Art. 236 ust. 1): wyłącznie **rzecznik patentowy** (lub usługodawca transgraniczny). **Znaki towarowe, wzory przemysłowe i oznaczenia geograficzne** (Art. 236 ust. 1¹): rzecznik patentowy, **adwokat lub radca prawny**.',
+      hint: 'Do zgłoszenia patentu lub wzoru użytkowego adwokat bez uprawnień rzecznika patentowego nie wystarczy!',
       category: 'pulapka',
     },
     {
@@ -566,22 +566,22 @@ export const owow05ZnakiGeografiaUprp = {
     },
     {
       id: 'oq5-9',
-      q: 'W jakich sprawach przed UPRP pełnomocnikiem strony może być adwokat lub radca prawny niebędący rzecznikiem patentowym (Art. 236 PWP)?',
+      q: 'W jakich sprawach przed UPRP pełnomocnikiem strony może być adwokat lub radca prawny niebędący rzecznikiem patentowym (Art. 236 ust. 1¹ PWP)?',
       options: [
-        'W sprawach związanych z dokonywaniem i rozpatrywaniem zgłoszeń oraz utrzymywaniem ochrony znaków towarowych',
+        'W sprawach związanych ze znakami towarowymi, wzorami przemysłowymi oraz oznaczeniami geograficznymi',
         'Wyłącznie w sprawach wynalazków tajnych',
-        'W sprawach dokonywania zgłoszeń wynalazków i topografii układów scalonych',
+        'W sprawach dokonywania zgłoszeń wynalazków, wzorów użytkowych i topografii układów scalonych',
         'Adwokat i radca prawny nie mogą występować przed UPRP w żadnej sprawie',
       ],
       correct: 0,
-      explanation: 'Zgodnie z Art. 236 ust. 1–1¹ PWP w sprawach wynalazków, wzorów użytkowych, przemysłowych i topografii pełnomocnikiem może być tylko rzecznik patentowy (lub osoba świadcząca usługi transgraniczne), natomiast w sprawach **znaków towarowych** również adwokat i radca prawny.',
+      explanation: 'Zgodnie z Art. 236 ust. 1–1¹ PWP w sprawach wynalazków, produktów leczniczych/ochrony roślin, wzorów użytkowych i topografii pełnomocnikiem może być tylko rzecznik patentowy (lub osoba świadcząca usługi transgraniczne), natomiast w sprawach **znaków towarowych, wzorów przemysłowych i oznaczeń geograficznych** również adwokat i radca prawny.',
       whyWrong: [
-        'Poprawna odpowiedź — rozszerzenie dla adwokatów i radców prawnych w sprawach znaków towarowych (Art. 236 ust. 1¹).',
+        'Poprawna odpowiedź — pełny katalog z Art. 236 ust. 1¹ PWP (t.j. Dz.U. z 2023 r. poz. 1170).',
         'Wynalazki tajne nie są otwarte dla zwykłych adwokatów przed UPRP.',
-        'Zgłoszenia wynalazków i topografii wymagają rzecznika patentowego.',
-        'W sprawach znaków towarowych i w postępowaniu spornym adwokaci/radcowie mogą reprezentować strony.',
+        'Zgłoszenia wynalazków, wzorów użytkowych i topografii wymagają rzecznika patentowego (Art. 236 ust. 1).',
+        'W sprawach znaków towarowych, wzorów przemysłowych i oznaczeń geograficznych adwokaci i radcowie prawni mogą reprezentować strony.',
       ],
-      examTip: 'Patenty/wzory → rzecznik patentowy; Znaki towarowe → rzecznik patentowy LUB adwokat/radca prawny.',
+      examTip: 'Rozwiązania techniczne (wynalazki, SPC, wzory użytkowe, topografie) → rzecznik patentowy; Znaki, wzory przemysłowe i oznaczenia geograficzne → rzecznik patentowy, adwokat lub radca prawny.',
     },
     {
       id: 'oq5-10',

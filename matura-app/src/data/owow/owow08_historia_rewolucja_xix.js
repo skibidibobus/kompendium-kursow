@@ -105,7 +105,7 @@ export const owow08HistoriaRewolucjaXix = {
                 bullets: [
                   '**William Murdock (1792):** Szkot, który oświetlił swój dom **gazem świetlnym** uzyskiwanym ubocznie przy produkcji koksu (od 1809 r. latarnie gazowe w Londynie, od 1819 w Paryżu).',
                   '**Joseph Aspdin (1824):** angielski murarz, wynalazca nowoczesnego **cementu (portlandzkiego)** — użyto go na wielką skalę przy budowie tunelu pod Tamizą (1825–1843).',
-                  '**Joseph Niépce i Louis Daguerre:** pionierzy **fotografii** (Niépce uzyskał pierwsze trwałe zdjęcie heliograficzne, a Daguerre w 1839 r. ogłosił praktyczną metodę **dagerotypii**).',
+                  '**Joseph Niépce i Louis Daguerre:** pionierzy **fotografii** — Niépce wykonał pierwsze zdjęcie już w **1822 r.**, Daguerre opracował praktyczną metodę (**dagerotypię**) w **1837 r.**, a w **1839 r.** rząd francuski wypłacił mu nagrodę i ogłosił metodę publicznie.',
                 ],
                 essayUse: 'Cement 1824 = Joseph Aspdin; oświetlenie gazowe 1792 = William Murdock; dagerotypia 1839 = Louis Daguerre.',
               },
@@ -173,7 +173,7 @@ export const owow08HistoriaRewolucjaXix = {
                   '**Thomas Alva Edison:** „czarodziej z Menlo Park”, uzyskał **ponad tysiąc patentów**; w **1879 r.** zbudował pierwszą praktyczną, długo świecącą **żarówkę** (z włóknem węglowym w bańce próżniowej) oraz skonstruował **fonograf** (1877).',
                   '**Emil Berliner (1887):** ulepszył zapis dźwięku, tworząc **gramofon** z płaską płytą (zamiast walca Edisona).',
                   '**Ernst Werner von Siemens:** współtwórca prądnicy samowzbudnej i pierwszego tramwaju/kolei elektrycznej.',
-                  '**Charles Parsons (1884):** zbudował praktyczną **turbinę parową** (podstawa współczesnych elektrowni).',
+                  '**Charles Parsons:** wynalazł **turbinę parową** (opartą na tej samej zasadzie co zabawka Herona w Aleksandrii) — w **1894 r.** zastosowano ją do napędu stateczku „Turbinia” (później stała się podstawą elektrowni).',
                 ],
                 essayUse: 'Edison = fonograf (wałek) + żarówka (1879); Berliner = gramofon (płyta); Jabłoczkow = świeca łukowa na prąd zmienny.',
               },
@@ -278,8 +278,8 @@ export const owow08HistoriaRewolucjaXix = {
     },
     {
       id: 'of8-12',
-      front: 'Kim byli Joseph Niépce oraz Louis Daguerre i z jakiego wynalazku słyną?',
-      back: 'Francuscy pionierzy **fotografii** — Niépce uzyskał pierwsze trwałe zdjęcie (heliografia), a Daguerre w **1839 r.** ogłosił praktyczną metodę **dagerotypii**.',
+      front: 'Kim byli Joseph Niépce oraz Louis Daguerre i jakie trzy daty (1822, 1837, 1839) podaje przy nich B. Orłowski?',
+      back: 'Francuscy pionierzy **fotografii**: Niépce wykonał pierwsze zdjęcie w **1822 r.**, Daguerre opracował praktyczną metodę w **1837 r.**, a w **1839 r.** rząd francuski wykupił ją i ogłosił publicznie.',
       hint: 'Rozdział XIV Orłowskiego.',
       category: 'wynalazca',
     },
@@ -362,9 +362,9 @@ export const owow08HistoriaRewolucjaXix = {
     },
     {
       id: 'of8-24',
-      front: 'Kto skonstruował w 1884 r. praktyczną turbinę parową (zastosowaną najpierw na statkach, a potem w elektrowniach)?',
+      front: 'Kto wynalazł turbinę parową opartą na zasadzie zabawki Herona z Aleksandrii (zastosowaną w 1894 r. na stateczku „Turbinia”)?',
       back: 'Angielski inżynier **Charles Parsons** (Rozdział XVI Orłowskiego).',
-      hint: 'Jego jacht „Turbinia” zadziwił świat prędkością na paradzie floty w 1897 r.',
+      hint: 'W 1894 r. zastosowano ją do napędu statku, a później w elektrowniach.',
       category: 'wynalazca',
     },
     {

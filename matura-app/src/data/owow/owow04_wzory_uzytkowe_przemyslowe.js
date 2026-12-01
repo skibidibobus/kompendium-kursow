@@ -29,7 +29,7 @@ export const owow04WzoryUzytkowePrzemyslowe = {
               details: {
                 summary: 'Dwie fundamentalne różnice między patentem a prawem ochronnym na wzór użytkowy:',
                 bullets: [
-                  '1) **Brak wymogu poziomu wynalazczego:** wystarczy nowość i użyteczność (rozwiązanie techniczne nie musi zaskakiwać znawcy).',
+                  '1) **Brak wymogu poziomu wynalazczego:** wystarczy **nowość** oraz **zdolność do przemysłowego zastosowania** (rozwiązanie techniczne nie musi zaskakiwać znawcy).',
                   '2) **Wyłącznie kształt lub budowa o trwałej postaci:** wzorem użytkowym NIE może być sposób wytwarzania, substancja chemiczna, lek płynny, gaz ani program komputerowy!',
                   'Czas trwania prawa ochronnego: **10 lat** od daty dokonania zgłoszenia w UPRP (Art. 95 ust. 3).',
                 ],
@@ -37,13 +37,14 @@ export const owow04WzoryUzytkowePrzemyslowe = {
               },
             },
             {
-              term: 'Użyteczność (Art. 94 ust. 2) i Zastrzeżenia ochronne (Art. 96)',
-              desc: 'Wzór użytkowy uważa się za rozwiązanie użyteczne, jeżeli pozwala ono na osiągnięcie celu mającego praktyczne znaczenie przy wytwarzaniu lub korzystaniu z wyrobów.',
+              term: 'Wymóg trwałej postaci (Art. 94 ust. 2–3) i Zastrzeżenia ochronne (Art. 96)',
+              desc: 'Ustawa doprecyzowuje, że trwałą postać zachowują także wytwory z powtarzalnych elementów (stały stosunek rozmiarów) oraz zmieniające postać przy używaniu zgodnym z przeznaczeniem.',
               details: {
-                summary: 'Podobnie jak przy wynalazkach, zakres ochrony określają zastrzeżenia — tu zwane zastrzeżeniami ochronnymi.',
+                summary: 'Podobnie jak przy wynalazkach, zakres ochrony określają zastrzeżenia — tu zwane zastrzeżeniami ochronnymi (Art. 96).',
                 bullets: [
+                  'Art. 94 ust. 2–3: wymóg postaci jest zachowany np. przy układach modułowych o stałym stosunku rozmiarów oraz wyrobach składanych/zmieniających kształt w trakcie używania zgodnie z przeznaczeniem.',
                   'Tytuł ochronny: **prawo ochronne** stwierdzane **świadectwem ochronnym** (nie „patentem”!).',
-                  'Badanie w UPRP ma charakter merytoryczny (badana jest nowość, trwała postać i użyteczność).',
+                  'Badanie w UPRP ma charakter merytoryczny (badana jest nowość, trwała postać i przemysłowa stosowalność).',
                   'Pierwszeństwo konwencyjne: **12 miesięcy** (tak jak wynalazek — Art. 14 pkt 1).',
                 ],
                 essayUse: 'Pamiętaj o konwersji z Art. 38: zgłoszenie patentowe można zamienić we wzór użytkowy, gdy zabraknie poziomu wynalazczego.',
@@ -120,22 +121,22 @@ export const owow04WzoryUzytkowePrzemyslowe = {
           heading: 'Definicja i wymóg oryginalności (Art. 196–198)',
           paragraphs: [
             'Według **Art. 196 ust. 1 PWP** przez **topografię układu scalonego** rozumie się rozwiązanie polegające na przestrzennym, wyrażonym w dowolny sposób, rozplanowaniu elementów, z których **co najmniej jeden jest elementem aktywnym** (np. tranzystor, dioda), oraz wszystkich lub części połączeń układu scalonego.',
-            'Topografii udziela się **prawa z rejestracji**, jeżeli jest **oryginalna** (Art. 197) — tzn. jest wynikiem pracy intelektualnej twórcy i nie jest powszechnie znana w chwili jej powstania. Uwaga: ochrona z rejestracji topografii nie rozciąga się na koncepcję, proces, system lub technikę zakodowaną w układzie, lecz wyłącznie na sam układ przestrzenny (Art. 213).',
+            'Topografii udziela się **prawa z rejestracji**, jeżeli jest **oryginalna** (Art. 197–198) — tzn. jest wynikiem pracy intelektualnej twórcy i nie jest powszechnie znana w chwili jej powstania. Zgodnie z **Art. 199** nie udziela się prawa z rejestracji na topografię **jednoznacznie wynikającą z funkcji układu scalonego**, w którym jest stosowana.',
           ],
         },
         {
           type: 'grid',
           items: [
             {
-              term: 'Kiedy topografię trzeba zgłosić? (2 lata od obrotu)',
-              desc: 'Po wprowadzeniu topografii do obrotu masz maksymalnie 2 lata na dokonanie zgłoszenia w UPRP (Art. 199).',
+              term: 'Kiedy topografię trzeba zgłosić? (2 lata od obrotu — Art. 197 ust. 3–4)',
+              desc: 'Po wprowadzeniu topografii do obrotu masz maksymalnie 2 lata na dokonanie zgłoszenia w UPRP (Art. 197 ust. 3).',
               details: {
                 summary: 'W odróżnieniu od patentu, topografię można wprowadzić na rynek przed zgłoszeniem, ale zegar odmierza tylko 2 lata!',
                 bullets: [
-                  'Nie udziela się prawa z rejestracji, jeżeli przed zgłoszeniem w UPRP topografia była wykorzystywana jawnie w celach handlowych w okresie **dłuższym niż 2 lata** (Art. 199 ust. 1).',
-                  'Nie można też zgłosić topografii po upływie **15 lat** od jej dokonania/utrwalenia, jeśli nigdy nie była wprowadzona do obrotu (Art. 199 ust. 2).',
+                  'Nie udziela się prawa z rejestracji, jeżeli przed zgłoszeniem w UPRP topografia była wykorzystywana jawnie w celach handlowych w okresie **dłuższym niż 2 lata** (Art. 197 ust. 3).',
+                  'Nie można też uzyskać prawa z rejestracji, jeżeli od jej dokonania i utrwalenia minęło **15 lat** i nie była ona wykorzystywana w celach handlowych (Art. 197 ust. 4).',
                 ],
-                essayUse: '2 lata od pierwszego komercyjnego użycia = okno na zgłoszenie topografii w UPRP.',
+                essayUse: '2 lata od pierwszego jawnego wykorzystania handlowego = okno na zgłoszenie topografii w UPRP (Art. 197 ust. 3).',
               },
             },
             {
@@ -166,7 +167,7 @@ export const owow04WzoryUzytkowePrzemyslowe = {
           title: 'Porównanie 4 przedmiotów PWP (na 100% punktów w pytaniach porównawczych)',
           items: [
             '**Wynalazek:** Tytuł = **Patent** • Czas = **20 lat** od daty zgłoszenia (+ SPC maks. 5 lat dla leków/śr. ochr. roślin) • Przesłanki = **nowość + poziom wynalazczy + przemysłowa stosowalność** • Badanie UPRP = pełne merytoryczne • Pierwszeństwo konwencyjne = **12 mies.**',
-            '**Wzór użytkowy:** Tytuł = **Prawo ochronne** • Czas = **10 lat** od daty zgłoszenia (nieprzedłużalne) • Przesłanki = **nowość + użyteczność** (kształt/budowa o trwałej postaci) • Badanie UPRP = merytoryczne • Pierwszeństwo konwencyjne = **12 mies.**',
+            '**Wzór użytkowy:** Tytuł = **Prawo ochronne** • Czas = **10 lat** od daty zgłoszenia (nieprzedłużalne) • Przesłanki = **nowość + nadawanie się do przemysłowego zastosowania** (kształt/budowa o trwałej postaci) • Badanie UPRP = merytoryczne • Pierwszeństwo konwencyjne = **12 mies.**',
             '**Wzór przemysłowy:** Tytuł = **Prawo z rejestracji** • Czas = **25 lat** od daty zgłoszenia (okresy 5-letnie) • Przesłanki = **nowość (z ulgą 12 mies.) + indywidualny charakter** (postać wytworu) • Badanie UPRP = formalne (rejestracyjne) • Pierwszeństwo konwencyjne = **6 mies.**',
             '**Topografia układu scalonego:** Tytuł = **Prawo z rejestracji** • Czas = **10 lat** od końca roku wprowadzenia do obrotu lub zgłoszenia (maks. 15 lat od utrwalenia) • Przesłanki = **oryginalność** (min. 1 element aktywny) • Okno zgłoszeniowe po obrocie = **2 lata**.',
           ],
@@ -179,14 +180,14 @@ export const owow04WzoryUzytkowePrzemyslowe = {
     {
       id: 'of4-1',
       front: 'Czym jest wzór użytkowy według Art. 94 ust. 1 PWP?',
-      back: '**Nowym i nadającym się do przemysłowego stosowania (użytecznym)** rozwiązaniem o charakterze technicznym, dotyczącym **kształtu lub budowy przedmiotu o trwałej postaci** (albo związanych funkcjonalnie części o trwałej postaci).',
+      back: '**Nowym i nadającym się do przemysłowego zastosowania** rozwiązaniem o charakterze technicznym, dotyczącym **kształtu lub budowy przedmiotu o trwałej postaci** (albo związanych funkcjonalnie części o trwałej postaci).',
       hint: 'Potocznie: „mały wynalazek”.',
       category: 'definicja',
     },
     {
       id: 'of4-2',
       front: 'Której przesłanki patentowej NIE wymaga się od wzoru użytkowego?',
-      back: '**Poziomu wynalazczego** (nieoczywistości dla znawcy). Wzór użytkowy musi być tylko nowy i użyteczny (nadawać się do przemysłowego stosowania).',
+      back: '**Poziomu wynalazczego** (nieoczywistości dla znawcy). Wzór użytkowy musi być tylko nowy i nadawać się do przemysłowego zastosowania.',
       hint: 'Art. 94 vs Art. 24 PWP.',
       category: 'prawo',
     },
@@ -290,7 +291,7 @@ export const owow04WzoryUzytkowePrzemyslowe = {
     },
     {
       id: 'of4-17',
-      front: 'W jakim maksymalnym terminie po pierwszym jawnym wykorzystaniu handlowym można zgłosić topografię układu scalonego w UPRP (Art. 199 ust. 1)?',
+      front: 'W jakim maksymalnym terminie po pierwszym jawnym wykorzystaniu handlowym można zgłosić topografię układu scalonego w UPRP (Art. 197 ust. 3)?',
       back: 'W ciągu **2 lat** od pierwszego jawnego wykorzystania w celach handlowych (po przekroczeniu 2 lat nie udziela się prawa z rejestracji).',
       hint: 'Wyjątkowy w PWP 2-letni okres karencji handlowej.',
       category: 'terminy',
@@ -304,15 +305,15 @@ export const owow04WzoryUzytkowePrzemyslowe = {
     },
     {
       id: 'of4-19',
-      front: 'Po jakim czasie wygasa możliwość zgłoszenia lub ochrona topografii, która nigdy nie była wprowadzona do obrotu ani zgłoszona (Art. 199 ust. 2 / Art. 220)?',
-      back: 'Po upływie **15 lat** od jej dokonania i utrwalenia.',
+      front: 'Po jakim czasie nie może być już udzielone prawo z rejestracji topografii, która nigdy nie była wykorzystywana w celach handlowych (Art. 197 ust. 4)?',
+      back: 'Po upływie **15 lat** od jej dokonania i utrwalenia w dowolnej formie.',
       hint: 'Zabezpieczenie przed „wyciąganiem z szuflady” układów po kilkudziesięciu latach.',
       category: 'terminy',
     },
     {
       id: 'of4-20',
-      front: 'Czy prawo z rejestracji topografii układu scalonego zakazuje inżynierii odwrotnej (analizy i odtworzenia w celach badawczych lub stworzenia nowej oryginalnej topografii)?',
-      back: '**NIE.** Nie narusza prawa reprodukowanie w celach oceny, analizy, badania lub nauczania ani stworzenie na tej podstawie nowej, spełniającej wymóg oryginalności topografii (Art. 212 ust. 2).',
+      front: 'Czy prawo z rejestracji topografii układu scalonego zakazuje inżynierii odwrotnej (kopiowania w celu oceny/analizy i opracowania nowej oryginalnej topografii)?',
+      back: '**NIE.** Nie narusza prawa kopiowanie w celach osobistych lub wyłącznie w celu oceny, analizy, badania lub nauczania (**Art. 214**) ani opracowanie na tej podstawie nowej, oryginalnej topografii (**Art. 215**).',
       hint: 'Tzw. przywilej inżynierii odwrotnej (reverse engineering) dla mikroelektroniki.',
       category: 'prawo',
     },
@@ -357,14 +358,14 @@ export const owow04WzoryUzytkowePrzemyslowe = {
         'Wzór użytkowy może dotyczyć chemicznego sposobu wytwarzania leków',
       ],
       correct: 0,
-      explanation: 'Wzór użytkowy („mały wynalazek”) wymaga nowości, użyteczności i technicznego charakteru dotyczącego kształtu/budowy o trwałej postaci — nie wymaga natomiast poziomu wynalazczego (Art. 94 PWP).',
+      explanation: 'Wzór użytkowy („mały wynalazek”) wymaga nowości, przemysłowej stosowalności i technicznego charakteru dotyczącego kształtu/budowy o trwałej postaci — nie wymaga natomiast poziomu wynalazczego (Art. 94 PWP).',
       whyWrong: [
         'Poprawna odpowiedź — brak wymogu poziomu wynalazczego + wymóg trwałej postaci i kształtu/budowy.',
         'Wygląd estetyczny bez funkcji technicznej chroni wzór przemysłowy, a nie użytkowy.',
         'Czas ochrony wzoru użytkowego to 10 lat, a patentu na wynalazek 20 lat.',
         'Sposób chemiczny nie ma trwałej postaci przestrzennej — nie może być wzorem użytkowym.',
       ],
-      examTip: 'W definicji wzoru użytkowego szukaj zawsze słów: „kształt lub budowa” + „trwała postać” + „użyteczne”.',
+      examTip: 'W definicji wzoru użytkowego szukaj zawsze słów: „kształt lub budowa” + „trwała postać” + „nowe i nadające się do przemysłowego zastosowania”.',
     },
     {
       id: 'oq4-2',
@@ -395,7 +396,7 @@ export const owow04WzoryUzytkowePrzemyslowe = {
         'Oryginalna kompozycja kolorystyczna etykiety na butelce',
       ],
       correct: 0,
-      explanation: 'Zamknięcie termosu jest przedmiotem o trwałej postaci, którego nowa konstrukcja ma charakter techniczny i praktyczną użyteczność — spełnia więc definicję wzoru użytkowego z Art. 94 PWP.',
+      explanation: 'Zamknięcie termosu jest przedmiotem o trwałej postaci, którego nowa konstrukcja ma charakter techniczny i nadaje się do przemysłowego zastosowania — spełnia więc definicję wzoru użytkowego z Art. 94 PWP.',
       whyWrong: [
         'Poprawna odpowiedź — trwały przedmiot o technicznym kształcie/budowie.',
         'Sposób spawania to proces/metoda, a nie przedmiot o trwałej postaci.',
@@ -433,7 +434,7 @@ export const owow04WzoryUzytkowePrzemyslowe = {
         'Nie — bo wzór przemysłowy wymaga jedynie nowości krajowej, a nie światowej',
       ],
       correct: 0,
-      explanation: 'Zgodnie z Art. 103 ust. 3 pkt 1 PWP ujawnienie wzoru przemysłowego przez twórcę lub za jego zgodą w okresie 12 miesięcy przed datą pierwszeństwa nie wyłącza możliwości udzielenia prawa z rejestracji.',
+      explanation: 'Zgodnie z Art. 103 ust. 3 pkt 2 PWP ujawnienie wzoru przemysłowego przez twórcę lub za jego zgodą w okresie 12 miesięcy przed datą pierwszeństwa nie wyłącza możliwości udzielenia prawa z rejestracji.',
       whyWrong: [
         'Poprawna odpowiedź — 12-miesięczny okres karencji (grace period) z Art. 103 ust. 3 PWP.',
         'Tak rygorystyczna zasada obowiązuje dla wynalazków i wzorów użytkowych, ale NIE dla wzorów przemysłowych.',
@@ -535,7 +536,7 @@ export const owow04WzoryUzytkowePrzemyslowe = {
         'Indywidualny charakter dotyczy wzorów przemysłowych.',
         'Zdolność odróżniająca dotyczy znaków towarowych.',
       ],
-      examTip: 'Dopasuj przesłankę do przedmiotu: Patent = poziom wynalazczy; Wzór użytkowy = użyteczność; Wzór przemysłowy = indywidualny charakter; Topografia = oryginalność; Znak = zdolność odróżniająca.',
+      examTip: 'Dopasuj przesłankę do przedmiotu: Patent = nowość + poziom wynalazczy + przemysłowe stosowanie; Wzór użytkowy = nowość + przemysłowe stosowanie (trwała postać); Wzór przemysłowy = nowość + indywidualny charakter; Topografia = oryginalność; Znak = zdolność odróżniająca.',
     },
     {
       id: 'oq4-11',
@@ -552,13 +553,13 @@ export const owow04WzoryUzytkowePrzemyslowe = {
         'Poprawna odpowiedź — dokładny wymóg z Art. 196 ust. 1 PWP.',
         'Bez elementu aktywnego (np. tranzystora, diody) rozplanowanie samych elementów pasywnych nie spełnia definicji z Art. 196.',
         'Ustawa nie stawia wymogu progowego co do liczby tranzystorów ani konkretnej technologii.',
-        'Kod źródłowy nie wchodzi w zakres topografii (Art. 213).',
+        'Kod źródłowy nie jest przestrzennym rozplanowaniem elementów układu scalonego (Art. 196 ust. 1).',
       ],
       examTip: 'Słowo klucz w Art. 196: „co najmniej jeden element aktywny”.',
     },
     {
       id: 'oq4-12',
-      q: 'Producent wprowadził do obrotu handlowego nowy układ scalony 10 maja 2024 r. Do kiedy najpóźniej może zgłosić jego topografię w UPRP, aby uzyskać prawo z rejestracji (Art. 199 ust. 1)?',
+      q: 'Producent wprowadził do obrotu handlowego nowy układ scalony 10 maja 2024 r. Do kiedy najpóźniej może zgłosić jego topografię w UPRP, aby uzyskać prawo z rejestracji (Art. 197 ust. 3)?',
       options: [
         'W terminie 2 lat od pierwszego jawnego wykorzystania w celach handlowych (do 10 maja 2026 r.)',
         'W terminie 6 miesięcy od wprowadzenia do obrotu',
@@ -566,7 +567,7 @@ export const owow04WzoryUzytkowePrzemyslowe = {
         'W terminie 5 lat od wprowadzenia do obrotu',
       ],
       correct: 0,
-      explanation: 'Art. 199 ust. 1 PWP zakazuje udzielenia prawa z rejestracji tylko wtedy, gdy przed zgłoszeniem w UPRP topografia była wykorzystywana jawnie w celach handlowych w okresie **dłuższym niż 2 lata**.',
+      explanation: 'Art. 197 ust. 3 PWP zakazuje udzielenia prawa z rejestracji tylko wtedy, gdy przed zgłoszeniem w UPRP topografia była wykorzystywana jawnie w celach handlowych w okresie **dłuższym niż 2 lata**.',
       whyWrong: [
         'Poprawna odpowiedź — 2-letnie okno od pierwszego jawnego wykorzystania handlowego.',
         '6 miesięcy to termin pierwszeństwa z wystawy lub dla wzoru przemysłowego, a nie dla topografii.',
@@ -596,22 +597,22 @@ export const owow04WzoryUzytkowePrzemyslowe = {
     },
     {
       id: 'oq4-14',
-      q: 'Czego NIE obejmuje ochrona wynikająca z prawa z rejestracji topografii układu scalonego (Art. 213 PWP)?',
+      q: 'Które z poniższych działań NIE narusza prawa z rejestracji topografii układu scalonego zgodnie z Art. 214–215 PWP?',
       options: [
-        'Koncepcji, procesu, systemu lub techniki zakodowanej w tej topografii',
-        'Komercyjnego kopiowania (reprodukowania) oryginalnej części rozplanowania elementów',
-        'Importowania układu scalonego zawierającego bezprawnie skopiowaną topografię w celu obrotu',
-        'Wprowadzania do obrotu produktów zawierających podrobioną topografię',
+        'Skopiowanie topografii wyłącznie w celu jej analizy, oceny lub nauczania oraz opracowanie na tej podstawie nowej, oryginalnej topografii',
+        'Komercyjne kopiowanie oryginalnej części rozplanowania elementów w celu sprzedaży identycznych układów',
+        'Importowanie układu scalonego zawierającego bezprawnie skopiowaną topografię w celu obrotu',
+        'Wprowadzanie do obrotu produktów zawierających bezprawnie podrobioną topografię',
       ],
       correct: 0,
-      explanation: 'Art. 213 PWP stanowi, że ochrona topografii nie rozciąga się na koncepcję, proces, system lub technikę, w oparciu o które topografia została wytworzona, ani na informację zakodowaną w układzie.',
+      explanation: 'Art. 214 PWP zezwala na kopiowanie topografii w celach osobistych lub wyłącznie w celu oceny, analizy, badania lub nauczania, a Art. 215 pozwala na opracowanie na tej podstawie nowej, oryginalnej topografii.',
       whyWrong: [
-        'Poprawna odpowiedź — chroniony jest sam „rysunek przestrzenny”, a nie idea czy algorytm.',
-        'Reprodukowanie oryginalnej części topografii bez zgody jest klasycznym naruszeniem (Art. 212 ust. 1 pkt 1).',
+        'Poprawna odpowiedź — ustawowy przywilej analizy i opracowania oryginalnej topografii (Art. 214–215 PWP).',
+        'Reprodukowanie oryginalnej części topografii bez zgody w celu sprzedaży jest naruszeniem (Art. 212 ust. 1 pkt 1).',
         'Importowanie bezprawnie skopiowanej topografii w celach zarobkowych jest naruszeniem (Art. 212 ust. 1 pkt 2).',
-        'Wprowadzanie do obrotu narusza prawo z rejestracji.',
+        'Wprowadzanie do obrotu narusza prawo z rejestracji (Art. 212 ust. 1 pkt 2).',
       ],
-      examTip: 'Topografia chroni „mapę przestrzenną” krzemu, a nie pomysł techniczny (ten chroni patent) ani oprogramowanie (to chroni prawo autorskie).',
+      examTip: 'Ponadto na mocy Art. 199 nie udziela się prawa z rejestracji na topografię jednoznacznie wynikającą z samej funkcji układu scalonego.',
     },
     {
       id: 'oq4-15',
