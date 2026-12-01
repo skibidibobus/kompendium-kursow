@@ -14,6 +14,9 @@ const COURSE_BRAND_TITLES = {
   rubik2: 'Kostka Rubika',
   rubik3: 'Kostka Rubika',
   owow: 'Olimpiada OWoW',
+  angvocab: 'Matura Angielski PR',
+  anggram: 'Matura Angielski PR',
+  angarkusz: 'Matura Angielski PR',
 };
 
 const COURSE_BRAND_SUBTITLES = {
@@ -25,6 +28,9 @@ const COURSE_BRAND_SUBTITLES = {
   rubik2: 'Ścieżka 2×2 • Od zera do Sub-10s',
   rubik3: 'Ścieżka 3×3 • Od zera do Sub-20s',
   owow: 'I Etap PZSWiR • 10 Działów (2026/27)',
+  angvocab: 'Słownictwo B2+/C1 • 14 Działów CKE',
+  anggram: 'Gramatyka PR • 10 Działów CKE',
+  angarkusz: 'Arkusz i Pisanie PR • 8 Działów CKE',
 };
 
 export function Sidebar({
@@ -89,6 +95,12 @@ export function Sidebar({
   const progressPct = totalLevels > 0 ? Math.round((completedLevelsCount / totalLevels) * 100) : 0;
   const isRubikCourse = activeCourse === 'rubik2' || activeCourse === 'rubik3';
   const isPolskiCourse = activeCourse === 'probna' || activeCourse === 'kurs' || activeCourse === 'ustna';
+  const isAngielskiCourse =
+    activeCourse === 'angvocab' || activeCourse === 'anggram' || activeCourse === 'angarkusz';
+  const hasAnyAngielskiAccess =
+    allowedCourses.includes('angvocab') ||
+    allowedCourses.includes('anggram') ||
+    allowedCourses.includes('angarkusz');
   const rubikRank = isRubikCourse ? getRubikRank(activeCourse, completedLevelsCount) : null;
 
   return (
@@ -255,6 +267,18 @@ export function Sidebar({
             </button>
             <button
               type="button"
+              className={`subject-tab ${isAngielskiCourse ? 'active' : ''} ${
+                !hasAnyAngielskiAccess ? 'locked' : ''
+              }`}
+              onClick={() => {
+                if (!isAngielskiCourse) onSelectCourse('angvocab');
+              }}
+            >
+              {!hasAnyAngielskiAccess && <Lock size={11} style={{ marginRight: 4 }} />}
+              Angielski (PR)
+            </button>
+            <button
+              type="button"
               className={`subject-tab ${activeCourse === 'fizyka' ? 'active' : ''} ${
                 !allowedCourses.includes('fizyka') ? 'locked' : ''
               }`}
@@ -306,6 +330,45 @@ export function Sidebar({
             <div className="physics-course-banner">
               <span>I Etap • 20 pytań / 20 min</span>
               <span>PZSWiR 2026/27</span>
+            </div>
+          ) : isAngielskiCourse ? (
+            <div className="course-switcher" role="tablist" aria-label="Wybór podkursu Angielski PR">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeCourse === 'angvocab'}
+                className={`course-tab ${activeCourse === 'angvocab' ? 'active' : ''} ${
+                  !allowedCourses.includes('angvocab') ? 'locked' : ''
+                }`}
+                onClick={() => onSelectCourse('angvocab')}
+              >
+                {!allowedCourses.includes('angvocab') && <Lock size={11} style={{ marginRight: 3 }} />}
+                Słownictwo
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeCourse === 'anggram'}
+                className={`course-tab ${activeCourse === 'anggram' ? 'active' : ''} ${
+                  !allowedCourses.includes('anggram') ? 'locked' : ''
+                }`}
+                onClick={() => onSelectCourse('anggram')}
+              >
+                {!allowedCourses.includes('anggram') && <Lock size={11} style={{ marginRight: 3 }} />}
+                Gramatyka
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeCourse === 'angarkusz'}
+                className={`course-tab ${activeCourse === 'angarkusz' ? 'active' : ''} ${
+                  !allowedCourses.includes('angarkusz') ? 'locked' : ''
+                }`}
+                onClick={() => onSelectCourse('angarkusz')}
+              >
+                {!allowedCourses.includes('angarkusz') && <Lock size={11} style={{ marginRight: 3 }} />}
+                Arkusz i Pisanie
+              </button>
             </div>
           ) : (
             <div className="course-switcher" role="tablist" aria-label="Wybór kursu">

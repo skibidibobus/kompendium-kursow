@@ -10,6 +10,9 @@ export const ALL_COURSES_CATALOG = [
   { id: 'rubik2', label: 'Kostka Rubika 2×2', shortLabel: 'Kostka 2×2', hashPath: '#/kostka-rubika/2x2' },
   { id: 'rubik3', label: 'Kostka Rubika 3×3', shortLabel: 'Kostka 3×3', hashPath: '#/kostka-rubika/3x3' },
   { id: 'owow', label: 'Olimpiada OWoW (I etap)', shortLabel: 'OWoW', hashPath: '#/owow' },
+  { id: 'angvocab', label: 'Angielski PR — Słownictwo', shortLabel: 'Ang. Słownictwo', hashPath: '#/angielski' },
+  { id: 'anggram', label: 'Angielski PR — Gramatyka', shortLabel: 'Ang. Gramatyka', hashPath: '#/angielski/gramatyka' },
+  { id: 'angarkusz', label: 'Angielski PR — Arkusz i Pisanie', shortLabel: 'Ang. Arkusz/Pisanie', hashPath: '#/angielski/arkusz' },
 ];
 
 export const ALL_COURSE_IDS = ALL_COURSES_CATALOG.map((c) => c.id);
@@ -55,6 +58,23 @@ export function parseCourseHashRoute(hashRaw, searchRaw = '') {
   if (h.startsWith('#/kostka-rubika/2x2')) return { showWelcome: false, course: 'rubik2' };
   if (h.startsWith('#/kostka-rubika')) return { showWelcome: false, course: 'rubik3' };
   if (h.startsWith('#/owow')) return { showWelcome: false, course: 'owow' };
+  if (h.startsWith('#/angielski/gramatyka') || h.startsWith('#/matura/angielski/gramatyka')) {
+    return { showWelcome: false, course: 'anggram' };
+  }
+  if (
+    h.startsWith('#/angielski/arkusz') ||
+    h.startsWith('#/angielski/pisanie') ||
+    h.startsWith('#/matura/angielski/arkusz')
+  ) {
+    return { showWelcome: false, course: 'angarkusz' };
+  }
+  if (
+    h.startsWith('#/angielski/slownictwo') ||
+    h.startsWith('#/angielski') ||
+    h.startsWith('#/matura/angielski')
+  ) {
+    return { showWelcome: false, course: 'angvocab' };
+  }
   if (h.startsWith('#/informatyka') || h.startsWith('#/matura/informatyka')) {
     return { showWelcome: false, course: 'informatyka' };
   }

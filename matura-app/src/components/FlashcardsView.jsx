@@ -1,6 +1,25 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, CheckCircle2, RotateCcw, Shuffle, XCircle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, RotateCcw, Shuffle, Volume2, XCircle } from 'lucide-react';
 import { MathText } from './MathText';
+
+function speakEnglish(text) {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window) || !text) return;
+  try {
+    window.speechSynthesis.cancel();
+    const utt = new window.SpeechSynthesisUtterance(String(text));
+    utt.lang = 'en-GB';
+    utt.rate = 0.95;
+    const voices = window.speechSynthesis.getVoices?.() || [];
+    const preferred =
+      voices.find((v) => /^en[-_]GB/i.test(v.lang)) ||
+      voices.find((v) => /^en[-_]US/i.test(v.lang)) ||
+      voices.find((v) => /^en\b/i.test(v.lang));
+    if (preferred) utt.voice = preferred;
+    window.speechSynthesis.speak(utt);
+  } catch {
+    // Ignore speech synthesis errors in restricted environments
+  }
+}
 
 function findFirstUnansweredIndex(list, statusMap) {
   if (!Array.isArray(list) || list.length === 0) return 0;
@@ -196,9 +215,26 @@ export function FlashcardsView({
           <div className="fc-face front">
             <div className="fc-face-top">
               <span className="fc-face-label">Pytanie / Pojęcie</span>
-              {currentCard.category && (
-                <span className="fc-category-badge">{currentCard.category}</span>
-              )}
+              <div className="fc-face-top-right">
+                {currentCard.speak && (
+                  <button
+                    type="button"
+                    className="fc-speak-btn"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      speakEnglish(currentCard.speak);
+                    }}
+                    title="Odsłuchaj wymowę (en-GB)"
+                    aria-label="Odsłuchaj wymowę po angielsku"
+                  >
+                    <Volume2 size={14} />
+                    <span>Wymowa</span>
+                  </button>
+                )}
+                {currentCard.category && (
+                  <span className="fc-category-badge">{currentCard.category}</span>
+                )}
+              </div>
             </div>
             <div className="fc-text"><MathText text={currentCard.front} /></div>
             <div className="fc-face-bottom">
@@ -211,9 +247,26 @@ export function FlashcardsView({
           <div className="fc-face back">
             <div className="fc-face-top">
               <span className="fc-face-label">Odpowiedź</span>
-              {currentCard.category && (
-                <span className="fc-category-badge">{currentCard.category}</span>
-              )}
+              <div className="fc-face-top-right">
+                {currentCard.speak && (
+                  <button
+                    type="button"
+                    className="fc-speak-btn"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      speakEnglish(currentCard.speak);
+                    }}
+                    title="Odsłuchaj wymowę (en-GB)"
+                    aria-label="Odsłuchaj wymowę po angielsku"
+                  >
+                    <Volume2 size={14} />
+                    <span>Wymowa</span>
+                  </button>
+                )}
+                {currentCard.category && (
+                  <span className="fc-category-badge">{currentCard.category}</span>
+                )}
+              </div>
             </div>
             <div className="fc-text"><MathText text={currentCard.back} /></div>
             <span className="fc-hint">Oceń: [1] Do powtórki • [2] Umiem</span>

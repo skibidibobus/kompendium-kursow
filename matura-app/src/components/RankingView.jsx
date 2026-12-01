@@ -13,6 +13,9 @@ const RANKING_TABS = [
   { id: 'rubik2', label: 'Kostka 2×2' },
   { id: 'rubik3', label: 'Kostka 3×3' },
   { id: 'owow', label: 'Olimpiada OWoW' },
+  { id: 'angvocab', label: 'Angielski — Słownictwo' },
+  { id: 'anggram', label: 'Angielski — Gramatyka' },
+  { id: 'angarkusz', label: 'Angielski — Arkusz/Pisanie' },
 ];
 
 const THREE_COURSE_CARDS = [

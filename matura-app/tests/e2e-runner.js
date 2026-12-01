@@ -25,6 +25,7 @@ await import('./fizyka.test.js');
 await import('./informatyka.test.js');
 await import('./rubik.test.js');
 await import('./owow.test.js');
+await import('./angielski.test.js');
 
 // 3. Gracefully clean up Vite SSR handles upon suite completion with exit-code awareness
 after(async () => {

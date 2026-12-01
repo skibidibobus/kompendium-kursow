@@ -7,6 +7,7 @@ import { FIZYKA_LEVELS } from './data/fizyka';
 import { INFORMATYKA_LEVELS } from './data/informatyka';
 import { RUBIK2_LEVELS, RUBIK3_LEVELS } from './data/rubik';
 import { OWOW_LEVELS } from './data/owow';
+import { ANG_VOCAB_LEVELS, ANG_GRAM_LEVELS, ANG_ARKUSZ_LEVELS } from './data/angielski';
 import { COURSE_HASH_PATHS, parseCourseHashRoute } from './data/coursesCatalog';
 import { Sidebar } from './components/Sidebar';
 import { BrandLogo } from './components/BrandLogo';
@@ -27,8 +28,30 @@ import { apiClient } from './api/client';
 const STORAGE_KEY = 'matura-polski-progress-v1';
 const AUTH_STORAGE_KEY = 'matura-polski-auth-v1';
 
-const VALID_COURSES = ['probna', 'kurs', 'ustna', 'fizyka', 'informatyka', 'rubik2', 'rubik3', 'owow'];
-const DEFAULT_PUBLIC_COURSES = ['probna', 'kurs', 'ustna', 'informatyka', 'rubik2', 'rubik3'];
+const VALID_COURSES = [
+  'probna',
+  'kurs',
+  'ustna',
+  'fizyka',
+  'informatyka',
+  'rubik2',
+  'rubik3',
+  'owow',
+  'angvocab',
+  'anggram',
+  'angarkusz',
+];
+const DEFAULT_PUBLIC_COURSES = [
+  'probna',
+  'kurs',
+  'ustna',
+  'informatyka',
+  'rubik2',
+  'rubik3',
+  'angvocab',
+  'anggram',
+  'angarkusz',
+];
 const PUBLIC_OPEN_COURSES = ['rubik2', 'rubik3'];
 
 const DEFAULT_LEVEL_BY_COURSE = {
@@ -40,6 +63,9 @@ const DEFAULT_LEVEL_BY_COURSE = {
   rubik2: 'r2-01',
   rubik3: 'r3-01',
   owow: 'owow-01',
+  angvocab: 'engv-01',
+  anggram: 'engg-01',
+  angarkusz: 'enga-01',
 };
 
 const COURSE_LEVELS_MAP = {
@@ -51,6 +77,9 @@ const COURSE_LEVELS_MAP = {
   rubik2: RUBIK2_LEVELS,
   rubik3: RUBIK3_LEVELS,
   owow: OWOW_LEVELS,
+  angvocab: ANG_VOCAB_LEVELS,
+  anggram: ANG_GRAM_LEVELS,
+  angarkusz: ANG_ARKUSZ_LEVELS,
 };
 
 const COURSE_TITLES = {
@@ -62,6 +91,9 @@ const COURSE_TITLES = {
   rubik2: 'Kostka 2×2',
   rubik3: 'Kostka 3×3',
   owow: 'Olimpiada OWoW',
+  angvocab: 'Matura Angielski PR',
+  anggram: 'Matura Angielski PR',
+  angarkusz: 'Matura Angielski PR',
 };
 
 const COURSE_LABELS = {
@@ -73,6 +105,9 @@ const COURSE_LABELS = {
   rubik2: 'Kostka 2×2 (Sub-10s)',
   rubik3: 'Kostka 3×3 (Sub-20s)',
   owow: 'Olimpiada OWoW (I etap)',
+  angvocab: 'Angielski PR — Słownictwo',
+  anggram: 'Angielski PR — Gramatyka',
+  angarkusz: 'Angielski PR — Arkusz i Pisanie',
 };
 
 const COURSE_DOCUMENT_TITLES = {
@@ -84,6 +119,9 @@ const COURSE_DOCUMENT_TITLES = {
   rubik2: 'Akademia Kostki Rubika 2×2 • Kompendium Kursów',
   rubik3: 'Akademia Kostki Rubika 3×3 • Kompendium Kursów',
   owow: 'Olimpiada OWoW — I Etap • Kompendium Kursów',
+  angvocab: 'Angielski PR — Słownictwo CKE • Kompendium Kursów',
+  anggram: 'Angielski PR — Gramatyka CKE • Kompendium Kursów',
+  angarkusz: 'Angielski PR — Arkusz i Pisanie CKE • Kompendium Kursów',
 };
 
 function parseHashRoute() {
@@ -159,6 +197,9 @@ function normalizeActiveLevels(raw) {
     rubik2: (saved && saved.rubik2) || DEFAULT_LEVEL_BY_COURSE.rubik2,
     rubik3: (saved && saved.rubik3) || DEFAULT_LEVEL_BY_COURSE.rubik3,
     owow: (saved && saved.owow) || DEFAULT_LEVEL_BY_COURSE.owow,
+    angvocab: (saved && saved.angvocab) || DEFAULT_LEVEL_BY_COURSE.angvocab,
+    anggram: (saved && saved.anggram) || DEFAULT_LEVEL_BY_COURSE.anggram,
+    angarkusz: (saved && saved.angarkusz) || DEFAULT_LEVEL_BY_COURSE.angarkusz,
   };
 }
 

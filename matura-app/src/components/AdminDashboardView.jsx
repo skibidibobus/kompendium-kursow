@@ -27,6 +27,7 @@ import { FIZYKA_LEVELS } from '../data/fizyka';
 import { INFORMATYKA_LEVELS } from '../data/informatyka';
 import { RUBIK2_LEVELS, RUBIK3_LEVELS } from '../data/rubik';
 import { OWOW_LEVELS } from '../data/owow';
+import { ANG_VOCAB_LEVELS, ANG_GRAM_LEVELS, ANG_ARKUSZ_LEVELS } from '../data/angielski';
 import {
   ALL_COURSE_IDS,
   ALL_COURSES_CATALOG,
@@ -42,6 +43,9 @@ const COURSE_LEVELS_BY_ID = {
   rubik2: RUBIK2_LEVELS,
   rubik3: RUBIK3_LEVELS,
   owow: OWOW_LEVELS,
+  angvocab: ANG_VOCAB_LEVELS,
+  anggram: ANG_GRAM_LEVELS,
+  angarkusz: ANG_ARKUSZ_LEVELS,
 };
 
 const COURSES_META = ALL_COURSES_CATALOG.map((c) => ({

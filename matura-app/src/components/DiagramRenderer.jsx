@@ -1,8 +1,14 @@
 import { PHYSICS_DIAGRAMS } from '../data/fizyka/diagrams';
 import { RUBIK_DIAGRAMS } from '../data/rubik/diagrams';
 import { INFORMATYKA_DIAGRAMS } from '../data/informatyka/diagrams';
+import { ANGIELSKI_DIAGRAMS } from '../data/angielski/diagrams';
 
-const ALL_DIAGRAMS = { ...PHYSICS_DIAGRAMS, ...RUBIK_DIAGRAMS, ...INFORMATYKA_DIAGRAMS };
+const ALL_DIAGRAMS = {
+  ...PHYSICS_DIAGRAMS,
+  ...RUBIK_DIAGRAMS,
+  ...INFORMATYKA_DIAGRAMS,
+  ...ANGIELSKI_DIAGRAMS,
+};
 
 /**
  * Renders vector SVG diagrams (Physics & Rubik) that adapt to light/dark themes via CSS variables.

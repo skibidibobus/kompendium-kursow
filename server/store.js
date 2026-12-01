@@ -3,7 +3,19 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { hashPassword } from './auth.js';
 
-export const ALL_COURSES = ['probna', 'kurs', 'ustna', 'fizyka', 'informatyka', 'rubik2', 'rubik3', 'owow'];
+export const ALL_COURSES = [
+  'probna',
+  'kurs',
+  'ustna',
+  'fizyka',
+  'informatyka',
+  'rubik2',
+  'rubik3',
+  'owow',
+  'angvocab',
+  'anggram',
+  'angarkusz',
+];
 export const DEFAULT_STUDENT_COURSES = ['probna', 'kurs', 'ustna'];
 const LEGACY_FULL_ACCESS_USERNAMES = new Set(['dominik-3607', 'blanka-6113', 'hubert-9626']);
 
@@ -125,6 +137,9 @@ export const DEFAULT_PROGRESS = {
     rubik2: 'r2-01',
     rubik3: 'r3-01',
     owow: 'owow-01',
+    angvocab: 'engv-01',
+    anggram: 'engg-01',
+    angarkusz: 'enga-01',
   },
   checkedNotes: {},
   completedTasks: {},
@@ -157,6 +172,9 @@ export function sanitizeProgress(raw) {
       rubik2: savedLevels.rubik2 ?? 'r2-01',
       rubik3: savedLevels.rubik3 ?? 'r3-01',
       owow: savedLevels.owow ?? 'owow-01',
+      angvocab: savedLevels.angvocab ?? 'engv-01',
+      anggram: savedLevels.anggram ?? 'engg-01',
+      angarkusz: savedLevels.angarkusz ?? 'enga-01',
     },
     checkedNotes:
       raw.checkedNotes && typeof raw.checkedNotes === 'object' && !Array.isArray(raw.checkedNotes)
@@ -193,6 +211,9 @@ function classifyNoteCourse(noteId) {
   if (id.startsWith('r2n')) return 'rubik2';
   if (id.startsWith('r3n')) return 'rubik3';
   if (id.startsWith('infn')) return 'informatyka';
+  if (id.startsWith('evn')) return 'angvocab';
+  if (id.startsWith('egn')) return 'anggram';
+  if (id.startsWith('ean')) return 'angarkusz';
   if (id.startsWith('on')) return 'owow';
   if (id.startsWith('pn')) return 'fizyka';
   if (id.startsWith('kn')) return 'kurs';
@@ -205,6 +226,9 @@ function classifyCardCourse(cardId) {
   if (id.startsWith('r2f')) return 'rubik2';
   if (id.startsWith('r3f')) return 'rubik3';
   if (id.startsWith('inff')) return 'informatyka';
+  if (id.startsWith('evf')) return 'angvocab';
+  if (id.startsWith('egf')) return 'anggram';
+  if (id.startsWith('eaf')) return 'angarkusz';
   if (id.startsWith('of')) return 'owow';
   if (id.startsWith('pf')) return 'fizyka';
   if (id.startsWith('kf')) return 'kurs';
@@ -217,6 +241,9 @@ function classifyQuizCourse(quizKey) {
   if (key.startsWith('r2-')) return 'rubik2';
   if (key.startsWith('r3-')) return 'rubik3';
   if (key.startsWith('inf-')) return 'informatyka';
+  if (key.startsWith('engv-')) return 'angvocab';
+  if (key.startsWith('engg-')) return 'anggram';
+  if (key.startsWith('enga-')) return 'angarkusz';
   if (key.startsWith('owow-')) return 'owow';
   if (key.startsWith('phys-')) return 'fizyka';
   if (key.startsWith('dept-')) return 'kurs';

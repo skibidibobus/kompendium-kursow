@@ -13,7 +13,9 @@ Kompleksowe kompendium kursów edukacyjnych (https://skibidibobus.github.io/komp
 3. **Informatyka (Poziom Rozszerzony — CKE)**
    - **12 Działów CKE** (`inf-01` .. `inf-12`) od przypominajki C++ & STL i pseudokodu CKE, przez systemy liczbowe, logikę, algorytmikę, struktury danych i geometrię, po Excela, SQL oraz sieci IPv4 i bezpieczeństwo IT.
    - Zawiera bloki kodu C++/SQL/Excel, tabele śladów/prawdy, prawdziwe zadania z arkuszy CKE (2023–2026) wraz z plikami danych `.txt` oraz sprawdziany na czas.
-4. **Akademia Kostki Rubika (2×2 i 3×3)**
+4. **Język Angielski (Poziom Rozszerzony — CKE Formuła 2023)**
+   - **32 Działy CKE** podzielone na 3 podkursy: **Słownictwo B2+/C1** (14 działów tematycznych CKE z odsłuchem wymowy `en-GB`), **Gramatyka PR** (10 działów ze schematami SVG i zadaniami transformacji) oraz **Arkusz i Pisanie PR** (8 działów: strategie słuchania/czytania, *Use of English*, 4 formy wypracowań CKE i próbny mini-arkusz).
+5. **Akademia Kostki Rubika (2×2 i 3×3)**
    - 14 poziomów od zera do Sub-10s (2×2) i Sub-20s (3×3), interaktywny podgląd 3D i Stoper WCA.
 
 ---

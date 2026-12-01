@@ -71,6 +71,33 @@ const COURSE_CARDS = [
       'Od przypominajki C++ i pseudokodu CKE po algorytmikę, Excela, SQL i sieci IPv4. Zawiera prawdziwe zadania z arkuszy CKE 2023–2026 oraz pliki danych .txt.',
     highlights: ['Podgląd 1. działu dla gości', 'Prawdziwe zadania CKE + pliki .txt', 'Sprawdziany na czas i kody C++'],
   },
+  {
+    id: 'angvocab',
+    badge: '14 działów CKE • B2+/C1',
+    title: 'Angielski PR — Słownictwo',
+    icon: BookOpen,
+    description:
+      'Kompletna powtórka słownictwa ze wszystkich 14 działów podstawy CKE: kolokacje, phrasal verbs, idiomy, słowotwórstwo, false friends oraz wymowa en-GB.',
+    highlights: ['Wszystkie 14 tematów CKE PR', '168+ fiszek z odsłuchem wymowy', 'Zadania Word Formation i sprawdziany'],
+  },
+  {
+    id: 'anggram',
+    badge: '10 działów • Transformacje',
+    title: 'Angielski PR — Gramatyka',
+    icon: Layers,
+    description:
+      'Całość gramatyki matury rozszerzonej: od czasów i trybów warunkowych po inwersję stylistyczną, cleft sentences, stronę bierną, mowę zależną i przedimki.',
+    highlights: ['10 działów B2+/C1 + schematy SVG', 'Transformacje ze słowem kluczem CKE', 'Smart sprawdzanie (skróty / UK-US)'],
+  },
+  {
+    id: 'angarkusz',
+    badge: '8 działów • Pisanie C1',
+    title: 'Angielski PR — Arkusz i Pisanie',
+    icon: GraduationCap,
+    description:
+      'Strategie rozumienia ze słuchu i czytania, Use of English, pełne wzorce rozprawki (za i przeciw / opinia), artykułu i listu formalnego oraz próbny mini-arkusz.',
+    highlights: ['4 formy wypracowań CKE na 13/13 pkt', 'Wszystkie 6 typów Use of English', 'Finałowy mini-arkusz na czas'],
+  },
 ];
 
 export function WelcomePage({
@@ -268,13 +295,15 @@ export function WelcomePage({
 
               <p className="welcome-world-desc">
                 Kompletne kursy do matury z <strong>Języka Polskiego</strong> (Sprint 7h, Kurs
-                Główny, Matura Ustna), <strong>Fizyki Rozszerzonej</strong> oraz{' '}
+                Główny, Matura Ustna), <strong>Języka Angielskiego (PR)</strong> (Słownictwo,
+                Gramatyka, Arkusz i Pisanie), <strong>Fizyki Rozszerzonej</strong> oraz{' '}
                 <strong>Informatyki Rozszerzonej</strong> (C++, SQL, Excel) z zadaniami CKE i
                 sprawdzianami na czas.
               </p>
 
               <div className="welcome-world-pills">
                 <span><BookOpen size={13} /> Polski PP + Ustna</span>
+                <span><GraduationCap size={13} /> Angielski PR (32 działy)</span>
                 <span><Zap size={13} /> Fizyka PR + CKE</span>
                 <span><Layers size={13} /> Informatyka PR (C++)</span>
                 <span><Trophy size={13} /> Ranking Top 10</span>
@@ -297,6 +326,14 @@ export function WelcomePage({
                   <GraduationCap size={16} />
                   Otwórz Język Polski
                   <ArrowRight size={16} />
+                </button>
+                <button
+                  type="button"
+                  className="secondary-btn"
+                  onClick={() => (onEnterCourse ? onEnterCourse('angvocab') : onEnterGuest?.())}
+                >
+                  <BookOpen size={15} />
+                  Angielski (PR)
                 </button>
                 <button
                   type="button"
@@ -394,7 +431,7 @@ export function WelcomePage({
                 <CheckCircle2 size={15} /> Zapis postępów w chmurze
               </span>
               <span>
-                <Layers size={15} /> Polski • Fizyka • Informatyka
+                <Layers size={15} /> Polski • Angielski PR • Fizyka • Informatyka
               </span>
               <span>
                 <Trophy size={15} /> Rankingi Top 10 z kursów

@@ -581,4 +581,84 @@ describe('Backend Auth, Account Generator & Progress Isolation', () => {
     const lockData = await lockRes.json();
     assert.equal(lockData.user.allowedCourses.includes('owow'), false);
   });
+
+  it('13. Locks angvocab/anggram/angarkusz by default for students, toggles access via admin, and classifies English progress & leaderboard', async () => {
+    const meAdminRes = await fetch(`${baseUrl}/api/auth/me`, {
+      headers: { Authorization: `Bearer ${adminToken}` },
+    });
+    assert.equal(meAdminRes.status, 200);
+    const meAdmin = await meAdminRes.json();
+    assert.ok(meAdmin.user.allowedCourses.includes('angvocab'));
+    assert.ok(meAdmin.user.allowedCourses.includes('anggram'));
+    assert.ok(meAdmin.user.allowedCourses.includes('angarkusz'));
+
+    const createRes = await fetch(`${baseUrl}/api/admin/users`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${adminToken}`,
+      },
+      body: JSON.stringify({ displayName: 'AnglistaPR' }),
+    });
+    assert.equal(createRes.status, 201);
+    const created = await createRes.json();
+    assert.equal(created.user.allowedCourses.includes('angvocab'), false);
+    assert.equal(created.user.allowedCourses.includes('anggram'), false);
+    assert.equal(created.user.allowedCourses.includes('angarkusz'), false);
+
+    const unlockRes = await fetch(`${baseUrl}/api/admin/users/${created.user.id}/courses`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${adminToken}`,
+      },
+      body: JSON.stringify({
+        allowedCourses: [...created.user.allowedCourses, 'angvocab', 'anggram', 'angarkusz'],
+      }),
+    });
+    assert.equal(unlockRes.status, 200);
+    const unlockData = await unlockRes.json();
+    assert.ok(unlockData.user.allowedCourses.includes('angvocab'));
+    assert.ok(unlockData.user.allowedCourses.includes('anggram'));
+    assert.ok(unlockData.user.allowedCourses.includes('angarkusz'));
+
+    const loginRes = await fetch(`${baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: created.user.username, password: created.plainPassword }),
+    });
+    const loginData = await loginRes.json();
+
+    const saveRes = await fetch(`${baseUrl}/api/progress`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${loginData.token}`,
+      },
+      body: JSON.stringify({
+        progress: {
+          theme: 'dark',
+          activeCourse: 'angvocab',
+          activeLevelByCourse: { angvocab: 'engv-02', anggram: 'engg-01', angarkusz: 'enga-03' },
+          checkedNotes: { 'evn1-1': true, 'egn1-1': true, 'ean3-1': true },
+          cardStatus: { 'evf1-1': 'known', 'egf1-1': 'known', 'eaf3-1': 'known' },
+          quizScores: { 'engv-01': 7, 'engg-01': 8, 'enga-03': 7 },
+          quizAttempts: { 'engv-01': 1, 'engg-01': 2, 'enga-03': 1 },
+        },
+      }),
+    });
+    assert.equal(saveRes.status, 200);
+
+    for (const courseKey of ['angvocab', 'anggram', 'angarkusz']) {
+      const lbRes = await fetch(`${baseUrl}/api/public/leaderboard?course=${courseKey}`);
+      assert.equal(lbRes.status, 200);
+      const lbData = await lbRes.json();
+      const entry = lbData.leaderboard.find((u) => u.displayName === 'AnglistaPR');
+      assert.ok(entry, `Missing AnglistaPR in ${courseKey} leaderboard`);
+      assert.equal(entry.stats.notesCount, 1);
+      assert.equal(entry.stats.knownCards, 1);
+      assert.equal(entry.stats.quizzesTaken, 1);
+      assert.equal(entry.stats.xp, 15 + 10 + 80);
+    }
+  });
 });

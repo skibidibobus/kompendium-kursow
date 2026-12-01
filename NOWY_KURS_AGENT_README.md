@@ -39,9 +39,12 @@ Ten dokument jest kompletnym przewodnikiem wdrożeniowym dla kolejnego agenta AI
 | `rubik2` | Kostka 2×2 | `#/kostka-rubika/2x2` | `matura-app/src/data/rubik/index.js` | `r2-01` .. `r2-06` | `r2n*` / `r2f*` / `r2q*` | Publiczny otwarty |
 | `rubik3` | Kostka 3×3 | `#/kostka-rubika/3x3` | `matura-app/src/data/rubik/index.js` | `r3-01` .. `r3-08` | `r3n*` / `r3f*` / `r3q*` | Publiczny otwarty |
 | `owow` | Olimpiada OWoW (I etap) | `#/owow` | `matura-app/src/data/owow/index.js` | `owow-01` .. `owow-10` | `on*` / `of*` / `oq*` | **Tylko admin** (uczniowie przez Panel Admina) |
+| `angvocab` | Angielski PR — Słownictwo | `#/angielski` | `matura-app/src/data/angielski/index.js` | `engv-01` .. `engv-14` | `evn*` / `evf*` / `evq*` | Gość: dział 1; uczniowie: przez Panel Admina |
+| `anggram` | Angielski PR — Gramatyka | `#/angielski/gramatyka` | `matura-app/src/data/angielski/index.js` | `engg-01` .. `engg-10` | `egn*` / `egf*` / `egq*` | Gość: dział 1; uczniowie: przez Panel Admina |
+| `angarkusz` | Angielski PR — Arkusz i Pisanie | `#/angielski/arkusz` | `matura-app/src/data/angielski/index.js` | `enga-01` .. `enga-08` | `ean*` / `eaf*` / `eaq*` | Gość: dział 1; uczniowie: przez Panel Admina |
 
 > **KRYTYCZNA ZASADA PREFIKSÓW!**
-> Funkcje `classifyNoteCourse`, `classifyCardCourse` i `classifyQuizCourse` w `server/store.js` klasyfikują postęp i XP ucznia na podstawie prefiksów ID. Nowy kurs **MUSI** mieć całkowicie unikalne, niekolidujące prefiksy (np. dla matematyki: dział `math-01`, notatki `mn1-1`, fiszki `mf1-1`, quiz `mq1-1`, zadania CKE `cke-math-01-1`, sprawdzian `ex-math-01-1`). **Uwaga:** sprawdź, aby prefiks nie zaczynał się od `u`, `kn`, `kf`, `pn`, `pf`, `infn`, `inff`, `r2`, `r3`, `on`, `of`, `dept-`, `phys-`, `inf-`, `owow-`!
+> Funkcje `classifyNoteCourse`, `classifyCardCourse` i `classifyQuizCourse` w `server/store.js` klasyfikują postęp i XP ucznia na podstawie prefiksów ID. Nowy kurs **MUSI** mieć całkowicie unikalne, niekolidujące prefiksy (np. dla matematyki: dział `math-01`, notatki `mn1-1`, fiszki `mf1-1`, quiz `mq1-1`, zadania CKE `cke-math-01-1`, sprawdzian `ex-math-01-1`). **Uwaga:** sprawdź, aby prefiks nie zaczynał się od `u`, `kn`, `kf`, `pn`, `pf`, `infn`, `inff`, `r2`, `r3`, `on`, `of`, `evn`, `evf`, `egn`, `egf`, `ean`, `eaf`, `dept-`, `phys-`, `inf-`, `owow-`, `engv-`, `engg-`, `enga-`!
 
 ---
 

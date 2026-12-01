@@ -212,14 +212,17 @@ test('App SSR: guests preview Dział 1 of Informatyka, Dział 2 is locked for gu
   globalThis.localStorage.clear();
 });
 
-test('coursesCatalog covers all 8 courses and AdminDashboardView/AccountModal load cleanly', async () => {
+test('coursesCatalog covers all 11 courses and AdminDashboardView/AccountModal load cleanly', async () => {
   const { ALL_COURSE_IDS, ALL_COURSES_CATALOG } = await loadComponent('/src/data/coursesCatalog.js');
   const { AdminDashboardView } = await loadComponent('/src/components/AdminDashboardView.jsx');
   const { AccountModal } = await loadComponent('/src/components/AccountModal.jsx');
 
-  assert.equal(ALL_COURSES_CATALOG.length, 8);
+  assert.equal(ALL_COURSES_CATALOG.length, 11);
   assert.ok(ALL_COURSE_IDS.includes('informatyka'));
   assert.ok(ALL_COURSE_IDS.includes('owow'));
+  assert.ok(ALL_COURSE_IDS.includes('angvocab'));
+  assert.ok(ALL_COURSE_IDS.includes('anggram'));
+  assert.ok(ALL_COURSE_IDS.includes('angarkusz'));
 
   const adminHtml = renderToStaticMarkup(
     React.createElement(AdminDashboardView, {
@@ -245,7 +248,7 @@ test('coursesCatalog covers all 8 courses and AdminDashboardView/AccountModal lo
       onLogout: () => {},
     })
   );
-  assert.ok(modalHtml.includes('+ Wszystkie kursy (8)'), 'AccountModal generator shows all-courses quick button');
+  assert.ok(modalHtml.includes('+ Wszystkie kursy (11)'), 'AccountModal generator shows all-courses quick button');
   assert.ok(modalHtml.includes('OWoW'), 'AccountModal includes OWoW course pill');
   assert.ok(modalHtml.includes('Informatyka PR'), 'AccountModal includes Informatyka PR course pill');
 });
