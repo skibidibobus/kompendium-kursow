@@ -5380,3 +5380,56 @@ button {
   color: var(--text-muted);
   border-bottom: 1px solid var(--border);
 }
+
+/* === Admin Bulk & All-Courses Quick Controls === */
+.course-access-pill.all-courses {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft, rgba(99, 102, 241, 0.12));
+  font-weight: 700;
+}
+
+.course-access-pill.all-courses:hover {
+  background: var(--accent);
+  color: #fff;
+}
+
+.course-access-pill.all-courses.allowed,
+.course-access-pill.all-courses.enabled {
+  border-color: var(--success);
+  color: var(--success);
+  background: var(--success-soft);
+}
+
+.admin-bulk-card,
+.admin-section-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.admin-bulk-card {
+  background: var(--bg-card);
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+}
+
+.admin-course-grant-all-btn {
+  margin-top: 8px;
+  align-self: flex-start;
+}
+
+.admin-course-chip.clickable {
+  background: transparent;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.12s ease, opacity 0.15s ease;
+}
+
+.admin-course-chip.clickable:hover {
+  border-color: var(--accent);
+  opacity: 1;
+}

@@ -27,19 +27,35 @@ import { FIZYKA_LEVELS } from '../data/fizyka';
 import { INFORMATYKA_LEVELS } from '../data/informatyka';
 import { RUBIK2_LEVELS, RUBIK3_LEVELS } from '../data/rubik';
 import { OWOW_LEVELS } from '../data/owow';
+import {
+  ALL_COURSE_IDS,
+  ALL_COURSES_CATALOG,
+  DEFAULT_STUDENT_COURSE_IDS,
+} from '../data/coursesCatalog';
 
-const COURSES_META = [
-  { id: 'probna', label: 'Matura Próbna (7h)', shortLabel: 'Sprint 7h', levels: LEVELS },
-  { id: 'kurs', label: 'Kurs Główny', shortLabel: 'Kurs Główny', levels: KURS_PODSTAWOWY_LEVELS },
-  { id: 'ustna', label: 'Matura Ustna', shortLabel: 'Matura Ustna', levels: ORAL_LEVELS },
-  { id: 'fizyka', label: 'Fizyka (PR)', shortLabel: 'Fizyka PR', levels: FIZYKA_LEVELS },
-  { id: 'informatyka', label: 'Informatyka (PR)', shortLabel: 'Informatyka PR', levels: INFORMATYKA_LEVELS },
-  { id: 'rubik2', label: 'Kostka Rubika 2×2', shortLabel: 'Kostka 2×2', levels: RUBIK2_LEVELS },
-  { id: 'rubik3', label: 'Kostka Rubika 3×3', shortLabel: 'Kostka 3×3', levels: RUBIK3_LEVELS },
-  { id: 'owow', label: 'Olimpiada OWoW (I etap)', shortLabel: 'OWoW', levels: OWOW_LEVELS },
-];
+const COURSE_LEVELS_BY_ID = {
+  probna: LEVELS,
+  kurs: KURS_PODSTAWOWY_LEVELS,
+  ustna: ORAL_LEVELS,
+  fizyka: FIZYKA_LEVELS,
+  informatyka: INFORMATYKA_LEVELS,
+  rubik2: RUBIK2_LEVELS,
+  rubik3: RUBIK3_LEVELS,
+  owow: OWOW_LEVELS,
+};
 
-const DEFAULT_STUDENT_CREATE_COURSES = ['probna', 'kurs', 'ustna', 'rubik2', 'rubik3'];
+const COURSES_META = ALL_COURSES_CATALOG.map((c) => ({
+  ...c,
+  levels: COURSE_LEVELS_BY_ID[c.id] || [],
+}));
+
+const DEFAULT_STUDENT_CREATE_COURSES = DEFAULT_STUDENT_COURSE_IDS;
+
+function getUserCourseList(user) {
+  if (Array.isArray(user?.rawAllowedCourses)) return user.rawAllowedCourses;
+  if (Array.isArray(user?.allowedCourses)) return user.allowedCourses;
+  return [];
+}
 
 const LOG_TYPE_META = {
   login: { label: 'Logowanie', tone: 'ok' },
@@ -378,11 +394,7 @@ export function AdminDashboardView({
   };
 
   const handleToggleCourseAccess = async (user, courseId) => {
-    const current = Array.isArray(user.rawAllowedCourses)
-      ? user.rawAllowedCourses
-      : Array.isArray(user.allowedCourses)
-        ? user.allowedCourses
-        : [];
+    const current = getUserCourseList(user);
     const next = current.includes(courseId)
       ? current.filter((c) => c !== courseId)
       : [...current, courseId];
@@ -394,6 +406,55 @@ export function AdminDashboardView({
         prev.map((u) => (u.id === user.id ? { ...u, ...res.user, rawAllowedCourses: next } : u))
       );
       setNotice(`Zaktualizowano dostęp do kursów dla: ${user.displayName}`);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusyUserId('');
+    }
+  };
+
+  const handleGrantAllCourses = async (user) => {
+    const next = [...ALL_COURSE_IDS];
+    setBusyUserId(user.id);
+    setError('');
+    try {
+      const res = await apiClient.updateUserCourses(token, user.id, next);
+      setUsers((prev) =>
+        prev.map((u) => (u.id === user.id ? { ...u, ...res.user, rawAllowedCourses: next } : u))
+      );
+      setNotice(`Odblokowano wszystkie ${ALL_COURSE_IDS.length} kursów dla: ${user.displayName}`);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusyUserId('');
+    }
+  };
+
+  const handleBulkGrantCourses = async (targetUsers, courseIdOrAll, label) => {
+    const students = (targetUsers || []).filter((u) => u.role !== 'admin');
+    if (students.length === 0) {
+      setNotice('Brak uczniów do aktualizacji.');
+      return;
+    }
+    setBusyUserId('__bulk__');
+    setError('');
+    try {
+      const updates = await Promise.all(
+        students.map(async (u) => {
+          const current = getUserCourseList(u);
+          const next =
+            courseIdOrAll === '__all__'
+              ? [...ALL_COURSE_IDS]
+              : current.includes(courseIdOrAll)
+                ? current
+                : [...current, courseIdOrAll];
+          const res = await apiClient.updateUserCourses(token, u.id, next);
+          return { id: u.id, user: { ...u, ...res.user, rawAllowedCourses: next } };
+        })
+      );
+      const updatedMap = new Map(updates.map((x) => [x.id, x.user]));
+      setUsers((prev) => prev.map((u) => updatedMap.get(u.id) || u));
+      setNotice(`Nadano dostęp (${label}) dla ${students.length} uczniów.`);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -647,19 +708,45 @@ export function AdminDashboardView({
                     <span>Lider: <strong>{pc.topStudent.name}</strong> ({pc.topStudent.xp} XP • {pc.topStudent.pct}%)</span>
                   </div>
                 )}
+                {analytics.studentCount > 0 && pc.unlockedCount < analytics.studentCount && (
+                  <button
+                    type="button"
+                    className="course-access-pill admin-course-grant-all-btn"
+                    onClick={() => handleBulkGrantCourses(studentAccounts, pc.id, pc.shortLabel)}
+                    disabled={busyUserId === '__bulk__'}
+                  >
+                    + Odblokuj wszystkim uczniom
+                  </button>
+                )}
               </div>
             ))}
           </div>
 
-          <h2 className="admin-section-title">
-            <Users size={17} />
-            <span>Postęp uczniów i szybki podgląd konta</span>
-          </h2>
+          <div className="admin-section-title-row">
+            <h2 className="admin-section-title" style={{ margin: 0 }}>
+              <Users size={17} />
+              <span>Postęp uczniów i szybki podgląd konta</span>
+            </h2>
+            {analytics.enrichedStudents.length > 0 && (
+              <button
+                type="button"
+                className="course-access-pill all-courses"
+                onClick={() => handleBulkGrantCourses(studentAccounts, '__all__', 'wszystkie kursy')}
+                disabled={busyUserId === '__bulk__'}
+              >
+                + Nadaj wszystkie kursy wszystkim uczniom
+              </button>
+            )}
+          </div>
           <div className="admin-student-cards">
             {analytics.enrichedStudents.length === 0 ? (
               <div className="admin-empty-box">Brak kont uczniów. Dodaj pierwszego ucznia w zakładce „Konta i Dostępy”.</div>
             ) : (
-              analytics.enrichedStudents.map((s) => (
+              analytics.enrichedStudents.map((s) => {
+                const studentCourses = getUserCourseList(s);
+                const hasAllCourses = ALL_COURSE_IDS.every((id) => studentCourses.includes(id));
+                const isBusy = busyUserId === s.id || busyUserId === '__bulk__';
+                return (
                 <div key={s.id} className="admin-student-row">
                   <div className="admin-student-main">
                     <div className="admin-student-identity">
@@ -692,16 +779,30 @@ export function AdminDashboardView({
                       )}
                     </div>
                     <div className="admin-student-courses-mini">
+                      <button
+                        type="button"
+                        className={`course-access-pill all-courses ${hasAllCourses ? 'allowed' : ''}`}
+                        onClick={() => handleGrantAllCourses(s)}
+                        disabled={isBusy}
+                        title="Jednym kliknięciem nadaj tej osobie dostęp do wszystkich kursów"
+                      >
+                        {hasAllCourses ? `✓ Wszystkie (${ALL_COURSE_IDS.length}/${ALL_COURSE_IDS.length})` : '+ Wszystkie kursy'}
+                      </button>
                       {COURSES_META.map((c) => {
-                        const unlocked = (s.allowedCourses || []).includes(c.id);
+                        const unlocked = studentCourses.includes(c.id);
                         const br = s.byCourse[c.id];
                         return (
-                          <span
+                          <button
                             key={c.id}
-                            className={`admin-course-chip ${unlocked ? 'unlocked' : 'locked'}`}
+                            type="button"
+                            className={`admin-course-chip clickable ${unlocked ? 'unlocked' : 'locked'}`}
+                            onClick={() => handleToggleCourseAccess(s, c.id)}
+                            disabled={isBusy}
+                            title={unlocked ? `Kliknij, aby zablokować: ${c.label}` : `Kliknij, aby odblokować: ${c.label}`}
                           >
+                            {unlocked ? '✓ ' : '+ '}
                             {c.shortLabel}: {unlocked ? `${br.pct}%` : 'zablokowany'}
-                          </span>
+                          </button>
                         );
                       })}
                     </div>
@@ -717,7 +818,8 @@ export function AdminDashboardView({
                     </button>
                   </div>
                 </div>
-              ))
+                );
+              })
             )}
           </div>
         </div>
@@ -768,6 +870,22 @@ export function AdminDashboardView({
             </div>
             <div className="course-access-row" style={{ marginTop: 10 }}>
               <span className="course-access-label">Początkowy dostęp do kursów:</span>
+              <button
+                type="button"
+                className={`course-access-pill all-courses ${
+                  ALL_COURSE_IDS.every((id) => newAllowedCourses.includes(id)) ? 'allowed' : ''
+                }`}
+                onClick={() => setNewAllowedCourses([...ALL_COURSE_IDS])}
+              >
+                + Wszystkie kursy ({ALL_COURSE_IDS.length})
+              </button>
+              <button
+                type="button"
+                className="course-access-pill"
+                onClick={() => setNewAllowedCourses([...DEFAULT_STUDENT_CREATE_COURSES])}
+              >
+                Domyślne
+              </button>
               {COURSES_META.map((c) => {
                 const enabled = newAllowedCourses.includes(c.id);
                 return (
@@ -845,6 +963,36 @@ export function AdminDashboardView({
               placeholder="Szukaj po imieniu lub loginie..."
             />
           </div>
+
+          {filteredUsers.some((u) => u.role !== 'admin') && (
+            <div className="admin-bulk-card">
+              <div className="course-access-row">
+                <span className="course-access-label">
+                  Masowo nadaj widocznym ({filteredUsers.filter((u) => u.role !== 'admin').length}):
+                </span>
+                <button
+                  type="button"
+                  className="course-access-pill all-courses"
+                  onClick={() => handleBulkGrantCourses(filteredUsers, '__all__', 'wszystkie kursy')}
+                  disabled={busyUserId === '__bulk__'}
+                >
+                  + Wszystkie kursy wszystkim
+                </button>
+                {COURSES_META.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    className="course-access-pill"
+                    onClick={() => handleBulkGrantCourses(filteredUsers, c.id, c.shortLabel)}
+                    disabled={busyUserId === '__bulk__'}
+                    title={`Odblokuj kurs ${c.label} wszystkim widocznym uczniom`}
+                  >
+                    + {c.shortLabel}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           <div className="admin-users-list">
             {filteredUsers.map((u) => {
@@ -941,26 +1089,38 @@ export function AdminDashboardView({
                     <>
                       <div className="course-access-row">
                         <span className="course-access-label">Dostęp do kursów:</span>
-                        {COURSES_META.map((c) => {
-                          const rawCourses = Array.isArray(u.rawAllowedCourses)
-                            ? u.rawAllowedCourses
-                            : Array.isArray(u.allowedCourses)
-                              ? u.allowedCourses
-                              : [];
-                          const allowed = rawCourses.includes(c.id);
+                        {(() => {
+                          const rawCourses = getUserCourseList(u);
+                          const hasAll = ALL_COURSE_IDS.every((id) => rawCourses.includes(id));
                           return (
-                            <button
-                              key={c.id}
-                              type="button"
-                              className={`course-access-pill ${allowed ? 'allowed' : 'blocked'}`}
-                              onClick={() => handleToggleCourseAccess(u, c.id)}
-                              disabled={busy}
-                            >
-                              {allowed ? <Check size={12} /> : null}
-                              <span>{c.shortLabel}</span>
-                            </button>
+                            <>
+                              <button
+                                type="button"
+                                className={`course-access-pill all-courses ${hasAll ? 'allowed' : ''}`}
+                                onClick={() => handleGrantAllCourses(u)}
+                                disabled={busy || busyUserId === '__bulk__'}
+                                title="Jednym kliknięciem nadaj tej osobie wszystkie kursy"
+                              >
+                                {hasAll ? `✓ Wszystkie (${ALL_COURSE_IDS.length}/${ALL_COURSE_IDS.length})` : '+ Wszystkie kursy'}
+                              </button>
+                              {COURSES_META.map((c) => {
+                                const allowed = rawCourses.includes(c.id);
+                                return (
+                                  <button
+                                    key={c.id}
+                                    type="button"
+                                    className={`course-access-pill ${allowed ? 'allowed' : 'blocked'}`}
+                                    onClick={() => handleToggleCourseAccess(u, c.id)}
+                                    disabled={busy || busyUserId === '__bulk__'}
+                                  >
+                                    {allowed ? <Check size={12} /> : null}
+                                    <span>{c.shortLabel}</span>
+                                  </button>
+                                );
+                              })}
+                            </>
                           );
-                        })}
+                        })()}
                       </div>
                       <div className="course-access-row">
                         <span className="course-access-label">Czas dostępu:</span>

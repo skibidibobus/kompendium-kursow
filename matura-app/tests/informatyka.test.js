@@ -211,3 +211,41 @@ test('App SSR: guests preview Dział 1 of Informatyka, Dział 2 is locked for gu
 
   globalThis.localStorage.clear();
 });
+
+test('coursesCatalog covers all 8 courses and AdminDashboardView/AccountModal load cleanly', async () => {
+  const { ALL_COURSE_IDS, ALL_COURSES_CATALOG } = await loadComponent('/src/data/coursesCatalog.js');
+  const { AdminDashboardView } = await loadComponent('/src/components/AdminDashboardView.jsx');
+  const { AccountModal } = await loadComponent('/src/components/AccountModal.jsx');
+
+  assert.equal(ALL_COURSES_CATALOG.length, 8);
+  assert.ok(ALL_COURSE_IDS.includes('informatyka'));
+  assert.ok(ALL_COURSE_IDS.includes('owow'));
+
+  const adminHtml = renderToStaticMarkup(
+    React.createElement(AdminDashboardView, {
+      token: 'test-token',
+      currentUser: { id: 'admin', role: 'admin', username: 'admin', displayName: 'Admin' },
+      onImpersonateUser: () => {},
+    })
+  );
+  assert.ok(adminHtml.includes('Panel Zarządzania Kursem'), 'AdminDashboardView renders cleanly');
+  assert.ok(adminHtml.includes('Informatyka (PR)'), 'AdminDashboardView includes Informatyka (PR)');
+  assert.ok(adminHtml.includes('Olimpiada OWoW'), 'AdminDashboardView includes OWoW');
+
+  const modalHtml = renderToStaticMarkup(
+    React.createElement(AccountModal, {
+      isOpen: true,
+      onClose: () => {},
+      authSession: {
+        token: 'test-token',
+        user: { id: 'admin', role: 'admin', username: 'admin', displayName: 'Admin' },
+      },
+      syncStatus: 'Zsynchronizowano',
+      onLoginSuccess: () => {},
+      onLogout: () => {},
+    })
+  );
+  assert.ok(modalHtml.includes('+ Wszystkie kursy (8)'), 'AccountModal generator shows all-courses quick button');
+  assert.ok(modalHtml.includes('OWoW'), 'AccountModal includes OWoW course pill');
+  assert.ok(modalHtml.includes('Informatyka PR'), 'AccountModal includes Informatyka PR course pill');
+});

@@ -16,6 +16,12 @@ import {
   X,
 } from 'lucide-react';
 import { apiClient } from '../api/client';
+import {
+  ALL_COURSE_IDS,
+  ALL_COURSES_CATALOG,
+  COURSE_SHORT_LABELS_MAP,
+  DEFAULT_STUDENT_COURSE_IDS,
+} from '../data/coursesCatalog';
 
 const LOG_TYPE_META = {
   login: { label: 'Logowanie', tone: 'ok' },
@@ -28,27 +34,12 @@ const LOG_TYPE_META = {
   user_deleted: { label: 'Usunięto konto', tone: 'danger' },
 };
 
-const ALL_COURSES_LIST = [
-  { id: 'probna', label: 'Sprint 7h' },
-  { id: 'kurs', label: 'Kurs Główny' },
-  { id: 'ustna', label: 'Matura Ustna' },
-  { id: 'fizyka', label: 'Fizyka (PR)' },
-  { id: 'informatyka', label: 'Informatyka (PR)' },
-  { id: 'rubik2', label: 'Kostka 2×2' },
-  { id: 'rubik3', label: 'Kostka 3×3' },
-  { id: 'owow', label: 'Olimpiada OWoW' },
-];
+const ALL_COURSES_LIST = ALL_COURSES_CATALOG.map((c) => ({
+  id: c.id,
+  label: c.shortLabel,
+}));
 
-const COURSE_LABELS = {
-  probna: 'Sprint 7h',
-  kurs: 'Kurs Główny',
-  ustna: 'Matura Ustna',
-  fizyka: 'Fizyka (PR)',
-  informatyka: 'Informatyka (PR)',
-  rubik2: 'Kostka 2×2',
-  rubik3: 'Kostka 3×3',
-  owow: 'Olimpiada OWoW',
-};
+const COURSE_LABELS = COURSE_SHORT_LABELS_MAP;
 
 function formatDateTime(iso) {
   if (!iso) return 'brak aktywności';
@@ -90,6 +81,7 @@ export function AccountModal({
   const [newDisplayName, setNewDisplayName] = useState('');
   const [newUsername, setNewUsername] = useState('');
   const [newPassword, setNewPassword] = useState('');
+  const [newAllowedCourses, setNewAllowedCourses] = useState(DEFAULT_STUDENT_COURSE_IDS);
   const [generatedCreds, setGeneratedCreds] = useState(null);
   const [copiedCreds, setCopiedCreds] = useState(false);
   const backupInputRef = useRef(null);
@@ -178,6 +170,7 @@ export function AccountModal({
         displayName: newDisplayName.trim(),
         username: newUsername.trim() || undefined,
         password: newPassword.trim() || undefined,
+        allowedCourses: newAllowedCourses,
       });
       setGeneratedCreds({
         displayName: data.user.displayName,
@@ -188,6 +181,7 @@ export function AccountModal({
       setNewDisplayName('');
       setNewUsername('');
       setNewPassword('');
+      setNewAllowedCourses(DEFAULT_STUDENT_COURSE_IDS);
       await Promise.all([
         loadLeaderboard(authSession.token),
         loadLogs(authSession.token, logFilter),
@@ -259,6 +253,42 @@ export function AccountModal({
       : [...current, courseId];
     try {
       await apiClient.updateUserCourses(authSession.token, user.id, next);
+      await Promise.all([
+        loadLeaderboard(authSession.token),
+        loadLogs(authSession.token, logFilter),
+      ]);
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const handleGrantAllCourses = async (user) => {
+    if (!authSession?.token) return;
+    setError('');
+    setNotice('');
+    try {
+      await apiClient.updateUserCourses(authSession.token, user.id, ALL_COURSE_IDS);
+      setNotice(`Odblokowano wszystkie ${ALL_COURSE_IDS.length} kursów dla: ${user.displayName}`);
+      await Promise.all([
+        loadLeaderboard(authSession.token),
+        loadLogs(authSession.token, logFilter),
+      ]);
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const handleBulkGrantAllCourses = async () => {
+    if (!authSession?.token || leaderboard.length === 0) return;
+    setError('');
+    setNotice('');
+    try {
+      await Promise.all(
+        leaderboard.map((u) =>
+          apiClient.updateUserCourses(authSession.token, u.id, ALL_COURSE_IDS)
+        )
+      );
+      setNotice(`Odblokowano wszystkie ${ALL_COURSE_IDS.length} kursów dla ${leaderboard.length} uczniów.`);
       await Promise.all([
         loadLeaderboard(authSession.token),
         loadLogs(authSession.token, logFilter),
@@ -571,6 +601,38 @@ export function AccountModal({
                       </button>
                     </form>
 
+                    <div className="course-access-row" style={{ marginTop: 8, marginBottom: 10 }}>
+                      <span className="course-access-label">Początkowe kursy:</span>
+                      <button
+                        type="button"
+                        className={`course-access-pill all-courses ${
+                          ALL_COURSE_IDS.every((id) => newAllowedCourses.includes(id)) ? 'enabled' : ''
+                        }`}
+                        onClick={() => setNewAllowedCourses([...ALL_COURSE_IDS])}
+                      >
+                        + Wszystkie kursy ({ALL_COURSE_IDS.length})
+                      </button>
+                      {ALL_COURSES_LIST.map((c) => {
+                        const enabled = newAllowedCourses.includes(c.id);
+                        return (
+                          <button
+                            key={c.id}
+                            type="button"
+                            className={`course-access-pill ${enabled ? 'enabled' : ''}`}
+                            onClick={() =>
+                              setNewAllowedCourses((prev) =>
+                                prev.includes(c.id) ? prev.filter((x) => x !== c.id) : [...prev, c.id]
+                              )
+                            }
+                            aria-pressed={enabled}
+                          >
+                            {enabled ? '✓ ' : '+ '}
+                            {c.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+
                     {generatedCreds && (
                       <div className="creds-box">
                         <div>
@@ -594,6 +656,16 @@ export function AccountModal({
                     Ranking uczniów (bez admina)
                   </h4>
                   <div className="user-row-actions">
+                    {isAdmin && leaderboard.length > 0 && (
+                      <button
+                        type="button"
+                        className="check-note-btn"
+                        onClick={handleBulkGrantAllCourses}
+                        title="Nadaj wszystkie kursy wszystkim uczniom na liście"
+                      >
+                        + Wszystkie wszystkim
+                      </button>
+                    )}
                     <button
                       type="button"
                       className="check-note-btn"
@@ -673,22 +745,38 @@ export function AccountModal({
                             <>
                               <div className="course-access-row">
                                 <span className="course-access-label">Dostęp do kursów:</span>
-                                {ALL_COURSES_LIST.map((c) => {
-                                  const enabled = (u.allowedCourses || []).includes(c.id);
+                                {(() => {
+                                  const userCourses = Array.isArray(u.allowedCourses) ? u.allowedCourses : [];
+                                  const hasAll = ALL_COURSE_IDS.every((id) => userCourses.includes(id));
                                   return (
-                                    <button
-                                      key={c.id}
-                                      type="button"
-                                      className={`course-access-pill ${enabled ? 'enabled' : ''}`}
-                                      onClick={() => handleToggleCourseAccess(u, c.id)}
-                                      aria-pressed={enabled}
-                                      title={enabled ? `Zablokuj ${c.label}` : `Odblokuj ${c.label}`}
-                                    >
-                                      {enabled ? '✓ ' : '+ '}
-                                      {c.label}
-                                    </button>
+                                    <>
+                                      <button
+                                        type="button"
+                                        className={`course-access-pill all-courses ${hasAll ? 'enabled' : ''}`}
+                                        onClick={() => handleGrantAllCourses(u)}
+                                        title="Jednym kliknięciem odblokuj wszystkie kursy dla tej osoby"
+                                      >
+                                        {hasAll ? `✓ Wszystkie (${ALL_COURSE_IDS.length}/${ALL_COURSE_IDS.length})` : '+ Wszystkie kursy'}
+                                      </button>
+                                      {ALL_COURSES_LIST.map((c) => {
+                                        const enabled = userCourses.includes(c.id);
+                                        return (
+                                          <button
+                                            key={c.id}
+                                            type="button"
+                                            className={`course-access-pill ${enabled ? 'enabled' : ''}`}
+                                            onClick={() => handleToggleCourseAccess(u, c.id)}
+                                            aria-pressed={enabled}
+                                            title={enabled ? `Zablokuj ${c.label}` : `Odblokuj ${c.label}`}
+                                          >
+                                            {enabled ? '✓ ' : '+ '}
+                                            {c.label}
+                                          </button>
+                                        );
+                                      })}
+                                    </>
                                   );
-                                })}
+                                })()}
                               </div>
                               <div className="user-row-actions">
                               <button
