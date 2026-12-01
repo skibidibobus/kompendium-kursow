@@ -1,6 +1,6 @@
-# Platforma Edukacyjna — Kompleksowy Zestaw Kursów Maturalnych (i Speedcubingu)
+# Kompendium Kursów — Platforma Edukacyjna (Matura CKE, OWoW & Kostka Rubika)
 
-Kompleksowa platforma przygotowania do egzaminu maturalnego CKE (Formuła 2023) łącząca materiały z **wielu przedmiotów** w ustrukturyzowanej aplikacji webowej (React 19 + Vite) z własnym backendem Node.js (JWT, statystyki, Panel Admina i synchronizacja postępów).
+Kompleksowe kompendium kursów edukacyjnych (https://skibidibobus.github.io/kompendium-kursow/) łączące przygotowanie do matury CKE (Formuła 2023), Olimpiady OWoW oraz Akademii Kostki Rubika w ustrukturyzowanej aplikacji webowej (React 19 + Vite) z własnym backendem Node.js (JWT, statystyki, Panel Admina i synchronizacja postępów).
 
 ## Dostępne kursy na platformie
 

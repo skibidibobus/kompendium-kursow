@@ -76,14 +76,14 @@ const COURSE_LABELS = {
 };
 
 const COURSE_DOCUMENT_TITLES = {
-  probna: 'Matura z Polskiego — Sprint 7h',
-  kurs: 'Matura z Polskiego — Kurs Główny',
-  ustna: 'Matura Ustna z Polskiego',
-  fizyka: 'Matura Fizyka (PR) — CKE',
-  informatyka: 'Matura Informatyka (PR) — CKE',
-  rubik2: 'Akademia Kostki Rubika — 2×2',
-  rubik3: 'Akademia Kostki Rubika — 3×3',
-  owow: 'Olimpiada Wiedzy o Wynalazczości — I Etap',
+  probna: 'Matura z Polskiego — Sprint 7h • Kompendium Kursów',
+  kurs: 'Matura z Polskiego — Kurs Główny • Kompendium Kursów',
+  ustna: 'Matura Ustna z Polskiego • Kompendium Kursów',
+  fizyka: 'Matura Fizyka (PR) — CKE • Kompendium Kursów',
+  informatyka: 'Matura Informatyka (PR) — CKE • Kompendium Kursów',
+  rubik2: 'Akademia Kostki Rubika 2×2 • Kompendium Kursów',
+  rubik3: 'Akademia Kostki Rubika 3×3 • Kompendium Kursów',
+  owow: 'Olimpiada OWoW — I Etap • Kompendium Kursów',
 };
 
 function parseHashRoute() {
@@ -265,9 +265,9 @@ export function App() {
     syncHashRoute(showWelcome, activeCourse);
     if (typeof document !== 'undefined' && typeof window !== 'undefined' && window.location?.protocol?.startsWith('http')) {
       if (showWelcome) {
-        document.title = 'SkibidiBobus — Matura CKE, OWoW & Kostka Rubika';
+        document.title = 'Kompendium Kursów — Matura CKE, OWoW & Kostka Rubika';
       } else {
-        document.title = COURSE_DOCUMENT_TITLES[activeCourse] || 'Matura z Polskiego';
+        document.title = COURSE_DOCUMENT_TITLES[activeCourse] || 'Kompendium Kursów';
       }
     }
   }, [showWelcome, activeCourse]);
@@ -731,7 +731,7 @@ export function App() {
         >
           {isRubikCourse ? <RubikBrandLogo size={26} /> : <BrandLogo size={26} />}
           <span className="mobile-topbar-text">
-            <strong>{COURSE_TITLES[activeCourse] || 'Matura Polski'}</strong>
+            <strong>{COURSE_TITLES[activeCourse] || 'Kompendium Kursów'}</strong>
             <span>
               {adminMode
                 ? 'Panel Admina'

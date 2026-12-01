@@ -511,7 +511,7 @@ if (isMain) {
 
   server.listen(port, () => {
     const pInfo = store.getPersistenceInfo();
-    console.log(`Matura Polski Backend running at http://localhost:${port} (persistence: ${pInfo.mode})`);
+    console.log(`Kompendium Kursów Backend running at http://localhost:${port} (persistence: ${pInfo.mode})`);
     console.log(`Default admin login: admin (password from ADMIN_PASSWORD env or MaturaAdmin2026!)`);
   });
 }

@@ -274,14 +274,14 @@ test('Dedicated subpage hash routes resolve each course individually and overrid
   globalThis.window.location = {
     protocol: 'https:',
     origin: 'https://skibidibobus.github.io',
-    pathname: '/matura-podstawowa-polski/',
+    pathname: '/kompendium-kursow/',
     hash: '#/informatyka',
     search: '',
   };
   try {
     assert.equal(
       getCourseShareUrl('informatyka'),
-      'https://skibidibobus.github.io/matura-podstawowa-polski/#/informatyka'
+      'https://skibidibobus.github.io/kompendium-kursow/#/informatyka'
     );
     globalThis.localStorage.setItem(
       'matura-polski-progress-v1',

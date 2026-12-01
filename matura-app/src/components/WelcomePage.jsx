@@ -151,7 +151,7 @@ export function WelcomePage({
         <div className="welcome-brand">
           <BrandLogo size={38} />
           <div>
-            <strong>SkibidiBobus • Platforma Nauki</strong>
+            <strong>Kompendium Kursów • Platforma Nauki</strong>
             <span>Matura CKE, Olimpiada OWoW &amp; Akademia Kostki Rubika</span>
           </div>
         </div>

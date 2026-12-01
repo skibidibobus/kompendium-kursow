@@ -1,5 +1,5 @@
 /**
- * Master E2E Test Suite Runner for Matura Podstawowa Course Project
+ * Master E2E Test Suite Runner for Kompendium Kursów Project
  * Environment: Node.js v20 ESM native (node:test, node:assert/strict)
  * Execution: node tests/e2e-runner.js or npm test
  */
@@ -12,7 +12,7 @@ import { closeViteServer } from './helpers/component-loader.js';
 setupMockBrowser();
 
 console.log('================================================================================');
-console.log('  MATURA PODSTAWOWA Z POLSKIEGO — MASTER E2E TEST RUNNER (NODE v20)             ');
+console.log('  KOMPENDIUM KURSÓW — MASTER E2E TEST RUNNER (NODE v20)                        ');
 console.log('  Scope: Tiers 1–4 (Feature Coverage, Boundaries, Interactions, Scenarios)      ');
 console.log('================================================================================\n');
 

@@ -327,7 +327,7 @@ Domyślne dane admina lokalnie: login `admin`, hasło z `ADMIN_PASSWORD` (domyś
 ## 6. Jak korzystać z GitHuba i wdrożyć zmiany
 
 ### Konfiguracja repozytorium
-- **Remote `origin`**: `https://github.com/skibidibobus/matura-podstawowa-polski.git`
+- **Remote `origin`**: `https://github.com/skibidibobus/kompendium-kursow.git`
 - **Gałąź produkcyjna**: `main`
 - **GitHub CLI (`gh`)**: zainstalowane i zalogowane na konto `skibidibobus` (protokół HTTPS, uprawnienia: `repo`, `workflow`, `gist`). Jeśli `gh` nie jest w domyślnym `PATH`, znajduje się w `/Users/hubertlichorobiec/.local/bin/gh`.
 

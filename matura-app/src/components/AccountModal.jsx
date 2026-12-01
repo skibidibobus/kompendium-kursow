@@ -312,7 +312,7 @@ export function AccountModal({
 
   const handleCopyCreds = () => {
     if (!generatedCreds) return;
-    const text = `Matura Podstawowa z Polskiego — Dane do logowania:\nUczeń: ${generatedCreds.displayName}\nLogin: ${generatedCreds.username}\nHasło: ${generatedCreds.password}`;
+    const text = `Kompendium Kursów — Dane do logowania:\nUczeń: ${generatedCreds.displayName}\nLogin: ${generatedCreds.username}\nHasło: ${generatedCreds.password}`;
     navigator.clipboard?.writeText(text);
     setCopiedCreds(true);
     setTimeout(() => setCopiedCreds(false), 2500);
@@ -327,7 +327,7 @@ export function AccountModal({
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `matura-polski-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `kompendium-kursow-backup-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
       setNotice('Pobrano kopię zapasową wszystkich kont i postępów.');

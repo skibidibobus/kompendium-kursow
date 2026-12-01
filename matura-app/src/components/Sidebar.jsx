@@ -106,7 +106,7 @@ export function Sidebar({
           {isRubikCourse ? <RubikBrandLogo size={34} /> : <BrandLogo size={34} />}
           <div>
             <div className="brand-title">
-              {COURSE_BRAND_TITLES[activeCourse] || 'Matura Polski'}
+              {COURSE_BRAND_TITLES[activeCourse] || 'Kompendium Kursów'}
             </div>
             <div className="brand-sub">
               {COURSE_BRAND_SUBTITLES[activeCourse] || COURSE_BRAND_SUBTITLES.probna}

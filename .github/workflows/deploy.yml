@@ -1,4 +1,4 @@
-name: Deploy Matura Polski to GitHub Pages
+name: Deploy Kompendium Kursów to GitHub Pages
 
 on:
   push:
