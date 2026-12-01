@@ -249,3 +249,50 @@ test('coursesCatalog covers all 8 courses and AdminDashboardView/AccountModal lo
   assert.ok(modalHtml.includes('OWoW'), 'AccountModal includes OWoW course pill');
   assert.ok(modalHtml.includes('Informatyka PR'), 'AccountModal includes Informatyka PR course pill');
 });
+
+test('Dedicated subpage hash routes resolve each course individually and override default probna', async () => {
+  const { COURSE_HASH_PATHS, parseCourseHashRoute, getCourseShareUrl } = await loadComponent(
+    '/src/data/coursesCatalog.js'
+  );
+
+  // Every course has a distinct hash path
+  const uniquePaths = new Set(Object.values(COURSE_HASH_PATHS));
+  assert.equal(uniquePaths.size, Object.keys(COURSE_HASH_PATHS).length);
+
+  assert.deepEqual(parseCourseHashRoute('#/informatyka'), { showWelcome: false, course: 'informatyka' });
+  assert.deepEqual(parseCourseHashRoute('#/fizyka'), { showWelcome: false, course: 'fizyka' });
+  assert.deepEqual(parseCourseHashRoute('#/polski'), { showWelcome: false, course: 'kurs' });
+  assert.deepEqual(parseCourseHashRoute('#/polski/probna'), { showWelcome: false, course: 'probna' });
+  assert.deepEqual(parseCourseHashRoute('#/polski/ustna'), { showWelcome: false, course: 'ustna' });
+  assert.deepEqual(parseCourseHashRoute('#/owow'), { showWelcome: false, course: 'owow' });
+  assert.deepEqual(parseCourseHashRoute('#/kostka-rubika/2x2'), { showWelcome: false, course: 'rubik2' });
+  assert.deepEqual(parseCourseHashRoute('#/kostka-rubika/3x3'), { showWelcome: false, course: 'rubik3' });
+  assert.deepEqual(parseCourseHashRoute('', '?kurs=informatyka'), { showWelcome: false, course: 'informatyka' });
+
+  // Direct link to #/informatyka opens Informatyka directly even if localStorage had probna
+  const prevLoc = globalThis.window.location;
+  globalThis.window.location = {
+    protocol: 'https:',
+    origin: 'https://skibidibobus.github.io',
+    pathname: '/matura-podstawowa-polski/',
+    hash: '#/informatyka',
+    search: '',
+  };
+  try {
+    assert.equal(
+      getCourseShareUrl('informatyka'),
+      'https://skibidibobus.github.io/matura-podstawowa-polski/#/informatyka'
+    );
+    globalThis.localStorage.setItem(
+      'matura-polski-progress-v1',
+      JSON.stringify({ activeCourse: 'probna' })
+    );
+    const html = renderToStaticMarkup(React.createElement(App));
+    assert.ok(html.includes('Matura Informatyka'), 'Direct #/informatyka link should open Informatyka, not Polski');
+    assert.ok(html.includes('Przypominajka C++'), 'Direct #/informatyka link should render Dział 1 of Informatyka');
+    assert.ok(html.includes('#/informatyka'), 'Sidebar share pill should show #/informatyka');
+  } finally {
+    globalThis.window.location = prevLoc;
+    globalThis.localStorage.clear();
+  }
+});

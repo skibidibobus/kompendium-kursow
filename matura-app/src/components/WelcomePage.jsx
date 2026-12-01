@@ -7,6 +7,7 @@ import {
   GraduationCap,
   Layers,
   Lightbulb,
+  Link2,
   LogIn,
   LogOut,
   Mic,
@@ -22,6 +23,7 @@ import { BrandLogo } from './BrandLogo';
 import { RubikBrandLogo } from './RubikBrandLogo';
 import { RubikCubeSvg } from './RubikCubeSvg';
 import { applyAlgorithm, applyMove, createSolvedCube } from '../data/rubik/cubeEngine';
+import { COURSE_HASH_PATHS, getCourseShareUrl } from '../data/coursesCatalog';
 
 const COURSE_CARDS = [
   {
@@ -52,6 +54,15 @@ const COURSE_CARDS = [
     highlights: ['76 pytań jawnych CKE', '76 rozbudowanych fiszek', '48 pytań sprawdzających'],
   },
   {
+    id: 'fizyka',
+    badge: '13 działów • Zadania CKE',
+    title: 'Fizyka (PR)',
+    icon: Zap,
+    description:
+      'Kompletny kurs od fundamentów matematycznych po fizykę współczesną: wzory KaTeX, schematy SVG, oryginalne arkusze CKE i sprawdziany na czas.',
+    highlights: ['13 działów CKE + schematy SVG', 'Prawdziwe zadania CKE 2019–2026', 'Sprawdziany na czas'],
+  },
+  {
     id: 'informatyka',
     badge: '12 działów • C++ / SQL / Excel',
     title: 'Informatyka (PR)',
@@ -73,6 +84,7 @@ export function WelcomePage({
   onOpenRanking,
   onEnterRubik = null,
   onEnterOwow = null,
+  onEnterCourse = null,
   onEnterMatura = null,
 }) {
   const [previewCube, setPreviewCube] = useState(() =>
@@ -87,6 +99,17 @@ export function WelcomePage({
   const [trialPassword, setTrialPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [copiedCardId, setCopiedCardId] = useState('');
+
+  const handleCopyLink = async (courseId) => {
+    try {
+      await navigator?.clipboard?.writeText(getCourseShareUrl(courseId));
+      setCopiedCardId(courseId);
+      setTimeout(() => setCopiedCardId(''), 1800);
+    } catch {
+      // Ignore clipboard errors in SSR/restricted contexts
+    }
+  };
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -272,8 +295,24 @@ export function WelcomePage({
                   }}
                 >
                   <GraduationCap size={16} />
-                  Otwórz Przedmioty Maturalne
+                  Otwórz Język Polski
                   <ArrowRight size={16} />
+                </button>
+                <button
+                  type="button"
+                  className="secondary-btn"
+                  onClick={() => (onEnterCourse ? onEnterCourse('informatyka') : onEnterGuest?.())}
+                >
+                  <Layers size={15} />
+                  Informatyka (PR)
+                </button>
+                <button
+                  type="button"
+                  className="secondary-btn"
+                  onClick={() => (onEnterCourse ? onEnterCourse('fizyka') : onEnterGuest?.())}
+                >
+                  <Zap size={15} />
+                  Fizyka (PR)
                 </button>
                 <button
                   type="button"
@@ -322,6 +361,15 @@ export function WelcomePage({
                   <Lightbulb size={16} />
                   Otwórz Kurs OWoW
                   <ArrowRight size={16} />
+                </button>
+                <button
+                  type="button"
+                  className="secondary-btn"
+                  onClick={() => handleCopyLink('owow')}
+                  title={`Kopiuj bezpośredni link: ${COURSE_HASH_PATHS.owow}`}
+                >
+                  <Link2 size={14} />
+                  {copiedCardId === 'owow' ? 'Skopiowano!' : 'Kopiuj link'}
                 </button>
               </div>
             </article>
@@ -534,6 +582,25 @@ export function WelcomePage({
                       </li>
                     ))}
                   </ul>
+                  <div className="welcome-course-card-actions">
+                    <button
+                      type="button"
+                      className="primary-btn"
+                      onClick={() => (onEnterCourse ? onEnterCourse(course.id) : onEnterGuest?.())}
+                    >
+                      Otwórz kurs
+                      <ArrowRight size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      className="secondary-btn"
+                      onClick={() => handleCopyLink(course.id)}
+                      title={`Kopiuj bezpośredni link: ${COURSE_HASH_PATHS[course.id]}`}
+                    >
+                      <Link2 size={14} />
+                      {copiedCardId === course.id ? 'Skopiowano!' : 'Kopiuj link'}
+                    </button>
+                  </div>
                 </article>
               );
             })}

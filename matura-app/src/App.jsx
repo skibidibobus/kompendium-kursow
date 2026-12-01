@@ -7,6 +7,7 @@ import { FIZYKA_LEVELS } from './data/fizyka';
 import { INFORMATYKA_LEVELS } from './data/informatyka';
 import { RUBIK2_LEVELS, RUBIK3_LEVELS } from './data/rubik';
 import { OWOW_LEVELS } from './data/owow';
+import { COURSE_HASH_PATHS, parseCourseHashRoute } from './data/coursesCatalog';
 import { Sidebar } from './components/Sidebar';
 import { BrandLogo } from './components/BrandLogo';
 import { RubikBrandLogo } from './components/RubikBrandLogo';
@@ -74,24 +75,27 @@ const COURSE_LABELS = {
   owow: 'Olimpiada OWoW (I etap)',
 };
 
+const COURSE_DOCUMENT_TITLES = {
+  probna: 'Matura z Polskiego — Sprint 7h',
+  kurs: 'Matura z Polskiego — Kurs Główny',
+  ustna: 'Matura Ustna z Polskiego',
+  fizyka: 'Matura Fizyka (PR) — CKE',
+  informatyka: 'Matura Informatyka (PR) — CKE',
+  rubik2: 'Akademia Kostki Rubika — 2×2',
+  rubik3: 'Akademia Kostki Rubika — 3×3',
+  owow: 'Olimpiada Wiedzy o Wynalazczości — I Etap',
+};
+
 function parseHashRoute() {
   if (typeof window === 'undefined' || !window.location?.protocol?.startsWith('http')) return null;
-  const h = String(window.location.hash || '').toLowerCase();
-  if (h.startsWith('#/kostka-rubika/2x2')) return { showWelcome: false, course: 'rubik2' };
-  if (h.startsWith('#/kostka-rubika')) return { showWelcome: false, course: 'rubik3' };
-  if (h.startsWith('#/owow')) return { showWelcome: false, course: 'owow' };
-  if (h.startsWith('#/matura')) return { showWelcome: false, course: null };
-  return null;
+  return parseCourseHashRoute(window.location.hash, window.location.search);
 }
 
 function syncHashRoute(showWelcome, course) {
   if (typeof window === 'undefined' || !window.location?.protocol?.startsWith('http')) return;
   let targetHash = '#/';
   if (!showWelcome) {
-    if (course === 'rubik2') targetHash = '#/kostka-rubika/2x2';
-    else if (course === 'rubik3') targetHash = '#/kostka-rubika/3x3';
-    else if (course === 'owow') targetHash = '#/owow';
-    else targetHash = '#/matura';
+    targetHash = COURSE_HASH_PATHS[course] || '#/polski';
   }
   if (window.location.hash !== targetHash && window.history?.replaceState) {
     window.history.replaceState(null, '', targetHash);
@@ -160,6 +164,7 @@ function normalizeActiveLevels(raw) {
 
 export function App() {
   const initialHashRoute = useMemo(() => parseHashRoute(), []);
+  const explicitUrlCourseRef = useRef(initialHashRoute?.course || null);
   const [authSession, setAuthSession] = useState(() => loadAuthSession());
   const initial = useMemo(() => {
     const sess = loadAuthSession();
@@ -261,14 +266,8 @@ export function App() {
     if (typeof document !== 'undefined' && typeof window !== 'undefined' && window.location?.protocol?.startsWith('http')) {
       if (showWelcome) {
         document.title = 'SkibidiBobus — Matura CKE, OWoW & Kostka Rubika';
-      } else if (activeCourse === 'rubik2' || activeCourse === 'rubik3') {
-        document.title = 'Akademia Kostki Rubika — 2×2 & 3×3';
-      } else if (activeCourse === 'owow') {
-        document.title = 'Olimpiada Wiedzy o Wynalazczości — I Etap';
-      } else if (activeCourse === 'fizyka') {
-        document.title = 'Matura Fizyka (PR)';
       } else {
-        document.title = 'Matura z Polskiego';
+        document.title = COURSE_DOCUMENT_TITLES[activeCourse] || 'Matura z Polskiego';
       }
     }
   }, [showWelcome, activeCourse]);
@@ -280,6 +279,7 @@ export function App() {
       if (!route) return;
       setShowWelcome(route.showWelcome);
       if (route.course) {
+        explicitUrlCourseRef.current = route.course;
         setActiveCourse(route.course);
         setStage('notes');
         setActiveNoteId(null);
@@ -308,11 +308,16 @@ export function App() {
     };
   }, [mobileNavOpen]);
 
-  const applyProgressState = (progressObj) => {
+  const applyProgressState = (progressObj, { preserveUrlCourse = false } = {}) => {
     const src = progressObj && typeof progressObj === 'object' ? progressObj : {};
+    const urlCourse = preserveUrlCourse ? explicitUrlCourseRef.current : null;
     skipNextRemoteSave.current = true;
     setTheme(src.theme === 'light' ? 'light' : 'dark');
-    setActiveCourse(VALID_COURSES.includes(src.activeCourse) ? src.activeCourse : 'probna');
+    if (urlCourse && VALID_COURSES.includes(urlCourse)) {
+      setActiveCourse(urlCourse);
+    } else {
+      setActiveCourse(VALID_COURSES.includes(src.activeCourse) ? src.activeCourse : 'probna');
+    }
     setActiveLevelByCourse(normalizeActiveLevels(src));
     setCheckedNotes(src.checkedNotes || {});
     setCompletedTasks(src.completedTasks || {});
@@ -357,7 +362,7 @@ export function App() {
         // preserve local progress and sync it back to server instead of wiping user work.
         if (remote && !remote.updatedAt && !hasAnyProgress(remote) && hasAnyProgress(localUserCache)) {
           hydratedTokenRef.current = token;
-          applyProgressState(localUserCache);
+          applyProgressState(localUserCache, { preserveUrlCourse: true });
           skipNextRemoteSave.current = false;
           apiClient
             .saveProgress(token, localUserCache)
@@ -372,7 +377,7 @@ export function App() {
 
         if (remote) {
           hydratedTokenRef.current = token;
-          applyProgressState(remote);
+          applyProgressState(remote, { preserveUrlCourse: true });
           saveState(getUserStorageKey(username), remote);
           setSyncStatus('Zsynchronizowano z serwerem');
         }
@@ -602,6 +607,7 @@ export function App() {
   };
 
   const handleSelectCourse = (course) => {
+    explicitUrlCourseRef.current = null;
     setActiveCourse(course);
     setReviewMode(false);
     setRankingMode(false);
@@ -699,6 +705,7 @@ export function App() {
         onOpenRanking={() => dismissWelcome(true)}
         onEnterRubik={(rubikCourse) => dismissWelcome(false, rubikCourse || 'rubik3')}
         onEnterOwow={() => dismissWelcome(false, 'owow')}
+        onEnterCourse={(target) => dismissWelcome(false, target)}
         onEnterMatura={() => dismissWelcome(false, isRubikCourse || activeCourse === 'owow' ? 'kurs' : null)}
       />
     );

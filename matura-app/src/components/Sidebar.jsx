@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, BookOpen, Check, CheckCircle2, ChevronDown, ChevronRight, Flame, Lock, Maximize2, Minimize2, Moon, RotateCcw, Shield, Sun, Timer, Trophy, User, X } from 'lucide-react';
+import { ArrowLeft, BookOpen, Check, CheckCircle2, ChevronDown, ChevronRight, Flame, Link2, Lock, Maximize2, Minimize2, Moon, RotateCcw, Shield, Sun, Timer, Trophy, User, X } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
 import { RubikBrandLogo } from './RubikBrandLogo';
 import { getRubikRank } from '../data/rubik';
+import { COURSE_HASH_PATHS, COURSE_SHORT_LABELS_MAP, getCourseShareUrl } from '../data/coursesCatalog';
 
 const COURSE_BRAND_TITLES = {
   probna: 'Matura Polski',
@@ -65,6 +66,18 @@ export function Sidebar({
   const [expandedLevels, setExpandedLevels] = useState(() =>
     activeLevelId ? { [activeLevelId]: true } : {}
   );
+  const [copiedCourseLink, setCopiedCourseLink] = useState(false);
+
+  const handleCopyCourseLink = async () => {
+    try {
+      const url = getCourseShareUrl(activeCourse);
+      await navigator?.clipboard?.writeText(url);
+      setCopiedCourseLink(true);
+      setTimeout(() => setCopiedCourseLink(false), 1800);
+    } catch {
+      // Ignore clipboard errors in SSR/restricted contexts
+    }
+  };
 
   useEffect(() => {
     if (activeLevelId) {
@@ -334,6 +347,21 @@ export function Sidebar({
               </button>
             </div>
           )}
+
+          <button
+            type="button"
+            className={`sidebar-share-btn ${copiedCourseLink ? 'copied' : ''}`}
+            onClick={handleCopyCourseLink}
+            title={`Skopiuj bezpośredni link do podstrony: ${COURSE_HASH_PATHS[activeCourse] || '#/polski'}`}
+          >
+            {copiedCourseLink ? <Check size={13} /> : <Link2 size={13} />}
+            <span>
+              {copiedCourseLink
+                ? 'Skopiowano link!'
+                : `Kopiuj link (${COURSE_SHORT_LABELS_MAP[activeCourse] || activeCourse})`}
+            </span>
+            <code>{COURSE_HASH_PATHS[activeCourse] || '#/polski'}</code>
+          </button>
         </>
       )}
 
