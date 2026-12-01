@@ -153,8 +153,9 @@ export const owow01RegulaminPodstawy = {
               details: {
                 summary: 'Działalność gospodarcza w PWP obejmuje 4 sfery: wytwórczą, budowlaną, handlową lub usługową prowadzoną w celach zarobkowych.',
                 bullets: [
-                  'Osoba zagraniczna: nie ma obywatelstwa polskiego ORAZ nie ma na terytorium RP miejsca zamieszkania, siedziby ani poważnego przedsiębiorstwa.',
-                  'Osoby zagraniczne korzystają z uprawnień na podstawie umów międzynarodowych lub na zasadzie wzajemności (Art. 5).',
+                  '**Osoba zagraniczna (Art. 3 ust. 1 pkt 2):** nie ma obywatelstwa polskiego ORAZ nie ma na terytorium RP miejsca zamieszkania, siedziby ani poważnego przedsiębiorstwa.',
+                  '**Uprawnienia osób zagranicznych (Art. 5):** korzystają z praw z ustawy na podstawie umów międzynarodowych (ust. 1) albo — jeśli nie narusza to umów międzynarodowych — na **zasadzie wzajemności** (ust. 2).',
+                  '**Co to jest zasada wzajemności?** Oznacza regułę „coś za coś” między państwami: Polska przyznaje osobie z obcego państwa ochronę własności przemysłowej (np. możliwość uzyskania patentu w UPRP) pod warunkiem, że jej państwo przyznaje obywatelom i przedsiębiorcom polskim takie same prawa u siebie. Przesłanki wzajemności dla celów postępowania przed UPRP stwierdza **Prezes Urzędu Patentowego** — **po zasięgnięciu opinii właściwego ministra** (Art. 5 ust. 2).',
                 ],
                 essayUse: 'Cudzoziemiec mieszkający na stałe w Polsce albo mający tu siedzibę spółki nie jest „osobą zagraniczną” w rozumieniu Art. 3 pkt 2 PWP.',
               },
@@ -409,6 +410,13 @@ export const owow01RegulaminPodstawy = {
       back: '**NIE.** Współtwórcą jest wyłącznie osoba fizyczna, która wniosła **wkład twórczy** w powstanie rozwiązania.',
       hint: 'Asystent wykonujący rysunki pod dyktando lub sponsor nie stają się współtwórcami.',
       category: 'pulapka',
+    },
+    {
+      id: 'of1-23',
+      front: 'Na czym polega zasada wzajemności z Art. 5 ust. 2 PWP i kto stwierdza jej spełnienie przed UPRP?',
+      back: 'Osoba zagraniczna może korzystać w Polsce z uprawnień PWP (o ile nie narusza to umów międzynarodowych), jeśli jej państwo przyznaje analogiczne uprawnienia polskim podmiotom. Przesłanki wzajemności dla celów postępowania przed UPRP stwierdza **Prezes Urzędu Patentowego** — **po zasięgnięciu opinii właściwego ministra**.',
+      hint: 'Art. 5 ust. 2 PWP: reguła „chronimy waszych twórców, jeśli wy chronicie naszych”.',
+      category: 'prawo',
     },
   ],
 
