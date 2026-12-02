@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, CheckCircle2, ClipboardCheck, Eye, Flame, Gamepad2, HelpCircle, Layers, Lock, Menu, Target, Timer, User } from 'lucide-react';
+import { BookOpen, CheckCircle2, ClipboardCheck, Eye, Flame, Gamepad2, HelpCircle, Layers, Menu, Target, Timer, User } from 'lucide-react';
 import { LEVELS } from './data/levels';
 import { ORAL_LEVELS } from './data/oralLevels';
 import { KURS_PODSTAWOWY_LEVELS } from './data/kursPodstawowyLevels';
@@ -7,8 +7,9 @@ import { FIZYKA_LEVELS } from './data/fizyka';
 import { INFORMATYKA_LEVELS } from './data/informatyka';
 import { RUBIK2_LEVELS, RUBIK3_LEVELS } from './data/rubik';
 import { OWOW_LEVELS } from './data/owow';
+import { OITT_PROG_LEVELS } from './data/oittii/prog';
 import { ANG_VOCAB_LEVELS, ANG_GRAM_LEVELS, ANG_ARKUSZ_LEVELS } from './data/angielski';
-import { COURSE_HASH_PATHS, parseCourseHashRoute } from './data/coursesCatalog';
+import { COURSE_HASH_PATHS, COURSE_LABELS_MAP, parseCourseHashRoute } from './data/coursesCatalog';
 import { Sidebar } from './components/Sidebar';
 import { BrandLogo } from './components/BrandLogo';
 import { RubikBrandLogo } from './components/RubikBrandLogo';
@@ -23,6 +24,10 @@ import { AccountModal } from './components/AccountModal';
 import { RankingView } from './components/RankingView';
 import { AdminDashboardView } from './components/AdminDashboardView';
 import { WelcomePage } from './components/WelcomePage';
+import { TrialBanner } from './features/workspace/TrialBanner';
+import { LockedAccessView } from './features/workspace/LockedAccessView';
+import { MotionProvider, StageTransition } from './motion/primitives';
+import { getEffectiveAllowedCourses, resolveCourseAccess } from './utils/access';
 import { apiClient } from './api/client';
 
 const STORAGE_KEY = 'matura-polski-progress-v1';
@@ -37,22 +42,11 @@ const VALID_COURSES = [
   'rubik2',
   'rubik3',
   'owow',
+  'oittprog',
   'angvocab',
   'anggram',
   'angarkusz',
 ];
-const DEFAULT_PUBLIC_COURSES = [
-  'probna',
-  'kurs',
-  'ustna',
-  'informatyka',
-  'rubik2',
-  'rubik3',
-  'angvocab',
-  'anggram',
-  'angarkusz',
-];
-const PUBLIC_OPEN_COURSES = ['rubik2', 'rubik3'];
 
 const DEFAULT_LEVEL_BY_COURSE = {
   probna: 1,
@@ -63,6 +57,7 @@ const DEFAULT_LEVEL_BY_COURSE = {
   rubik2: 'r2-01',
   rubik3: 'r3-01',
   owow: 'owow-01',
+  oittprog: 'oitp-01',
   angvocab: 'engv-01',
   anggram: 'engg-01',
   angarkusz: 'enga-01',
@@ -77,6 +72,7 @@ const COURSE_LEVELS_MAP = {
   rubik2: RUBIK2_LEVELS,
   rubik3: RUBIK3_LEVELS,
   owow: OWOW_LEVELS,
+  oittprog: OITT_PROG_LEVELS,
   angvocab: ANG_VOCAB_LEVELS,
   anggram: ANG_GRAM_LEVELS,
   angarkusz: ANG_ARKUSZ_LEVELS,
@@ -91,23 +87,10 @@ const COURSE_TITLES = {
   rubik2: 'Kostka 2×2',
   rubik3: 'Kostka 3×3',
   owow: 'Olimpiada OWoW',
+  oittprog: 'Olimpiada OIT_TIF',
   angvocab: 'Matura Angielski PR',
   anggram: 'Matura Angielski PR',
   angarkusz: 'Matura Angielski PR',
-};
-
-const COURSE_LABELS = {
-  probna: 'Matura Próbna (7h)',
-  kurs: 'Kurs Główny',
-  ustna: 'Matura Ustna',
-  fizyka: 'Fizyka (PR)',
-  informatyka: 'Informatyka (PR)',
-  rubik2: 'Kostka 2×2 (Sub-10s)',
-  rubik3: 'Kostka 3×3 (Sub-20s)',
-  owow: 'Olimpiada OWoW (I etap)',
-  angvocab: 'Angielski PR — Słownictwo',
-  anggram: 'Angielski PR — Gramatyka',
-  angarkusz: 'Angielski PR — Arkusz i Pisanie',
 };
 
 const COURSE_DOCUMENT_TITLES = {
@@ -119,6 +102,7 @@ const COURSE_DOCUMENT_TITLES = {
   rubik2: 'Akademia Kostki Rubika 2×2 • Kompendium Kursów',
   rubik3: 'Akademia Kostki Rubika 3×3 • Kompendium Kursów',
   owow: 'Olimpiada OWoW — I Etap • Kompendium Kursów',
+  oittprog: 'Olimpiada OIT_TIF • Blok Programistyczny (PZSWiR) • Kompendium Kursów',
   angvocab: 'Angielski PR — Słownictwo CKE • Kompendium Kursów',
   anggram: 'Angielski PR — Gramatyka CKE • Kompendium Kursów',
   angarkusz: 'Angielski PR — Arkusz i Pisanie CKE • Kompendium Kursów',
@@ -197,6 +181,7 @@ function normalizeActiveLevels(raw) {
     rubik2: (saved && saved.rubik2) || DEFAULT_LEVEL_BY_COURSE.rubik2,
     rubik3: (saved && saved.rubik3) || DEFAULT_LEVEL_BY_COURSE.rubik3,
     owow: (saved && saved.owow) || DEFAULT_LEVEL_BY_COURSE.owow,
+    oittprog: (saved && saved.oittprog) || DEFAULT_LEVEL_BY_COURSE.oittprog,
     angvocab: (saved && saved.angvocab) || DEFAULT_LEVEL_BY_COURSE.angvocab,
     anggram: (saved && saved.anggram) || DEFAULT_LEVEL_BY_COURSE.anggram,
     angarkusz: (saved && saved.angarkusz) || DEFAULT_LEVEL_BY_COURSE.angarkusz,
@@ -693,22 +678,22 @@ export function App() {
   const effectiveUser = previewUser || authSession?.user || null;
   const isGuestPreviewLimited = isBrowser && !effectiveUser;
 
-  const allowedCourses = useMemo(() => {
-    if (effectiveUser?.role === 'admin') return VALID_COURSES;
-    if (!effectiveUser) return DEFAULT_PUBLIC_COURSES;
-    const userCourses = Array.isArray(effectiveUser.allowedCourses) ? effectiveUser.allowedCourses : [];
-    return Array.from(new Set([...userCourses, ...PUBLIC_OPEN_COURSES]));
-  }, [effectiveUser]);
+  const allowedCourses = useMemo(
+    () => getEffectiveAllowedCourses(effectiveUser, VALID_COURSES),
+    [effectiveUser]
+  );
 
-  const isCourseLocked =
-    effectiveUser?.role !== 'admin' &&
-    !PUBLIC_OPEN_COURSES.includes(activeCourse) &&
-    !allowedCourses.includes(activeCourse);
-
-  const isGuestLevelLocked =
-    isGuestPreviewLimited &&
-    !PUBLIC_OPEN_COURSES.includes(activeCourse) &&
-    (activeIndex > 0 || reviewMode);
+  const accessResolution = useMemo(
+    () =>
+      resolveCourseAccess({
+        user: effectiveUser,
+        courseId: activeCourse,
+        levelIndex: activeIndex >= 0 ? activeIndex : 0,
+        isBrowser,
+        reviewMode,
+      }),
+    [effectiveUser, activeCourse, activeIndex, isBrowser, reviewMode]
+  );
 
   const notesDoneCount = activeLevel?.notes?.filter((n) => checkedNotes[n.id]).length || 0;
   const cardsDoneCount = activeLevel?.flashcards?.filter((c) => cardStatus[c.id] === 'known').length || 0;
@@ -735,25 +720,37 @@ export function App() {
 
   if (showWelcome) {
     return (
-      <WelcomePage
-        theme={theme}
-        onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
-        authUser={authSession?.user || null}
-        onLoginSuccess={handleLoginSuccess}
-        onReturnToCourse={() => setShowWelcome(false)}
-        onLogout={handleLogout}
-        onEnterGuest={() => dismissWelcome(false)}
-        onOpenRanking={() => dismissWelcome(true)}
-        onEnterRubik={(rubikCourse) => dismissWelcome(false, rubikCourse || 'rubik3')}
-        onEnterOwow={() => dismissWelcome(false, 'owow')}
-        onEnterCourse={(target) => dismissWelcome(false, target)}
-        onEnterMatura={() => dismissWelcome(false, isRubikCourse || activeCourse === 'owow' ? 'kurs' : null)}
-      />
+      <MotionProvider>
+        <WelcomePage
+          theme={theme}
+          onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+          authUser={authSession?.user || null}
+          onLoginSuccess={handleLoginSuccess}
+          onReturnToCourse={() => setShowWelcome(false)}
+          onLogout={handleLogout}
+          onEnterGuest={() => dismissWelcome(false)}
+          onOpenRanking={() => dismissWelcome(true)}
+          onEnterRubik={(rubikCourse) => dismissWelcome(false, rubikCourse || 'rubik3')}
+          onEnterOwow={() => dismissWelcome(false, 'owow')}
+          onEnterCourse={(target) => dismissWelcome(false, target)}
+          onEnterMatura={() =>
+            dismissWelcome(
+              false,
+              isRubikCourse ||
+                activeCourse === 'owow' ||
+                activeCourse === 'oittprog'
+                ? 'kurs'
+                : null
+            )
+          }
+        />
+      </MotionProvider>
     );
   }
 
   return (
-    <div className="app-shell" data-world={isRubikCourse ? 'rubik' : 'matura'}>
+    <MotionProvider>
+      <div className="app-shell" data-world={isRubikCourse ? 'rubik' : 'matura'}>
       <header className="mobile-topbar">
         <button
           type="button"
@@ -907,66 +904,20 @@ export function App() {
               currentUserId={effectiveUser?.id || null}
             />
           </>
-        ) : isCourseLocked ? (
-          <div className="locked-course-card">
-            <div className="locked-course-icon">
-              <Lock size={28} />
-            </div>
-            <h2>{effectiveUser?.isExpired ? 'Czas dostępu do kursu wygasł' : 'Ten kurs jest obecnie zablokowany'}</h2>
-            <p>
-              {effectiveUser?.isExpired
-                ? 'Twój darmowy okres próbny dobiegł końca. Skontaktuj się z administratorem, aby przedłużyć dostęp do kursów.'
-                : 'Twoje konto nie ma jeszcze przyznanego dostępu do tego kursu. Poproś administratora o odblokowanie w panelu admina.'}
-            </p>
-            <div className="locked-course-actions">
-              {allowedCourses.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  className="primary-btn"
-                  onClick={() => handleSelectCourse(c)}
-                >
-                  Przejdź do: {COURSE_LABELS[c] || c}
-                </button>
-              ))}
-              <button
-                type="button"
-                className="secondary-btn"
-                onClick={() => {
-                  setReviewMode(false);
-                  setRankingMode(true);
-                }}
-              >
-                Zobacz Rankingi
-              </button>
-            </div>
-          </div>
-        ) : isGuestLevelLocked ? (
-          <div className="locked-course-card">
-            <div className="locked-course-icon">
-              <Lock size={28} />
-            </div>
-            <h2>Podgląd ograniczony dla gościa</h2>
-            <p>
-              Jako gość masz dostęp wyłącznie do pierwszego tematu z każdego kursu. Zaloguj się na swoje konto, aby odblokować wszystkie bloki, fiszki, quizy oraz powtórki.
-            </p>
-            <div className="locked-course-actions">
-              <button
-                type="button"
-                className="primary-btn"
-                onClick={() => setAccountModalOpen(true)}
-              >
-                Zaloguj się
-              </button>
-              <button
-                type="button"
-                className="secondary-btn"
-                onClick={() => handleSelectLevel(currentLevels[0].id)}
-              >
-                Wróć do 1. tematu
-              </button>
-            </div>
-          </div>
+        ) : !accessResolution.allowed ? (
+          <LockedAccessView
+            resolution={accessResolution}
+            user={effectiveUser}
+            allowedCourses={allowedCourses}
+            firstLevelId={currentLevels[0].id}
+            onSelectCourse={handleSelectCourse}
+            onSelectLevel={handleSelectLevel}
+            onOpenRanking={() => {
+              setReviewMode(false);
+              setRankingMode(true);
+            }}
+            onOpenAccount={() => setAccountModalOpen(true)}
+          />
         ) : reviewMode ? (
           <>
             <header className="level-header">
@@ -988,6 +939,13 @@ export function App() {
           </>
         ) : (
           <>
+            {accessResolution.isTrialFirstTopic && (
+              <TrialBanner
+                daysRemaining={accessResolution.trialDaysRemaining}
+                courseLabel={COURSE_LABELS_MAP[activeCourse] || activeCourse}
+                onOpenAccount={() => setAccountModalOpen(true)}
+              />
+            )}
             {isRubikCourse ? (
               <header className="rubik-quest-header">
                 <div className="rubik-wca-stripe" aria-hidden="true" />
@@ -1204,7 +1162,9 @@ export function App() {
                     >
                       <span className="stage-left">
                         <Target size={17} />
-                        4. Zadania CKE
+                        {activeCourse === 'oittprog'
+                          ? '4. Zadania praktyczne'
+                          : '4. Zadania CKE'}
                       </span>
                       <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
                         {(activeLevel?.examTasks || []).filter((t) => completedTasks[t.id]).length}/
@@ -1240,6 +1200,7 @@ export function App() {
               )}
             </div>
 
+            <StageTransition stageKey={`${activeCourse}-${activeLevel?.id}-${stage}`}>
             {stage === 'notes' &&
               (isRubikCourse ? (
                 <RubikGuideView
@@ -1323,10 +1284,12 @@ export function App() {
                 onNextLevel={() => handleSelectLevel(currentLevels[activeIndex + 1].id)}
               />
             )}
+            </StageTransition>
           </>
         )}
       </main>
     </div>
+    </MotionProvider>
   );
 }
 export default App;

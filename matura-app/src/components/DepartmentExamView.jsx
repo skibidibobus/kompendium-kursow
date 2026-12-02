@@ -21,12 +21,15 @@ export function DepartmentExamView({
   const exam = level?.exam;
   const tasks = exam?.tasks || [];
   const totalSeconds = (exam?.timeLimitMin || 20) * 60;
+  const isOittiiLevel = String(level?.id || '').startsWith('oitp-');
+  const isSequential = Boolean(exam?.sequential);
 
   const [started, setStarted] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(totalSeconds);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [answers, setAnswers] = useState({});
+  const [seqIdx, setSeqIdx] = useState(0);
 
   useEffect(() => {
     setStarted(false);
@@ -34,6 +37,7 @@ export function DepartmentExamView({
     setSecondsLeft(totalSeconds);
     setElapsedSeconds(0);
     setAnswers({});
+    setSeqIdx(0);
   }, [level?.id, totalSeconds]);
 
   useEffect(() => {
@@ -105,6 +109,7 @@ export function DepartmentExamView({
     setSecondsLeft(totalSeconds);
     setElapsedSeconds(0);
     setSubmitted(false);
+    setSeqIdx(0);
     setStarted(true);
   };
 
@@ -112,7 +117,7 @@ export function DepartmentExamView({
     return (
       <div className="exam-intro-card">
         <div className="exam-intro-badge">
-          {exam.badge || 'TRYB SPRAWDZIANU NA CZAS • CKE'}
+          {exam.badge || (isOittiiLevel ? 'TRYB SPRAWDZIANU NA CZAS • OIT_TIF' : 'TRYB SPRAWDZIANU NA CZAS • CKE')}
         </div>
         <h2>{exam.title}</h2>
         <p>
@@ -122,7 +127,7 @@ export function DepartmentExamView({
             <>
               Rozwiąż <strong>{tasks.length} zadania</strong> w czasie <strong>{exam.timeLimitMin} minut</strong>.
               Wpisujesz wyłącznie odpowiedzi końcowe — bez podpowiedzi i rozwiązań w trakcie pisania.
-              Każde zadanie zawiera dokładną informację o sposobie zaokrąglenia wyniku (jak na maturze CKE).
+              {!isOittiiLevel && ' Każde zadanie zawiera dokładną informację o sposobie zaokrąglenia wyniku (jak na maturze CKE).'}
             </>
           )}
         </p>
@@ -143,6 +148,10 @@ export function DepartmentExamView({
   }
 
   const graded = submitted ? gradeTasks() : null;
+  const visibleTasks =
+    isSequential && !submitted
+      ? tasks.slice(seqIdx, seqIdx + 1).map((t) => ({ task: t, origIdx: seqIdx }))
+      : tasks.map((t, idx) => ({ task: t, origIdx: idx }));
 
   return (
     <div className="exam-tasks-stack">
@@ -150,11 +159,15 @@ export function DepartmentExamView({
         <div>
           <strong>{exam.title}</strong>
           <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-            {exam.headerHint
-              ? exam.headerHint
-              : isMcqExam
-                ? `Zaznacz odpowiedzi (${answeredMcqCount}/${tasks.length}). Przy remisie w OWoW decyduje czas.`
-                : 'Wpisz same odpowiedzi liczbowe zgodnie z zasadą zaokrąglania w zadaniu.'}
+            {isSequential && !submitted
+              ? `Tryb sekwencyjny III etapu — pytanie ${seqIdx + 1} z ${tasks.length} (brak powrotu do poprzednich pytań)`
+              : exam.headerHint
+                ? exam.headerHint
+                : isMcqExam
+                  ? isOittiiLevel
+                    ? `Zaznacz odpowiedzi (${answeredMcqCount}/${tasks.length}).`
+                    : `Zaznacz odpowiedzi (${answeredMcqCount}/${tasks.length}). Przy remisie w OWoW decyduje czas.`
+                  : 'Wpisz same odpowiedzi liczbowe zgodnie z zasadą zaokrąglania w zadaniu.'}
           </div>
         </div>
         <div className={`exam-timer-pill ${secondsLeft < 180 && !submitted ? 'urgent' : ''}`}>
@@ -162,6 +175,17 @@ export function DepartmentExamView({
           <span>{submitted ? `Czas: ${formatTimer(elapsedSeconds)}` : formatTimer(secondsLeft)}</span>
         </div>
       </div>
+
+      {isSequential && !submitted && (
+        <div className="callout callout-cobalt">
+          <div className="callout-title">
+            Pytanie {seqIdx + 1} z {tasks.length} • Tryb sekwencyjny (§ 4 ust. 3.3.1 — bez powrotu)
+          </div>
+          <p style={{ margin: 0 }}>
+            Po przejściu dalej nie możesz wrócić do wcześniejszego pytania ani zmienić zaznaczonej odpowiedzi.
+          </p>
+        </div>
+      )}
 
       {submitted && graded && (
         <div className="callout callout-emerald">
@@ -175,7 +199,7 @@ export function DepartmentExamView({
         </div>
       )}
 
-      {tasks.map((task, idx) => {
+      {visibleTasks.map(({ task, origIdx: idx }) => {
         const isCorrect = graded ? graded.results[task.id] : null;
         return (
           <article
@@ -212,7 +236,8 @@ export function DepartmentExamView({
 
             {task.roundingRule && (
               <div className="exam-rounding-note">
-                <strong>Format / CKE:</strong> <MathText text={task.roundingRule} />
+                <strong>{exam.formatLabel || (isOittiiLevel ? 'Format odpowiedzi:' : 'Format / CKE:')}</strong>{' '}
+                <MathText text={task.roundingRule} />
               </div>
             )}
 
@@ -272,10 +297,20 @@ export function DepartmentExamView({
 
       <div className="footer-actions">
         {!submitted ? (
-          <button type="button" className="primary-btn" onClick={handleSubmit}>
-            <Send size={15} />
-            Zakończ i sprawdź sprawdzian
-          </button>
+          isSequential && seqIdx < tasks.length - 1 ? (
+            <button
+              type="button"
+              className="primary-btn"
+              onClick={() => setSeqIdx((i) => Math.min(tasks.length - 1, i + 1))}
+            >
+              Zatwierdź i następne pytanie →
+            </button>
+          ) : (
+            <button type="button" className="primary-btn" onClick={handleSubmit}>
+              <Send size={15} />
+              Zakończ i sprawdź sprawdzian
+            </button>
+          )
         ) : (
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
             <button type="button" className="secondary-btn" onClick={handleRestart}>

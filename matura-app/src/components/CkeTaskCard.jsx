@@ -38,6 +38,8 @@ export function CkeTaskCard({
   const [tfChecked, setTfChecked] = useState({});
 
   const subtasks = Array.isArray(task.subtasks) && task.subtasks.length > 0 ? task.subtasks : null;
+  const isOittiiTask =
+    String(task?.id || '').startsWith('oitp-') || String(task?.deptId || '').startsWith('oitp-');
   const dataFiles = Array.isArray(task.dataFiles)
     ? task.dataFiles
     : task.dataFile
@@ -176,7 +178,7 @@ export function CkeTaskCard({
       {task.codeSnippet && (
         <CodeBlock
           code={task.codeSnippet.code}
-          lang={task.codeSnippet.lang || 'Pseudokod CKE'}
+          lang={task.codeSnippet.lang || (isOittiiTask ? 'Kod / konfiguracja' : 'Pseudokod CKE')}
           title={task.codeSnippet.title || ''}
         />
       )}
@@ -184,7 +186,7 @@ export function CkeTaskCard({
       {dataFiles.length > 0 && (
         <div className="cke-data-files">
           <div className="cke-data-files-row">
-            <span className="cke-data-label">Pliki z danymi CKE:</span>
+            <span className="cke-data-label">{isOittiiTask ? 'Pliki zadania OIT_TIF:' : 'Pliki z danymi CKE:'}</span>
             {dataFiles.map((df) => (
               <a
                 key={df.name}
@@ -252,7 +254,7 @@ export function CkeTaskCard({
                 {st.codeSnippet && (
                   <CodeBlock
                     code={st.codeSnippet.code}
-                    lang={st.codeSnippet.lang || 'Pseudokod CKE'}
+                    lang={st.codeSnippet.lang || (isOittiiTask ? 'Kod / konfiguracja' : 'Pseudokod CKE')}
                     title={st.codeSnippet.title || ''}
                   />
                 )}
@@ -289,7 +291,7 @@ export function CkeTaskCard({
                     )}
                     {textStatus[sKey] === 'wrong' && (
                       <div className="task-feedback wrong">
-                        <HelpCircle size={15} /> Nie zgadza się z kluczem CKE — sprawdź zapis i format wyniku.
+                        <HelpCircle size={15} /> Nie zgadza się z {isOittiiTask ? 'kluczem OIT_TIF' : 'kluczem CKE'} — sprawdź zapis i format wyniku.
                       </div>
                     )}
                     {textStatus[sKey] === 'invalid' && (
@@ -332,7 +334,7 @@ export function CkeTaskCard({
                     )}
                     {numState === 'wrong' && (
                       <div className="task-feedback wrong">
-                        <HelpCircle size={15} /> Nie zgadza się z kluczem CKE — sprawdź jednostki i obliczenia.
+                        <HelpCircle size={15} /> Nie zgadza się z {isOittiiTask ? 'kluczem OIT_TIF' : 'kluczem CKE'} — sprawdź jednostki i obliczenia.
                       </div>
                     )}
                     {numState === 'invalid' && (
@@ -376,7 +378,7 @@ export function CkeTaskCard({
                           </>
                         ) : (
                           <>
-                            <XCircle size={15} /> Błędny wybór — sprawdź klucz CKE poniżej.
+                            <XCircle size={15} /> Błędny wybór — sprawdź {isOittiiTask ? 'klucz OIT_TIF' : 'klucz CKE'} poniżej.
                           </>
                         )}
                       </div>
@@ -433,7 +435,7 @@ export function CkeTaskCard({
                             </>
                           ) : (
                             <>
-                              <XCircle size={15} /> Część ocen jest błędna — sprawdź klucz CKE.
+                              <XCircle size={15} /> Część ocen jest błędna — sprawdź {isOittiiTask ? 'klucz OIT_TIF' : 'klucz CKE'}.
                             </>
                           )}
                         </span>
@@ -444,7 +446,9 @@ export function CkeTaskCard({
 
                 {st.type === 'open' && (
                   <div className="cke-open-note">
-                    Zadanie otwarte CKE — rozwiąż na kartce (wzór literowy + obliczenia + jednostka), a następnie porównaj z kluczem oceniania poniżej.
+                    {isOittiiTask
+                      ? 'Zadanie otwarte OIT_TIF — zaprojektuj rozwiązanie / konfigurację na brudno, a następnie porównaj z kluczem oceniania poniżej.'
+                      : 'Zadanie otwarte CKE — rozwiąż na kartce (wzór literowy + obliczenia + jednostka), a następnie porównaj z kluczem oceniania poniżej.'}
                   </div>
                 )}
               </div>
@@ -486,7 +490,7 @@ export function CkeTaskCard({
               )}
               {numericStatus.main === 'wrong' && (
                 <div className="task-feedback wrong">
-                  <HelpCircle size={15} /> Spróbuj ponownie lub zajrzyj do podpowiedzi / klucza CKE.
+                  <HelpCircle size={15} /> Spróbuj ponownie lub zajrzyj do podpowiedzi / {isOittiiTask ? 'klucza OIT_TIF' : 'klucza CKE'}.
                 </div>
               )}
               {numericStatus.main === 'invalid' && (
@@ -529,7 +533,7 @@ export function CkeTaskCard({
               )}
               {textStatus.main === 'wrong' && (
                 <div className="task-feedback wrong">
-                  <HelpCircle size={15} /> Nie zgadza się z kluczem CKE — sprawdź zapis i format wyniku.
+                  <HelpCircle size={15} /> Nie zgadza się z {isOittiiTask ? 'kluczem OIT_TIF' : 'kluczem CKE'} — sprawdź zapis i format wyniku.
                 </div>
               )}
               {textStatus.main === 'invalid' && (
@@ -550,7 +554,13 @@ export function CkeTaskCard({
             onClick={() => setHintOpen((v) => !v)}
           >
             <Lightbulb size={15} />
-            {hintOpen ? 'Ukryj wskazówkę CKE' : 'Wskazówka (Karta Wzorów)'}
+            {hintOpen
+              ? isOittiiTask
+                ? 'Ukryj wskazówkę techniczną'
+                : 'Ukryj wskazówkę CKE'
+              : isOittiiTask
+                ? 'Wskazówka techniczna'
+                : 'Wskazówka (Karta Wzorów)'}
             {hintOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
           </button>
         )}
@@ -560,7 +570,13 @@ export function CkeTaskCard({
           className="secondary-btn"
           onClick={() => setSolOpen((v) => !v)}
         >
-          {solOpen ? 'Ukryj rozwiązanie i klucz CKE' : 'Rozwiązanie krok po kroku + klucz CKE'}
+          {solOpen
+            ? isOittiiTask
+              ? 'Ukryj rozwiązanie i klucz OIT_TIF'
+              : 'Ukryj rozwiązanie i klucz CKE'
+            : isOittiiTask
+              ? 'Rozwiązanie krok po kroku + klucz OIT_TIF'
+              : 'Rozwiązanie krok po kroku + klucz CKE'}
           {solOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
         </button>
 
@@ -606,7 +622,7 @@ export function CkeTaskCard({
 
       {hintOpen && task.hint && (
         <div className="callout amber" style={{ marginTop: 12 }}>
-          <div className="callout-title">Wskazówka i Karta Wzorów CKE</div>
+          <div className="callout-title">{isOittiiTask ? 'Wskazówka techniczna OIT_TIF' : 'Wskazówka i Karta Wzorów CKE'}</div>
           <p style={{ margin: 0 }}>
             <MathText text={task.hint} />
           </p>
@@ -645,7 +661,9 @@ export function CkeTaskCard({
                   )}
                   {st.ckeKey && st.ckeKey.length > 0 && (
                     <div className="callout emerald" style={{ marginTop: 8, marginBottom: 0 }}>
-                      <div className="callout-title">Zasady oceniania (Klucz CKE) — Zad. {st.num}</div>
+                      <div className="callout-title">
+                        {isOittiiTask ? 'Zasady oceniania (Klucz OIT_TIF)' : 'Zasady oceniania (Klucz CKE)'} — Zad. {st.num}
+                      </div>
                       <ul>
                         {st.ckeKey.map((rule, rIdx) => (
                           <li key={rIdx}>
@@ -662,7 +680,7 @@ export function CkeTaskCard({
             <>
               {task.officialAnswer && (
                 <div style={{ marginBottom: 8 }}>
-                  <strong>Oficjalna odpowiedź CKE:</strong> <MathText text={task.officialAnswer} />
+                  <strong>{isOittiiTask ? 'Poprawna odpowiedź (OIT_TIF):' : 'Oficjalna odpowiedź CKE:'}</strong> <MathText text={task.officialAnswer} />
                 </div>
               )}
               {task.solutionSteps && task.solutionSteps.length > 0 && (
@@ -686,7 +704,9 @@ export function CkeTaskCard({
               )}
               {task.ckeKey && task.ckeKey.length > 0 && (
                 <div className="callout emerald" style={{ marginTop: 10 }}>
-                  <div className="callout-title">Zasady oceniania (Klucz CKE)</div>
+                  <div className="callout-title">
+                    {isOittiiTask ? 'Zasady oceniania (Klucz OIT_TIF)' : 'Zasady oceniania (Klucz CKE)'}
+                  </div>
                   <ul>
                     {task.ckeKey.map((rule, rIdx) => (
                       <li key={rIdx}>

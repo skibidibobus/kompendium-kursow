@@ -21,12 +21,15 @@ export function QuizView({ level, savedScore, onSaveScore, onNextLevel, hasNextL
   const quiz = level?.quiz || [];
   const levelIdStr = String(level?.id || '');
   const isOwowLevel = levelIdStr.startsWith('owow-');
+  const isOittiiLevel = levelIdStr.startsWith('oitp-');
   const isRubikLevel = levelIdStr.startsWith('r2-') || levelIdStr.startsWith('r3-');
   const examTipLabel = isOwowLevel
     ? '💡 Wskazówka na OWoW:'
-    : isRubikLevel
-      ? '💡 Wskazówka:'
-      : '💡 Wskazówka CKE:';
+    : isOittiiLevel
+      ? '💡 Wskazówka na OIT_TIF:'
+      : isRubikLevel
+        ? '💡 Wskazówka:'
+        : '💡 Wskazówka CKE:';
   const total = quiz.length;
   const passThreshold = Math.ceil(total * 0.75);
   const answeredCount = Object.keys(answers).length;

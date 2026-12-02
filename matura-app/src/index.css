@@ -1,3 +1,6 @@
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
 :root {
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-serif: 'Newsreader', Georgia, serif;
@@ -4920,13 +4923,27 @@ button {
 .rubik-inline-chip.mv-d { border-bottom-color: #94a3b8; }
 .rubik-inline-chip.mv-m { border-bottom-color: #38bdf8; }
 
-.rubik-inline-code {
+.rubik-inline-code,
+.inline-code {
   font-family: var(--font-mono);
   font-size: 0.88em;
   padding: 1px 6px;
   border-radius: 5px;
   background: var(--bg-elevated);
   border: 1px solid var(--border);
+}
+
+.math-code-block {
+  margin: 8px 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  line-height: 1.45;
+  overflow-x: auto;
+  white-space: pre;
 }
 
 /* Live Interactive RubikSandbox */

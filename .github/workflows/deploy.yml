@@ -26,9 +26,18 @@ jobs:
           node-version: "20"
           cache: "npm"
           cache-dependency-path: matura-app/package-lock.json
-      - name: Install dependencies
+      - name: Run backend tests
+        working-directory: server
+        run: npm test
+      - name: Install frontend dependencies
         working-directory: matura-app
         run: npm ci
+      - name: Typecheck frontend
+        working-directory: matura-app
+        run: npm run typecheck
+      - name: Run frontend E2E tests
+        working-directory: matura-app
+        run: npm test
       - name: Build app
         working-directory: matura-app
         env:

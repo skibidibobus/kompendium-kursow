@@ -31,12 +31,14 @@ export function ExamTaskView({
     return Array.from(yrs).sort((a, b) => b - a);
   }, [tasks]);
 
+  const isOittiiLevel = String(level?.id || '').startsWith('oitp-');
+
   if (tasks.length === 0) {
     return (
       <div className="empty-state-card">
         <Target size={28} style={{ color: 'var(--accent)' }} />
-        <h3>Brak zadań CKE dla tego działu</h3>
-        <p>Zadania maturalne dla tego działu pojawią się wkrótce.</p>
+        <h3>{isOittiiLevel ? 'Brak zadań praktycznych OIT_TIF dla tego działu' : 'Brak zadań CKE dla tego działu'}</h3>
+        <p>{isOittiiLevel ? 'Zadania praktyczne dla tego działu pojawią się wkrótce.' : 'Zadania maturalne dla tego działu pojawią się wkrótce.'}</p>
       </div>
     );
   }
@@ -58,7 +60,7 @@ export function ExamTaskView({
     <div className="exam-tasks-stack">
       <div className="exam-tasks-toolbar cke-toolbar-multi">
         <div className="exam-tasks-summary">
-          <strong>Rozwiązane zadania CKE (arkusze.pl):</strong> {solvedCount}/{tasks.length} •{' '}
+          <strong>{isOittiiLevel ? 'Rozwiązane zadania praktyczne OIT_TIF:' : 'Rozwiązane zadania CKE (arkusze.pl):'}</strong> {solvedCount}/{tasks.length} •{' '}
           <span>
             {solvedPoints}/{totalPoints} pkt
           </span>

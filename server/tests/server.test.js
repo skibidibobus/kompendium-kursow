@@ -4,9 +4,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createAppServer } from '../index.js';
+import { ALL_COURSES } from '../store.js';
 
 describe('Backend Auth, Account Generator & Progress Isolation', () => {
   let server;
+  let appStore;
   let baseUrl;
   let tmpDir;
   let adminToken;
@@ -18,6 +20,7 @@ describe('Backend Auth, Account Generator & Progress Isolation', () => {
     const dbPath = path.join(tmpDir, 'db.json');
     const app = createAppServer({ dbPath, adminPassword: 'TestAdminPassword123' });
     server = app.server;
+    appStore = app.store;
     await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
     const addr = server.address();
     baseUrl = `http://127.0.0.1:${addr.port}`;
@@ -660,5 +663,150 @@ describe('Backend Auth, Account Generator & Progress Isolation', () => {
       assert.equal(entry.stats.quizzesTaken, 1);
       assert.equal(entry.stats.xp, 15 + 10 + 80);
     }
+  });
+
+  it('14. Public register-trial creates a 14-day trial account with 1st-topic access across all 12 courses', async () => {
+    const res = await fetch(`${baseUrl}/api/auth/register-trial`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ displayName: 'TrialowyUczen' }),
+    });
+    assert.equal(res.status, 201);
+    const data = await res.json();
+    assert.equal(data.user.daysRemaining, 14);
+    assert.deepEqual(data.user.allowedCourses, []);
+    assert.equal(data.user.firstTopicTrialActive, true);
+    assert.equal(data.user.firstTopicTrialDaysRemaining, 14);
+    assert.deepEqual(data.user.trialFirstTopicCourses, ALL_COURSES);
+    assert.equal(data.user.trialFirstTopicCourses.length, 12);
+
+    const meRes = await fetch(`${baseUrl}/api/auth/me`, {
+      headers: { Authorization: `Bearer ${data.token}` },
+    });
+    assert.equal(meRes.status, 200);
+    const meData = await meRes.json();
+    assert.equal(meData.user.firstTopicTrialActive, true);
+    assert.equal(meData.user.firstTopicTrialDaysRemaining, 14);
+    assert.deepEqual(meData.user.trialFirstTopicCourses, ALL_COURSES);
+  });
+
+  it('15. Admin-created student gets 14-day 1st-topic access to locked courses and loses it upon expiration', async () => {
+    const createRes = await fetch(`${baseUrl}/api/admin/users`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${adminToken}`,
+      },
+      body: JSON.stringify({ displayName: 'TrialExpireTester' }),
+    });
+    assert.equal(createRes.status, 201);
+    const created = await createRes.json();
+    assert.equal(created.user.firstTopicTrialActive, true);
+    assert.equal(created.user.firstTopicTrialDaysRemaining, 14);
+    assert.ok(created.user.trialFirstTopicCourses.includes('fizyka'));
+    assert.ok(created.user.trialFirstTopicCourses.includes('informatyka'));
+    assert.ok(created.user.trialFirstTopicCourses.includes('owow'));
+    assert.ok(created.user.trialFirstTopicCourses.includes('oittprog'));
+    assert.ok(created.user.trialFirstTopicCourses.includes('angvocab'));
+    assert.ok(created.user.trialFirstTopicCourses.includes('anggram'));
+    assert.ok(created.user.trialFirstTopicCourses.includes('angarkusz'));
+
+    const storedUser = appStore.findUserById(created.user.id);
+    storedUser.firstTopicTrialExpiresAt = new Date(Date.now() - 60_000).toISOString();
+
+    const loginRes = await fetch(`${baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: created.user.username, password: created.plainPassword }),
+    });
+    assert.equal(loginRes.status, 200);
+    const loginData = await loginRes.json();
+    assert.equal(loginData.user.firstTopicTrialActive, false);
+    assert.equal(loginData.user.firstTopicTrialDaysRemaining, 0);
+    assert.deepEqual(loginData.user.trialFirstTopicCourses, []);
+  });
+
+  it('16. Locks oittprog by default for students, toggles access via admin, and classifies OIT_TIF progress & leaderboard', async () => {
+    const meAdminRes = await fetch(`${baseUrl}/api/auth/me`, {
+      headers: { Authorization: `Bearer ${adminToken}` },
+    });
+    assert.equal(meAdminRes.status, 200);
+    const meAdmin = await meAdminRes.json();
+    assert.ok(meAdmin.user.allowedCourses.includes('oittprog'));
+
+    const createRes = await fetch(`${baseUrl}/api/admin/users`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${adminToken}`,
+      },
+      body: JSON.stringify({ displayName: 'OlimpijczykOIT' }),
+    });
+    assert.equal(createRes.status, 201);
+    const created = await createRes.json();
+    assert.equal(created.user.allowedCourses.includes('oittprog'), false);
+
+    const unlockRes = await fetch(`${baseUrl}/api/admin/users/${created.user.id}/courses`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${adminToken}`,
+      },
+      body: JSON.stringify({ allowedCourses: [...created.user.allowedCourses, 'oittprog'] }),
+    });
+    assert.equal(unlockRes.status, 200);
+    const unlockData = await unlockRes.json();
+    assert.ok(unlockData.user.allowedCourses.includes('oittprog'));
+
+    const loginRes = await fetch(`${baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: created.user.username, password: created.plainPassword }),
+    });
+    const loginData = await loginRes.json();
+    assert.ok(loginData.user.allowedCourses.includes('oittprog'));
+
+    const saveRes = await fetch(`${baseUrl}/api/progress`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${loginData.token}`,
+      },
+      body: JSON.stringify({
+        progress: {
+          theme: 'dark',
+          activeCourse: 'oittprog',
+          activeLevelByCourse: { oittprog: 'oitp-02' },
+          checkedNotes: { 'opn1-1': true, 'opn1-2': true },
+          cardStatus: { 'opf1-1': 'known' },
+          quizScores: { 'oitp-01': 12 },
+          quizAttempts: { 'oitp-01': 1 },
+        },
+      }),
+    });
+    assert.equal(saveRes.status, 200);
+
+    const lbProgRes = await fetch(`${baseUrl}/api/public/leaderboard?course=oittprog`);
+    assert.equal(lbProgRes.status, 200);
+    const lbProg = await lbProgRes.json();
+    const progRow = lbProg.leaderboard.find((u) => u.displayName === 'OlimpijczykOIT');
+    assert.ok(progRow);
+    assert.equal(progRow.stats.notesCount, 2);
+    assert.equal(progRow.stats.knownCards, 1);
+    assert.equal(progRow.stats.quizzesTaken, 1);
+    assert.equal(progRow.stats.quizAttempts, 1);
+    assert.equal(progRow.stats.xp, 2 * 15 + 1 * 10 + 1 * 80);
+
+    const lockRes = await fetch(`${baseUrl}/api/admin/users/${created.user.id}/courses`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${adminToken}`,
+      },
+      body: JSON.stringify({ allowedCourses: ['probna', 'kurs', 'ustna'] }),
+    });
+    assert.equal(lockRes.status, 200);
+    const lockData = await lockRes.json();
+    assert.equal(lockData.user.allowedCourses.includes('oittprog'), false);
   });
 });

@@ -42,6 +42,7 @@ export function NotesView({
 
   const notes = level?.notes || [];
   const isOwowLevel = String(level?.id || '').startsWith('owow-');
+  const isOittiiLevel = String(level?.id || '').startsWith('oitp-');
   const examTasks = level?.examTasks || [];
   const tasksByTopic = {};
   examTasks.forEach((t) => {
@@ -80,7 +81,7 @@ export function NotesView({
                   {idx + 1}. {n.title}
                 </span>
                 {topicTaskCount > 0 && (
-                  <span className="topic-pill-cke-count">{topicTaskCount} CKE</span>
+                  <span className="topic-pill-cke-count">{topicTaskCount} {isOittiiLevel ? 'OIT_TIF' : 'CKE'}</span>
                 )}
               </button>
             );
@@ -265,7 +266,11 @@ export function NotesView({
                                   <Sparkles size={14} style={{ flexShrink: 0, marginTop: 2 }} />
                                   <div>
                                     <strong>
-                                      {isOwowLevel ? 'Wskazówka na I etap OWoW:' : 'Zastosowanie na maturze:'}
+                                      {isOwowLevel
+                                        ? 'Wskazówka na I etap OWoW:'
+                                        : isOittiiLevel
+                                          ? 'Wskazówka na OIT_TIF:'
+                                          : 'Zastosowanie na maturze:'}
                                     </strong>{' '}
                                     <MathText text={item.details.essayUse} />
                                   </div>
@@ -353,9 +358,11 @@ export function NotesView({
                     <div className="topic-cke-title-wrap">
                       <Target size={18} style={{ color: 'var(--accent)', flexShrink: 0 }} />
                       <div>
-                        <div className="topic-cke-kicker">TEST WIEDZY PO TEMACIE • ARKUSZE.PL</div>
+                        <div className="topic-cke-kicker">
+                          {isOittiiLevel ? 'TEST WIEDZY PO TEMACIE • OIT_TIF' : 'TEST WIEDZY PO TEMACIE • ARKUSZE.PL'}
+                        </div>
                         <h3 className="topic-cke-heading">
-                          Zadania maturalne CKE do tego tematu ({solvedInTopic}/{topicTasks.length} zaliczone)
+                          {isOittiiLevel ? 'Zadania praktyczne OIT_TIF do tego tematu' : 'Zadania maturalne CKE do tego tematu'} ({solvedInTopic}/{topicTasks.length} zaliczone)
                         </h3>
                       </div>
                     </div>
@@ -393,7 +400,7 @@ export function NotesView({
                           }
                         >
                           {completedTasks[t.id] && <Check size={12} />}
-                          <span>{t.session ? `${t.session} (${t.taskNumber || 'CKE'})` : t.source}</span>
+                          <span>{t.session ? `${t.session} (${t.taskNumber || (isOittiiLevel ? 'OIT_TIF' : 'CKE')})` : t.source}</span>
                           <span className="topic-cke-chip-pts">{t.maxPoints} pkt</span>
                         </button>
                       ))}

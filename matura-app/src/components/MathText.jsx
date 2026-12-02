@@ -32,6 +32,45 @@ function parseTokens(str, allowBold = true) {
   };
 
   while (i < str.length) {
+    // 0a. Fenced code block ```...```
+    if (str.startsWith('```', i)) {
+      const close = str.indexOf('```', i + 3);
+      if (close !== -1) {
+        flushText(i);
+        const raw = str.slice(i + 3, close);
+        const firstNl = raw.indexOf('\n');
+        let code = raw;
+        if (firstNl !== -1 && /^[a-zA-Z0-9_+#.-]*$/.test(raw.slice(0, firstNl).trim())) {
+          code = raw.slice(firstNl + 1);
+        }
+        code = code.replace(/^\n+|\n+$/g, '');
+        nodes.push(
+          <pre key={`pre-${keyIdx++}`} className="math-code-block">
+            <code>{code}</code>
+          </pre>
+        );
+        i = close + 3;
+        textStart = i;
+        continue;
+      }
+    }
+
+    // 0b. Inline code span `...` (keeps $, _, * literal inside code)
+    if (str[i] === '`') {
+      const close = str.indexOf('`', i + 1);
+      if (close !== -1 && !str.slice(i + 1, close).includes('\n')) {
+        flushText(i);
+        nodes.push(
+          <code key={`c-${keyIdx++}`} className="inline-code">
+            {str.slice(i + 1, close)}
+          </code>
+        );
+        i = close + 1;
+        textStart = i;
+        continue;
+      }
+    }
+
     // 1. Display math $$...$$
     if (str[i] === '$' && str[i + 1] === '$') {
       const close = str.indexOf('$$', i + 2);
@@ -78,12 +117,12 @@ function parseTokens(str, allowBold = true) {
 
 /**
  * Renders text with inline ($...$), display ($$...$$) LaTeX math via KaTeX,
- * and **bold** markdown emphasis.
+ * inline/fenced code spans (`...`, ```...```), and **bold** markdown emphasis.
  */
 export function MathText({ text, className = '' }) {
   if (text === null || text === undefined) return null;
   const str = String(text);
-  if (!str.includes('$') && !str.includes('**')) {
+  if (!str.includes('$') && !str.includes('**') && !str.includes('`')) {
     return className ? <span className={className}>{str}</span> : str;
   }
 

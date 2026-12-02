@@ -27,6 +27,7 @@ import { FIZYKA_LEVELS } from '../data/fizyka';
 import { INFORMATYKA_LEVELS } from '../data/informatyka';
 import { RUBIK2_LEVELS, RUBIK3_LEVELS } from '../data/rubik';
 import { OWOW_LEVELS } from '../data/owow';
+import { OITT_PROG_LEVELS } from '../data/oittii/prog';
 import { ANG_VOCAB_LEVELS, ANG_GRAM_LEVELS, ANG_ARKUSZ_LEVELS } from '../data/angielski';
 import {
   ALL_COURSE_IDS,
@@ -43,6 +44,7 @@ const COURSE_LEVELS_BY_ID = {
   rubik2: RUBIK2_LEVELS,
   rubik3: RUBIK3_LEVELS,
   owow: OWOW_LEVELS,
+  oittprog: OITT_PROG_LEVELS,
   angvocab: ANG_VOCAB_LEVELS,
   anggram: ANG_GRAM_LEVELS,
   angarkusz: ANG_ARKUSZ_LEVELS,
@@ -767,6 +769,11 @@ export function AdminDashboardView({
                             ? 'Dostęp wygasł'
                             : `Pozostało ${s.daysRemaining ?? 14} dni`}
                       </span>
+                      {s.firstTopicTrialActive && (
+                        <span className="admin-duration-badge trial" title="Dostęp do 1. tematu wszystkich kursów">
+                          Trial 1. tematu: {s.firstTopicTrialDaysRemaining ?? 14} dni
+                        </span>
+                      )}
                       <span className="admin-last-active">
                         Ostatnio: {formatDateTime(s.lastActiveAt)}
                       </span>
@@ -835,7 +842,7 @@ export function AdminDashboardView({
             <div className="admin-create-title">
               <UserPlus size={17} />
               <strong>Dodaj nowe konto ucznia</strong>
-              <span className="admin-create-hint">Domyślnie nowe konto dostaje 14 dni darmowego dostępu do kursów.</span>
+              <span className="admin-create-hint">Domyślnie nowe konto dostaje 14 dni dostępu do 1. tematu wszystkich kursów oraz wybrane kursy.</span>
             </div>
             <div className="admin-create-grid">
               <input

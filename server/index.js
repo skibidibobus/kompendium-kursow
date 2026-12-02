@@ -84,6 +84,10 @@ function publicUser(user) {
     isPermanent: access.isPermanent,
     isExpired: access.isExpired,
     daysRemaining: access.daysRemaining,
+    firstTopicTrialExpiresAt: access.firstTopicTrialExpiresAt,
+    firstTopicTrialActive: access.firstTopicTrialActive,
+    firstTopicTrialDaysRemaining: access.firstTopicTrialDaysRemaining,
+    trialFirstTopicCourses: access.trialFirstTopicCourses,
     createdAt: user.createdAt,
   };
 }
@@ -156,7 +160,7 @@ export function createAppServer({
         return sendJson(res, 200, { leaderboard: store.getPublicLeaderboard(course) });
       }
 
-      // Public 1-day (24h) trial registration
+      // Public 14-day first-topic trial registration (1st topic of all courses)
       if (req.method === 'POST' && pathname === '/api/auth/register-trial') {
         if (isTrialSignupRateLimited(req)) {
           return sendJson(res, 429, { error: 'Zbyt wiele rejestracji w krótkim czasie. Spróbuj za kilkanaście minut.' });
@@ -190,8 +194,9 @@ export function createAppServer({
           displayName,
           passwordHash: hashPassword(plainPassword),
           role: 'student',
-          allowedCourses: [...DEFAULT_STUDENT_COURSES],
-          durationDays: 1,
+          allowedCourses: [],
+          durationDays: 14,
+          firstTopicTrialDays: 14,
           accountType: 'one_time',
         });
         store.addLog({
@@ -199,7 +204,7 @@ export function createAppServer({
           userId: created.id,
           username: created.username,
           displayName: created.displayName,
-          message: `Utworzono konto jednorazowe 24h: ${created.displayName} (@${created.username})`,
+          message: `Utworzono konto próbne 14 dni (1. temat wszystkich kursów): ${created.displayName} (@${created.username})`,
         });
         const token = signToken(
           { sub: created.id, username: created.username, role: created.role },

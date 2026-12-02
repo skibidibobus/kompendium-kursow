@@ -12,6 +12,7 @@ export const ALL_COURSES = [
   'rubik2',
   'rubik3',
   'owow',
+  'oittprog',
   'angvocab',
   'anggram',
   'angarkusz',
@@ -43,6 +44,10 @@ export function getEffectiveAccess(user) {
       isPermanent: false,
       isExpired: false,
       daysRemaining: null,
+      firstTopicTrialExpiresAt: null,
+      firstTopicTrialActive: false,
+      firstTopicTrialDaysRemaining: 0,
+      trialFirstTopicCourses: [],
     };
   }
   if (user.role === 'admin') {
@@ -52,8 +57,28 @@ export function getEffectiveAccess(user) {
       isPermanent: true,
       isExpired: false,
       daysRemaining: null,
+      firstTopicTrialExpiresAt: null,
+      firstTopicTrialActive: true,
+      firstTopicTrialDaysRemaining: null,
+      trialFirstTopicCourses: [...ALL_COURSES],
     };
   }
+
+  let trialMs = Number.isFinite(Date.parse(user.firstTopicTrialExpiresAt))
+    ? Date.parse(user.firstTopicTrialExpiresAt)
+    : NaN;
+  if (!Number.isFinite(trialMs) && Number.isFinite(Date.parse(user.createdAt))) {
+    trialMs = Date.parse(user.createdAt) + DEFAULT_TRIAL_DAYS * MS_PER_DAY;
+  }
+  const hasValidTrial = Number.isFinite(trialMs);
+  const trialDiffMs = hasValidTrial ? trialMs - Date.now() : -1;
+  const firstTopicTrialActive = hasValidTrial && trialDiffMs > 0;
+  const firstTopicTrialDaysRemaining = firstTopicTrialActive
+    ? Math.ceil(trialDiffMs / MS_PER_DAY)
+    : 0;
+  const firstTopicTrialExpiresAt = hasValidTrial ? new Date(trialMs).toISOString() : null;
+  const trialFirstTopicCourses = firstTopicTrialActive ? [...ALL_COURSES] : [];
+
   const baseCourses = sanitizeAllowedCourses(user.allowedCourses);
   if (user.accessExpiresAt === null) {
     return {
@@ -62,6 +87,10 @@ export function getEffectiveAccess(user) {
       isPermanent: true,
       isExpired: false,
       daysRemaining: null,
+      firstTopicTrialExpiresAt,
+      firstTopicTrialActive,
+      firstTopicTrialDaysRemaining,
+      trialFirstTopicCourses,
     };
   }
   const expiresMs = Date.parse(user.accessExpiresAt);
@@ -72,6 +101,10 @@ export function getEffectiveAccess(user) {
       isPermanent: true,
       isExpired: false,
       daysRemaining: null,
+      firstTopicTrialExpiresAt,
+      firstTopicTrialActive,
+      firstTopicTrialDaysRemaining,
+      trialFirstTopicCourses,
     };
   }
   const diffMs = expiresMs - Date.now();
@@ -83,6 +116,10 @@ export function getEffectiveAccess(user) {
     isPermanent: false,
     isExpired,
     daysRemaining,
+    firstTopicTrialExpiresAt,
+    firstTopicTrialActive,
+    firstTopicTrialDaysRemaining,
+    trialFirstTopicCourses,
   };
 }
 
@@ -96,6 +133,12 @@ function normalizeUserCourses(user) {
     user.accessExpiresAt = null;
     user.accountType = 'long_term';
     return user;
+  }
+
+  if (!user.firstTopicTrialExpiresAt && Number.isFinite(Date.parse(user.createdAt))) {
+    user.firstTopicTrialExpiresAt = new Date(
+      Date.parse(user.createdAt) + DEFAULT_TRIAL_DAYS * MS_PER_DAY
+    ).toISOString();
   }
 
   if (isLegacyPermanent) {
@@ -137,6 +180,7 @@ export const DEFAULT_PROGRESS = {
     rubik2: 'r2-01',
     rubik3: 'r3-01',
     owow: 'owow-01',
+    oittprog: 'oitp-01',
     angvocab: 'engv-01',
     anggram: 'engg-01',
     angarkusz: 'enga-01',
@@ -172,6 +216,7 @@ export function sanitizeProgress(raw) {
       rubik2: savedLevels.rubik2 ?? 'r2-01',
       rubik3: savedLevels.rubik3 ?? 'r3-01',
       owow: savedLevels.owow ?? 'owow-01',
+      oittprog: savedLevels.oittprog ?? 'oitp-01',
       angvocab: savedLevels.angvocab ?? 'engv-01',
       anggram: savedLevels.anggram ?? 'engg-01',
       angarkusz: savedLevels.angarkusz ?? 'enga-01',
@@ -214,6 +259,7 @@ function classifyNoteCourse(noteId) {
   if (id.startsWith('evn')) return 'angvocab';
   if (id.startsWith('egn')) return 'anggram';
   if (id.startsWith('ean')) return 'angarkusz';
+  if (id.startsWith('opn')) return 'oittprog';
   if (id.startsWith('on')) return 'owow';
   if (id.startsWith('pn')) return 'fizyka';
   if (id.startsWith('kn')) return 'kurs';
@@ -229,6 +275,7 @@ function classifyCardCourse(cardId) {
   if (id.startsWith('evf')) return 'angvocab';
   if (id.startsWith('egf')) return 'anggram';
   if (id.startsWith('eaf')) return 'angarkusz';
+  if (id.startsWith('opf')) return 'oittprog';
   if (id.startsWith('of')) return 'owow';
   if (id.startsWith('pf')) return 'fizyka';
   if (id.startsWith('kf')) return 'kurs';
@@ -244,6 +291,7 @@ function classifyQuizCourse(quizKey) {
   if (key.startsWith('engv-')) return 'angvocab';
   if (key.startsWith('engg-')) return 'anggram';
   if (key.startsWith('enga-')) return 'angarkusz';
+  if (key.startsWith('oitp-')) return 'oittprog';
   if (key.startsWith('owow-')) return 'owow';
   if (key.startsWith('phys-')) return 'fizyka';
   if (key.startsWith('dept-')) return 'kurs';
@@ -542,6 +590,10 @@ export class JsonStore {
         isPermanent: access.isPermanent,
         isExpired: access.isExpired,
         daysRemaining: access.daysRemaining,
+        firstTopicTrialExpiresAt: access.firstTopicTrialExpiresAt,
+        firstTopicTrialActive: access.firstTopicTrialActive,
+        firstTopicTrialDaysRemaining: access.firstTopicTrialDaysRemaining,
+        trialFirstTopicCourses: access.trialFirstTopicCourses,
         createdAt: u.createdAt,
         stats: computeProgressStats(p),
       };
@@ -618,6 +670,7 @@ export class JsonStore {
     role = 'student',
     allowedCourses = DEFAULT_STUDENT_COURSES,
     durationDays = DEFAULT_TRIAL_DAYS,
+    firstTopicTrialDays = DEFAULT_TRIAL_DAYS,
     accountType = 'long_term',
     initialProgress = null,
   }) {
@@ -631,6 +684,13 @@ export class JsonStore {
     const accessExpiresAt = isPermanent
       ? null
       : computeTrialExpiresAt(Number.isFinite(daysNum) && daysNum > 0 ? daysNum : DEFAULT_TRIAL_DAYS);
+    const trialDaysNum = Number(firstTopicTrialDays);
+    const firstTopicTrialExpiresAt =
+      role === 'admin'
+        ? null
+        : computeTrialExpiresAt(
+            Number.isFinite(trialDaysNum) && trialDaysNum > 0 ? trialDaysNum : DEFAULT_TRIAL_DAYS
+          );
     const user = {
       id: `usr-${crypto.randomUUID().slice(0, 8)}`,
       username: cleanUsername,
@@ -639,6 +699,7 @@ export class JsonStore {
       accountType: role === 'admin' ? 'long_term' : accountType === 'one_time' ? 'one_time' : 'long_term',
       allowedCourses: role === 'admin' ? [...ALL_COURSES] : sanitizeAllowedCourses(allowedCourses),
       accessExpiresAt,
+      firstTopicTrialExpiresAt,
       passwordHash,
       createdAt: new Date().toISOString(),
     };

@@ -199,6 +199,8 @@ export async function handleMonetizationRoute({
       passwordHash: hashPassword(password),
       role: 'student',
       allowedCourses: [],
+      durationDays: 14,
+      firstTopicTrialDays: 14,
     });
     user.email = email;
     user.plan = 'free';
@@ -231,6 +233,8 @@ export async function handleMonetizationRoute({
         passwordHash: hashPassword(crypto.randomBytes(24).toString('hex')),
         role: 'student',
         allowedCourses: [],
+        durationDays: 14,
+        firstTopicTrialDays: 14,
       });
       user.email = profile.email;
       user.googleId = profile.sub;

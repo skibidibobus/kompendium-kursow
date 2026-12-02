@@ -1,4 +1,9 @@
+import { useId } from 'react';
+
 export function RubikBrandLogo({ size = 34 }) {
+  const uid = useId().replace(/:/g, '');
+  const rkBgId = `rkBg-${uid}`;
+
   return (
     <svg
       width={size}
@@ -10,7 +15,7 @@ export function RubikBrandLogo({ size = 34 }) {
       style={{ flexShrink: 0, display: 'block' }}
     >
       <defs>
-        <linearGradient id="rkBg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+        <linearGradient id={rkBgId} x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#141923" />
           <stop offset="100%" stopColor="#0b0e14" />
         </linearGradient>
@@ -21,7 +26,7 @@ export function RubikBrandLogo({ size = 34 }) {
         width="60"
         height="60"
         rx="16"
-        fill="url(#rkBg)"
+        fill={`url(#${rkBgId})`}
         stroke="#38bdf8"
         strokeOpacity="0.45"
         strokeWidth="2.5"
