@@ -42,9 +42,12 @@ Ten dokument jest kompletnym przewodnikiem wdrożeniowym dla kolejnego agenta AI
 | `angvocab` | Angielski PR — Słownictwo | `#/angielski` | `matura-app/src/data/angielski/index.js` | `engv-01` .. `engv-14` | `evn*` / `evf*` / `evq*` | Gość: dział 1; uczniowie: przez Panel Admina |
 | `anggram` | Angielski PR — Gramatyka | `#/angielski/gramatyka` | `matura-app/src/data/angielski/index.js` | `engg-01` .. `engg-10` | `egn*` / `egf*` / `egq*` | Gość: dział 1; uczniowie: przez Panel Admina |
 | `angarkusz` | Angielski PR — Arkusz i Pisanie | `#/angielski/arkusz` | `matura-app/src/data/angielski/index.js` | `enga-01` .. `enga-08` | `ean*` / `eaf*` / `eaq*` | Gość: dział 1; uczniowie: przez Panel Admina |
+| `angdjvocab` | Angielski DJ — Słownictwo C1/C2 | `#/angielski-dwujezyczny` | `matura-app/src/data/angielski-dj/index.js` | `djv-01` .. `djv-10` | `djvn*` / `djvf*` / `djvq*` | Gość: dział 1; uczniowie: przez Panel Admina (14d trial) |
+| `angdjgram` | Angielski DJ — Gramatyka C1/C2 | `#/angielski-dwujezyczny/gramatyka` | `matura-app/src/data/angielski-dj/index.js` | `djg-01` .. `djg-08` | `djgn*` / `djgf*` / `djgq*` | Gość: dział 1; uczniowie: przez Panel Admina (14d trial) |
+| `angdjarkusz` | Angielski DJ — Arkusz i Pisanie | `#/angielski-dwujezyczny/arkusz` | `matura-app/src/data/angielski-dj/index.js` | `dja-01` .. `dja-08` | `djan*` / `djaf*` / `djaq*` | Gość: dział 1; uczniowie: przez Panel Admina (14d trial) |
 
 > **KRYTYCZNA ZASADA PREFIKSÓW!**
-> Funkcje `classifyNoteCourse`, `classifyCardCourse` i `classifyQuizCourse` w `server/store.js` klasyfikują postęp i XP ucznia na podstawie prefiksów ID. Nowy kurs **MUSI** mieć całkowicie unikalne, niekolidujące prefiksy (np. dla matematyki: dział `math-01`, notatki `mn1-1`, fiszki `mf1-1`, quiz `mq1-1`, zadania CKE `cke-math-01-1`, sprawdzian `ex-math-01-1`). **Uwaga:** sprawdź, aby prefiks nie zaczynał się od `u`, `kn`, `kf`, `pn`, `pf`, `infn`, `inff`, `r2`, `r3`, `on`, `of`, `evn`, `evf`, `egn`, `egf`, `ean`, `eaf`, `dept-`, `phys-`, `inf-`, `owow-`, `engv-`, `engg-`, `enga-`!
+> Funkcje `classifyNoteCourse`, `classifyCardCourse` i `classifyQuizCourse` w `server/store.js` klasyfikują postęp i XP ucznia na podstawie prefiksów ID. Nowy kurs **MUSI** mieć całkowicie unikalne, niekolidujące prefiksy (np. dla matematyki: dział `math-01`, notatki `mn1-1`, fiszki `mf1-1`, quiz `mq1-1`, zadania CKE `cke-math-01-1`, sprawdzian `ex-math-01-1`). **Uwaga:** sprawdź, aby prefiks nie zaczynał się od `u`, `kn`, `kf`, `pn`, `pf`, `infn`, `inff`, `r2`, `r3`, `on`, `of`, `evn`, `evf`, `egn`, `egf`, `ean`, `eaf`, `djvn`, `djvf`, `djgn`, `djgf`, `djan`, `djaf`, `dept-`, `phys-`, `inf-`, `owow-`, `engv-`, `engg-`, `enga-`, `djv-`, `djg-`, `dja-`!
 
 ---
 

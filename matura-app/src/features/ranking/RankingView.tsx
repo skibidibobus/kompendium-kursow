@@ -27,6 +27,14 @@ const RANKING_GROUPS = [
     ],
   },
   {
+    label: 'Angielski Dwujęzyczny (DJ)',
+    tabs: [
+      { id: 'angdjvocab', label: 'Słownictwo C1/C2' },
+      { id: 'angdjgram', label: 'Gramatyka C1/C2' },
+      { id: 'angdjarkusz', label: 'Arkusz i Pisanie' },
+    ],
+  },
+  {
     label: 'Ścisłe',
     tabs: [
       { id: 'fizyka', label: 'Fizyka (PR)' },

@@ -29,6 +29,7 @@ import { RUBIK2_LEVELS, RUBIK3_LEVELS } from '../data/rubik';
 import { OWOW_LEVELS } from '../data/owow';
 import { OITT_PROG_LEVELS } from '../data/oittii/prog';
 import { ANG_VOCAB_LEVELS, ANG_GRAM_LEVELS, ANG_ARKUSZ_LEVELS } from '../data/angielski';
+import { ANG_DJ_VOCAB_LEVELS, ANG_DJ_GRAM_LEVELS, ANG_DJ_ARKUSZ_LEVELS } from '../data/angielski-dj';
 import {
   ALL_COURSE_IDS,
   ALL_COURSES_CATALOG,
@@ -48,6 +49,9 @@ const COURSE_LEVELS_BY_ID = {
   angvocab: ANG_VOCAB_LEVELS,
   anggram: ANG_GRAM_LEVELS,
   angarkusz: ANG_ARKUSZ_LEVELS,
+  angdjvocab: ANG_DJ_VOCAB_LEVELS,
+  angdjgram: ANG_DJ_GRAM_LEVELS,
+  angdjarkusz: ANG_DJ_ARKUSZ_LEVELS,
 };
 
 const COURSES_META = ALL_COURSES_CATALOG.map((c) => ({

@@ -45,6 +45,9 @@ const COURSE_BRAND_TITLES: Record<CourseId, string> = {
   angvocab: 'Matura Angielski PR',
   anggram: 'Matura Angielski PR',
   angarkusz: 'Matura Angielski PR',
+  angdjvocab: 'Matura Angielski DJ',
+  angdjgram: 'Matura Angielski DJ',
+  angdjarkusz: 'Matura Angielski DJ',
 };
 
 const COURSE_BRAND_SUBTITLES: Record<CourseId, string> = {
@@ -60,6 +63,9 @@ const COURSE_BRAND_SUBTITLES: Record<CourseId, string> = {
   angvocab: 'Słownictwo B2+/C1 • 14 Działów CKE',
   anggram: 'Gramatyka PR • 10 Działów CKE',
   angarkusz: 'Arkusz i Pisanie PR • 8 Działów CKE',
+  angdjvocab: 'Dwujęzyczna Maj 2027 • Słownictwo C1/C2',
+  angdjgram: 'Dwujęzyczna Maj 2027 • Gramatyka C1/C2',
+  angdjarkusz: 'Dwujęzyczna Maj 2027 • Arkusz i Pisanie',
 };
 
 interface NoteItem {
@@ -180,6 +186,8 @@ export function Sidebar({
     activeCourse === 'probna' || activeCourse === 'kurs' || activeCourse === 'ustna';
   const isAngielskiCourse =
     activeCourse === 'angvocab' || activeCourse === 'anggram' || activeCourse === 'angarkusz';
+  const isAngielskiDjCourse =
+    activeCourse === 'angdjvocab' || activeCourse === 'angdjgram' || activeCourse === 'angdjarkusz';
 
   const isAdmin = authUser?.role === 'admin';
   const isTrialActive = hasActiveFirstTopicTrial(authUser);
@@ -198,6 +206,10 @@ export function Sidebar({
     hasCourseFullAccess('angvocab') ||
     hasCourseFullAccess('anggram') ||
     hasCourseFullAccess('angarkusz');
+  const hasAnyAngielskiDjAccess =
+    hasCourseFullAccess('angdjvocab') ||
+    hasCourseFullAccess('angdjgram') ||
+    hasCourseFullAccess('angdjarkusz');
   const hasAnyOlimpiadyAccess =
     hasCourseFullAccess('owow') || hasCourseFullAccess('oittprog');
 
@@ -423,6 +435,20 @@ export function Sidebar({
               </button>
               <button
                 type="button"
+                className={`subject-tab ${isAngielskiDjCourse ? 'active' : ''} ${
+                  !hasAnyAngielskiDjAccess && !isTrialActive ? 'locked' : ''
+                }`}
+                onClick={() => {
+                  if (!isAngielskiDjCourse) onSelectCourse('angdjvocab');
+                }}
+              >
+                {!hasAnyAngielskiDjAccess && !isTrialActive && (
+                  <Lock size={11} style={{ marginRight: 4 }} />
+                )}
+                Angielski (DJ)
+              </button>
+              <button
+                type="button"
                 className={`subject-tab ${activeCourse === 'fizyka' ? 'active' : ''} ${
                   !hasCourseFullAccess('fizyka') && !isTrialActive ? 'locked' : ''
                 }`}
@@ -537,6 +563,51 @@ export function Sidebar({
                 onClick={() => onSelectCourse('angarkusz')}
               >
                 {!hasCourseFullAccess('angarkusz') && !isTrialActive && (
+                  <Lock size={11} style={{ marginRight: 3 }} />
+                )}
+                Arkusz i Pisanie
+              </button>
+            </div>
+          ) : isAngielskiDjCourse ? (
+            <div className="course-switcher" role="tablist" aria-label="Wybór podkursu Angielski Dwujęzyczny">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeCourse === 'angdjvocab'}
+                className={`course-tab ${activeCourse === 'angdjvocab' ? 'active' : ''} ${
+                  !hasCourseFullAccess('angdjvocab') && !isTrialActive ? 'locked' : ''
+                }`}
+                onClick={() => onSelectCourse('angdjvocab')}
+              >
+                {!hasCourseFullAccess('angdjvocab') && !isTrialActive && (
+                  <Lock size={11} style={{ marginRight: 3 }} />
+                )}
+                Słownictwo C1/C2
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeCourse === 'angdjgram'}
+                className={`course-tab ${activeCourse === 'angdjgram' ? 'active' : ''} ${
+                  !hasCourseFullAccess('angdjgram') && !isTrialActive ? 'locked' : ''
+                }`}
+                onClick={() => onSelectCourse('angdjgram')}
+              >
+                {!hasCourseFullAccess('angdjgram') && !isTrialActive && (
+                  <Lock size={11} style={{ marginRight: 3 }} />
+                )}
+                Gramatyka C1/C2
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeCourse === 'angdjarkusz'}
+                className={`course-tab ${activeCourse === 'angdjarkusz' ? 'active' : ''} ${
+                  !hasCourseFullAccess('angdjarkusz') && !isTrialActive ? 'locked' : ''
+                }`}
+                onClick={() => onSelectCourse('angdjarkusz')}
+              >
+                {!hasCourseFullAccess('angdjarkusz') && !isTrialActive && (
                   <Lock size={11} style={{ marginRight: 3 }} />
                 )}
                 Arkusz i Pisanie

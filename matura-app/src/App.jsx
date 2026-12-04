@@ -9,6 +9,7 @@ import { RUBIK2_LEVELS, RUBIK3_LEVELS } from './data/rubik';
 import { OWOW_LEVELS } from './data/owow';
 import { OITT_PROG_LEVELS } from './data/oittii/prog';
 import { ANG_VOCAB_LEVELS, ANG_GRAM_LEVELS, ANG_ARKUSZ_LEVELS } from './data/angielski';
+import { ANG_DJ_VOCAB_LEVELS, ANG_DJ_GRAM_LEVELS, ANG_DJ_ARKUSZ_LEVELS } from './data/angielski-dj';
 import { COURSE_HASH_PATHS, COURSE_LABELS_MAP, parseCourseHashRoute } from './data/coursesCatalog';
 import { Sidebar } from './components/Sidebar';
 import { BrandLogo } from './components/BrandLogo';
@@ -46,6 +47,9 @@ const VALID_COURSES = [
   'angvocab',
   'anggram',
   'angarkusz',
+  'angdjvocab',
+  'angdjgram',
+  'angdjarkusz',
 ];
 
 const DEFAULT_LEVEL_BY_COURSE = {
@@ -61,6 +65,9 @@ const DEFAULT_LEVEL_BY_COURSE = {
   angvocab: 'engv-01',
   anggram: 'engg-01',
   angarkusz: 'enga-01',
+  angdjvocab: 'djv-01',
+  angdjgram: 'djg-01',
+  angdjarkusz: 'dja-01',
 };
 
 const COURSE_LEVELS_MAP = {
@@ -76,6 +83,9 @@ const COURSE_LEVELS_MAP = {
   angvocab: ANG_VOCAB_LEVELS,
   anggram: ANG_GRAM_LEVELS,
   angarkusz: ANG_ARKUSZ_LEVELS,
+  angdjvocab: ANG_DJ_VOCAB_LEVELS,
+  angdjgram: ANG_DJ_GRAM_LEVELS,
+  angdjarkusz: ANG_DJ_ARKUSZ_LEVELS,
 };
 
 const COURSE_TITLES = {
@@ -91,6 +101,9 @@ const COURSE_TITLES = {
   angvocab: 'Matura Angielski PR',
   anggram: 'Matura Angielski PR',
   angarkusz: 'Matura Angielski PR',
+  angdjvocab: 'Matura Angielski DJ',
+  angdjgram: 'Matura Angielski DJ',
+  angdjarkusz: 'Matura Angielski DJ',
 };
 
 const COURSE_DOCUMENT_TITLES = {
@@ -106,6 +119,9 @@ const COURSE_DOCUMENT_TITLES = {
   angvocab: 'Angielski PR — Słownictwo CKE • Kompendium Kursów',
   anggram: 'Angielski PR — Gramatyka CKE • Kompendium Kursów',
   angarkusz: 'Angielski PR — Arkusz i Pisanie CKE • Kompendium Kursów',
+  angdjvocab: 'Angielski Dwujęzyczna (Maj 2027) — Słownictwo C1/C2 • Kompendium Kursów',
+  angdjgram: 'Angielski Dwujęzyczna (Maj 2027) — Gramatyka C1/C2 • Kompendium Kursów',
+  angdjarkusz: 'Angielski Dwujęzyczna (Maj 2027) — Arkusz i Pisanie • Kompendium Kursów',
 };
 
 function parseHashRoute() {
@@ -185,6 +201,9 @@ function normalizeActiveLevels(raw) {
     angvocab: (saved && saved.angvocab) || DEFAULT_LEVEL_BY_COURSE.angvocab,
     anggram: (saved && saved.anggram) || DEFAULT_LEVEL_BY_COURSE.anggram,
     angarkusz: (saved && saved.angarkusz) || DEFAULT_LEVEL_BY_COURSE.angarkusz,
+    angdjvocab: (saved && saved.angdjvocab) || DEFAULT_LEVEL_BY_COURSE.angdjvocab,
+    angdjgram: (saved && saved.angdjgram) || DEFAULT_LEVEL_BY_COURSE.angdjgram,
+    angdjarkusz: (saved && saved.angdjarkusz) || DEFAULT_LEVEL_BY_COURSE.angdjarkusz,
   };
 }
 

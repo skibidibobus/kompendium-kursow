@@ -16,6 +16,9 @@ export const ALL_COURSES = [
   'angvocab',
   'anggram',
   'angarkusz',
+  'angdjvocab',
+  'angdjgram',
+  'angdjarkusz',
 ];
 export const DEFAULT_STUDENT_COURSES = ['probna', 'kurs', 'ustna'];
 const LEGACY_FULL_ACCESS_USERNAMES = new Set(['dominik-3607', 'blanka-6113', 'hubert-9626']);
@@ -184,6 +187,9 @@ export const DEFAULT_PROGRESS = {
     angvocab: 'engv-01',
     anggram: 'engg-01',
     angarkusz: 'enga-01',
+    angdjvocab: 'djv-01',
+    angdjgram: 'djg-01',
+    angdjarkusz: 'dja-01',
   },
   checkedNotes: {},
   completedTasks: {},
@@ -220,6 +226,9 @@ export function sanitizeProgress(raw) {
       angvocab: savedLevels.angvocab ?? 'engv-01',
       anggram: savedLevels.anggram ?? 'engg-01',
       angarkusz: savedLevels.angarkusz ?? 'enga-01',
+      angdjvocab: savedLevels.angdjvocab ?? 'djv-01',
+      angdjgram: savedLevels.angdjgram ?? 'djg-01',
+      angdjarkusz: savedLevels.angdjarkusz ?? 'dja-01',
     },
     checkedNotes:
       raw.checkedNotes && typeof raw.checkedNotes === 'object' && !Array.isArray(raw.checkedNotes)
@@ -259,6 +268,9 @@ function classifyNoteCourse(noteId) {
   if (id.startsWith('evn')) return 'angvocab';
   if (id.startsWith('egn')) return 'anggram';
   if (id.startsWith('ean')) return 'angarkusz';
+  if (id.startsWith('djvn')) return 'angdjvocab';
+  if (id.startsWith('djgn')) return 'angdjgram';
+  if (id.startsWith('djan')) return 'angdjarkusz';
   if (id.startsWith('opn')) return 'oittprog';
   if (id.startsWith('on')) return 'owow';
   if (id.startsWith('pn')) return 'fizyka';
@@ -275,6 +287,9 @@ function classifyCardCourse(cardId) {
   if (id.startsWith('evf')) return 'angvocab';
   if (id.startsWith('egf')) return 'anggram';
   if (id.startsWith('eaf')) return 'angarkusz';
+  if (id.startsWith('djvf')) return 'angdjvocab';
+  if (id.startsWith('djgf')) return 'angdjgram';
+  if (id.startsWith('djaf')) return 'angdjarkusz';
   if (id.startsWith('opf')) return 'oittprog';
   if (id.startsWith('of')) return 'owow';
   if (id.startsWith('pf')) return 'fizyka';
@@ -291,6 +306,9 @@ function classifyQuizCourse(quizKey) {
   if (key.startsWith('engv-')) return 'angvocab';
   if (key.startsWith('engg-')) return 'anggram';
   if (key.startsWith('enga-')) return 'angarkusz';
+  if (key.startsWith('djv-')) return 'angdjvocab';
+  if (key.startsWith('djg-')) return 'angdjgram';
+  if (key.startsWith('dja-')) return 'angdjarkusz';
   if (key.startsWith('oitp-')) return 'oittprog';
   if (key.startsWith('owow-')) return 'owow';
   if (key.startsWith('phys-')) return 'fizyka';

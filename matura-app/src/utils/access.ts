@@ -12,6 +12,9 @@ export const DEFAULT_PUBLIC_COURSES: readonly CourseId[] = [
   'angvocab',
   'anggram',
   'angarkusz',
+  'angdjvocab',
+  'angdjgram',
+  'angdjarkusz',
 ];
 
 export function getFirstTopicTrialDaysRemaining(user: UserAccount | null | undefined): number | null {

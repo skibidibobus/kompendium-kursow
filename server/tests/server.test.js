@@ -665,7 +665,7 @@ describe('Backend Auth, Account Generator & Progress Isolation', () => {
     }
   });
 
-  it('14. Public register-trial creates a 14-day trial account with 1st-topic access across all 12 courses', async () => {
+  it('14. Public register-trial creates a 14-day trial account with 1st-topic access across all 15 courses', async () => {
     const res = await fetch(`${baseUrl}/api/auth/register-trial`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -678,7 +678,7 @@ describe('Backend Auth, Account Generator & Progress Isolation', () => {
     assert.equal(data.user.firstTopicTrialActive, true);
     assert.equal(data.user.firstTopicTrialDaysRemaining, 14);
     assert.deepEqual(data.user.trialFirstTopicCourses, ALL_COURSES);
-    assert.equal(data.user.trialFirstTopicCourses.length, 12);
+    assert.equal(data.user.trialFirstTopicCourses.length, 15);
 
     const meRes = await fetch(`${baseUrl}/api/auth/me`, {
       headers: { Authorization: `Bearer ${data.token}` },
@@ -710,6 +710,9 @@ describe('Backend Auth, Account Generator & Progress Isolation', () => {
     assert.ok(created.user.trialFirstTopicCourses.includes('angvocab'));
     assert.ok(created.user.trialFirstTopicCourses.includes('anggram'));
     assert.ok(created.user.trialFirstTopicCourses.includes('angarkusz'));
+    assert.ok(created.user.trialFirstTopicCourses.includes('angdjvocab'));
+    assert.ok(created.user.trialFirstTopicCourses.includes('angdjgram'));
+    assert.ok(created.user.trialFirstTopicCourses.includes('angdjarkusz'));
 
     const storedUser = appStore.findUserById(created.user.id);
     storedUser.firstTopicTrialExpiresAt = new Date(Date.now() - 60_000).toISOString();
@@ -808,5 +811,85 @@ describe('Backend Auth, Account Generator & Progress Isolation', () => {
     assert.equal(lockRes.status, 200);
     const lockData = await lockRes.json();
     assert.equal(lockData.user.allowedCourses.includes('oittprog'), false);
+  });
+
+  it('17. Locks angdjvocab/angdjgram/angdjarkusz by default for students, toggles access via admin, and classifies DJ English progress & leaderboard', async () => {
+    const meAdminRes = await fetch(`${baseUrl}/api/auth/me`, {
+      headers: { Authorization: `Bearer ${adminToken}` },
+    });
+    assert.equal(meAdminRes.status, 200);
+    const meAdmin = await meAdminRes.json();
+    assert.ok(meAdmin.user.allowedCourses.includes('angdjvocab'));
+    assert.ok(meAdmin.user.allowedCourses.includes('angdjgram'));
+    assert.ok(meAdmin.user.allowedCourses.includes('angdjarkusz'));
+
+    const createRes = await fetch(`${baseUrl}/api/admin/users`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${adminToken}`,
+      },
+      body: JSON.stringify({ displayName: 'Dwujezyczny2027' }),
+    });
+    assert.equal(createRes.status, 201);
+    const created = await createRes.json();
+    assert.equal(created.user.allowedCourses.includes('angdjvocab'), false);
+    assert.equal(created.user.allowedCourses.includes('angdjgram'), false);
+    assert.equal(created.user.allowedCourses.includes('angdjarkusz'), false);
+
+    const unlockRes = await fetch(`${baseUrl}/api/admin/users/${created.user.id}/courses`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${adminToken}`,
+      },
+      body: JSON.stringify({
+        allowedCourses: [...created.user.allowedCourses, 'angdjvocab', 'angdjgram', 'angdjarkusz'],
+      }),
+    });
+    assert.equal(unlockRes.status, 200);
+    const unlockData = await unlockRes.json();
+    assert.ok(unlockData.user.allowedCourses.includes('angdjvocab'));
+    assert.ok(unlockData.user.allowedCourses.includes('angdjgram'));
+    assert.ok(unlockData.user.allowedCourses.includes('angdjarkusz'));
+
+    const loginRes = await fetch(`${baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: created.user.username, password: created.plainPassword }),
+    });
+    const loginData = await loginRes.json();
+
+    const saveRes = await fetch(`${baseUrl}/api/progress`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${loginData.token}`,
+      },
+      body: JSON.stringify({
+        progress: {
+          theme: 'dark',
+          activeCourse: 'angdjvocab',
+          activeLevelByCourse: { angdjvocab: 'djv-02', angdjgram: 'djg-01', angdjarkusz: 'dja-05' },
+          checkedNotes: { 'djvn1-1': true, 'djgn1-1': true, 'djan5-1': true },
+          cardStatus: { 'djvf1-1': 'known', 'djgf1-1': 'known', 'djaf5-1': 'known' },
+          quizScores: { 'djv-01': 8, 'djg-01': 7, 'dja-05': 8 },
+          quizAttempts: { 'djv-01': 1, 'djg-01': 2, 'dja-05': 1 },
+        },
+      }),
+    });
+    assert.equal(saveRes.status, 200);
+
+    for (const courseKey of ['angdjvocab', 'angdjgram', 'angdjarkusz']) {
+      const lbRes = await fetch(`${baseUrl}/api/public/leaderboard?course=${courseKey}`);
+      assert.equal(lbRes.status, 200);
+      const lbData = await lbRes.json();
+      const entry = lbData.leaderboard.find((u) => u.displayName === 'Dwujezyczny2027');
+      assert.ok(entry, `Missing Dwujezyczny2027 in ${courseKey} leaderboard`);
+      assert.equal(entry.stats.notesCount, 1);
+      assert.equal(entry.stats.knownCards, 1);
+      assert.equal(entry.stats.quizzesTaken, 1);
+      assert.equal(entry.stats.xp, 15 + 10 + 80);
+    }
   });
 });

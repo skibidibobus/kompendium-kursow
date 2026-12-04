@@ -85,6 +85,42 @@ export const ALL_COURSES_CATALOG: readonly CourseCatalogItem[] = [
     highlightSummary: '4 formy wypowiedzi na 13/13 pkt i próbny arkusz',
   },
   {
+    id: 'angdjvocab',
+    label: 'Angielski DJ — Słownictwo C1/C2',
+    shortLabel: 'DJ Słownictwo',
+    hashPath: '#/angielski-dwujezyczny',
+    pillar: 'matura',
+    subjectId: 'angielskidj',
+    badge: '10 działów • C1/C2',
+    subtitle: 'Od B2 do C1/C2: rejestr formalny, kolokacje, polisemia i idiomy C2',
+    chaptersCount: 10,
+    highlightSummary: 'Wszystko wytłumaczone po polsku + 120 fiszek z wymową en-GB',
+  },
+  {
+    id: 'angdjgram',
+    label: 'Angielski DJ — Gramatyka C1/C2',
+    shortLabel: 'DJ Gramatyka',
+    hashPath: '#/angielski-dwujezyczny/gramatyka',
+    pillar: 'matura',
+    subjectId: 'angielskidj',
+    badge: '8 działów • C1/C2',
+    subtitle: 'Aspekt, hedging, distancing, nominalizacja, inwersja i subjunctive',
+    chaptersCount: 8,
+    highlightSummary: 'Logika struktur C2 od podstaw + transformacje CKE DJ',
+  },
+  {
+    id: 'angdjarkusz',
+    label: 'Angielski DJ — Arkusz i Pisanie',
+    shortLabel: 'DJ Arkusz/Pisanie',
+    hashPath: '#/angielski-dwujezyczny/arkusz',
+    pillar: 'matura',
+    subjectId: 'angielskidj',
+    badge: '8 działów • Maj 2027',
+    subtitle: 'Słuchanie/Czytanie C1/C2, Use of English i wypracowanie 300–350 słów',
+    chaptersCount: 8,
+    highlightSummary: 'Pełne wzorce na 15/15 pkt i próbny mini-arkusz 2027',
+  },
+  {
     id: 'fizyka',
     label: 'Fizyka (PR)',
     shortLabel: 'Fizyka PR',
@@ -166,8 +202,8 @@ export const COURSE_PILLARS: readonly PillarDefinition[] = [
     title: 'Przedmioty Maturalne',
     shortTitle: 'Matura',
     description:
-      'Cztery przedmioty pogrupowane według zakresu egzaminacyjnego. Każde konto otrzymuje 14 dni darmowego dostępu do 1. tematu we wszystkich ścieżkach.',
-    subjectIds: ['polski', 'angielski', 'fizyka', 'informatyka'],
+      'Pięć niezależnych ścieżek maturalnych (w tym osobna Matura Dwujęzyczna z Angielskiego na Maj 2027). Każde konto otrzymuje 14 dni darmowego dostępu do 1. tematu we wszystkich ścieżkach.',
+    subjectIds: ['polski', 'angielski', 'angielskidj', 'fizyka', 'informatyka'],
   },
   {
     id: 'olimpiady',
@@ -219,6 +255,22 @@ export const COURSE_SUBJECT_GROUPS: readonly SubjectGroup[] = [
     courseIds: ['angvocab', 'anggram', 'angarkusz'],
     defaultCourseId: 'angvocab',
     accentTone: 'cobalt',
+  },
+  {
+    id: 'angielskidj',
+    pillar: 'matura',
+    title: 'Język Angielski (Dwujęzyczna — Maj 2027)',
+    badge: '3 ścieżki • 26 działów • C1/C2',
+    description:
+      'Osobny, samowystarczalny kurs od poziomu „w miarę ogarniam angielski” (B1+/B2) do pełnego C1/C2: wszystko wytłumaczone krok po kroku po polsku pod arkusz dwujęzyczny Maj 2027.',
+    highlights: [
+      'Most B2 → C1/C2: kolokacje, polisemia i Gapped Sentences',
+      'Gramatyka C2 od zera: distancing, nominalisation, inwersja',
+      'Wypracowania 300–350 słów (15/15 pkt) + próbny arkusz 2027',
+    ],
+    courseIds: ['angdjvocab', 'angdjgram', 'angdjarkusz'],
+    defaultCourseId: 'angdjvocab',
+    accentTone: 'emerald',
   },
   {
     id: 'fizyka',
@@ -366,6 +418,29 @@ export function parseCourseHashRoute(
   if (h.startsWith('#/owow')) return { showWelcome: false, course: 'owow' };
   if (h.startsWith('#/oittii') || h.startsWith('#/oittprog')) {
     return { showWelcome: false, course: 'oittprog' };
+  }
+  if (
+    h.startsWith('#/angielski-dwujezyczny/gramatyka') ||
+    h.startsWith('#/angielski-dj/gramatyka') ||
+    h.startsWith('#/dwujezyczna/gramatyka')
+  ) {
+    return { showWelcome: false, course: 'angdjgram' };
+  }
+  if (
+    h.startsWith('#/angielski-dwujezyczny/arkusz') ||
+    h.startsWith('#/angielski-dwujezyczny/pisanie') ||
+    h.startsWith('#/angielski-dj/arkusz') ||
+    h.startsWith('#/angielski-dj/pisanie') ||
+    h.startsWith('#/dwujezyczna/arkusz')
+  ) {
+    return { showWelcome: false, course: 'angdjarkusz' };
+  }
+  if (
+    h.startsWith('#/angielski-dwujezyczny') ||
+    h.startsWith('#/angielski-dj') ||
+    h.startsWith('#/dwujezyczna')
+  ) {
+    return { showWelcome: false, course: 'angdjvocab' };
   }
   if (h.startsWith('#/angielski/gramatyka') || h.startsWith('#/matura/angielski/gramatyka')) {
     return { showWelcome: false, course: 'anggram' };

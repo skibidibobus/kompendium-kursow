@@ -17,14 +17,14 @@ const { default: App } = await loadComponent('/src/App.jsx');
 const React = (await import('react')).default;
 const { renderToStaticMarkup } = await import('react-dom/server');
 
-test('Course catalog groups all 12 courses cleanly into 3 pillars and 7 subject groups', () => {
+test('Course catalog groups all 15 courses cleanly into 3 pillars and 8 subject groups', () => {
   assert.equal(COURSE_PILLARS.length, 3);
   assert.deepEqual(
     COURSE_PILLARS.map((p) => p.id),
     ['matura', 'olimpiady', 'speedcubing']
   );
 
-  assert.equal(COURSE_SUBJECT_GROUPS.length, 7);
+  assert.equal(COURSE_SUBJECT_GROUPS.length, 8);
   const groupedIds = COURSE_SUBJECT_GROUPS.flatMap((g) => g.courseIds);
   assert.equal(groupedIds.length, ALL_COURSE_IDS.length);
   assert.equal(new Set(groupedIds).size, ALL_COURSES_CATALOG.length);
@@ -67,6 +67,9 @@ test('14-day first-topic trial unlocks level 0 across all courses, locks level 1
     'angvocab',
     'anggram',
     'angarkusz',
+    'angdjvocab',
+    'angdjgram',
+    'angdjarkusz',
   ]) {
     const level0 = resolveCourseAccess({
       user: trialUser,

@@ -107,6 +107,7 @@ const METHOD_STAGES = [
 function SubjectIcon({ id }: { id: SubjectGroup['id'] }) {
   if (id === 'polski') return <BookOpen size={19} />;
   if (id === 'angielski') return <GraduationCap size={19} />;
+  if (id === 'angielskidj') return <GraduationCap size={19} />;
   if (id === 'fizyka') return <Zap size={19} />;
   if (id === 'informatyka') return <Code2 size={19} />;
   if (id === 'owow') return <Lightbulb size={19} />;

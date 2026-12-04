@@ -10,13 +10,17 @@ export type CourseId =
   | 'oittprog'
   | 'angvocab'
   | 'anggram'
-  | 'angarkusz';
+  | 'angarkusz'
+  | 'angdjvocab'
+  | 'angdjgram'
+  | 'angdjarkusz';
 
 export type CoursePillarId = 'matura' | 'olimpiady' | 'speedcubing';
 
 export type SubjectGroupId =
   | 'polski'
   | 'angielski'
+  | 'angielskidj'
   | 'fizyka'
   | 'informatyka'
   | 'owow'
