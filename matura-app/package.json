@@ -4,6 +4,10 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
+    "sync-assets": "node scripts/sync-course-assets.mjs",
+    "predev": "npm run sync-assets",
+    "prebuild": "npm run sync-assets",
+    "pretest": "npm run sync-assets",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",

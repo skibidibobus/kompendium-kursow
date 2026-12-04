@@ -329,7 +329,7 @@ export function WelcomePage({
 
             <div className="ed-facts-strip">
               <div className="ed-fact-cell">
-                <strong className="tabular-nums">12 ścieżek / 105+ działów</strong>
+                <strong className="tabular-nums">12 ścieżek / 116 działów</strong>
                 <span>Polski, Angielski PR, Fizyka PR, Informatyka PR, OWoW, OIT_TIF, Kostka</span>
               </div>
               <div className="ed-fact-cell">
@@ -339,6 +339,33 @@ export function WelcomePage({
               <div className="ed-fact-cell">
                 <strong className="tabular-nums">5 etapów nauki</strong>
                 <span>Notatki, fiszki, quizy z pułapkami, zadania i sprawdzian</span>
+              </div>
+            </div>
+
+            <div className="ed-quick-hub" aria-label="Szybki wybór kursu">
+              <span className="ed-quick-hub-label">Szybki skok do kursu:</span>
+              <div className="ed-quick-hub-chips">
+                {(
+                  [
+                    { id: 'kurs', label: 'Polski PP', tone: 'ochre' },
+                    { id: 'angvocab', label: 'Angielski PR', tone: 'cobalt' },
+                    { id: 'fizyka', label: 'Fizyka PR', tone: 'emerald' },
+                    { id: 'informatyka', label: 'Informatyka PR', tone: 'slate' },
+                    { id: 'owow', label: 'OWoW', tone: 'ochre' },
+                    { id: 'oittprog', label: 'OIT_TIF', tone: 'cobalt' },
+                    { id: 'rubik3', label: 'Kostka 3×3', tone: 'rubik' },
+                  ] as const
+                ).map((chip) => (
+                  <button
+                    key={chip.id}
+                    type="button"
+                    className={`ed-quick-chip tone-${chip.tone}`}
+                    onClick={() => openTargetCourse(chip.id)}
+                  >
+                    <span className="ed-quick-chip-dot" aria-hidden="true" />
+                    <span>{chip.label}</span>
+                  </button>
+                ))}
               </div>
             </div>
           </HeroEntrance>
@@ -568,10 +595,10 @@ export function WelcomePage({
             <div className="ed-pillar-bar" role="tablist" aria-label="Filtr działów kursowych">
               {(
                 [
-                  { id: 'all', label: 'Wszystkie (3 filary)' },
-                  { id: 'matura', label: 'Przedmioty Maturalne' },
-                  { id: 'olimpiady', label: 'Olimpiady' },
-                  { id: 'speedcubing', label: 'Kostka Rubika' },
+                  { id: 'all', label: 'Wszystkie', count: '12' },
+                  { id: 'matura', label: 'Przedmioty Maturalne', count: '8' },
+                  { id: 'olimpiady', label: 'Olimpiady', count: '2' },
+                  { id: 'speedcubing', label: 'Kostka Rubika', count: '2' },
                 ] as const
               ).map((item) => (
                 <button
@@ -585,7 +612,8 @@ export function WelcomePage({
                   {activePillarFilter === item.id && (
                     <AnimatedTabPill layoutId="welcome-pillar-pill" className="ed-tab-indicator" />
                   )}
-                  {item.label}
+                  <span>{item.label}</span>
+                  <span className="ed-pillar-count tabular-nums">{item.count}</span>
                 </button>
               ))}
             </div>
@@ -596,7 +624,10 @@ export function WelcomePage({
               return (
                 <div key={pillar.id} className="ed-pillar-group">
                   <div className="ed-pillar-group-head">
-                    <h3>{pillar.title}</h3>
+                    <div className="ed-pillar-title-row">
+                      <span className="ed-pillar-index">01</span>
+                      <h3>{pillar.title}</h3>
+                    </div>
                     <span>{pillar.description}</span>
                   </div>
 
@@ -606,7 +637,10 @@ export function WelcomePage({
                         selectedTracks[subject.id] || subject.defaultCourseId;
                       const activeTrackMeta = COURSE_CATALOG_BY_ID[activeTrackId];
                       return (
-                        <article key={subject.id} className="ed-subject-card">
+                        <article
+                          key={subject.id}
+                          className={`ed-subject-card tone-${subject.accentTone}`}
+                        >
                           <div className="ed-subject-head">
                             <div className="ed-subject-title-wrap">
                               <span className={`ed-subject-icon tone-${subject.accentTone}`}>
@@ -623,28 +657,42 @@ export function WelcomePage({
                           <p className="ed-subject-desc">{subject.description}</p>
 
                           {subject.courseIds.length > 1 && (
-                            <div
-                              className="ed-track-selector"
-                              role="group"
-                              aria-label={`Ścieżki przedmiotu ${subject.title}`}
-                            >
-                              {subject.courseIds.map((cid) => {
-                                const track = COURSE_CATALOG_BY_ID[cid];
-                                const isSel = activeTrackId === cid;
-                                return (
-                                  <button
-                                    key={cid}
-                                    type="button"
-                                    className={`ed-track-btn ${isSel ? 'active' : ''}`}
-                                    onClick={() =>
-                                      setSelectedTracks((prev) => ({ ...prev, [subject.id]: cid }))
-                                    }
-                                    aria-pressed={isSel}
-                                  >
-                                    <span>{track.shortLabel}</span>
-                                  </button>
-                                );
-                              })}
+                            <div className="ed-track-box">
+                              <div
+                                className="ed-track-selector"
+                                role="group"
+                                aria-label={`Ścieżki przedmiotu ${subject.title}`}
+                              >
+                                {subject.courseIds.map((cid) => {
+                                  const track = COURSE_CATALOG_BY_ID[cid];
+                                  const isSel = activeTrackId === cid;
+                                  return (
+                                    <button
+                                      key={cid}
+                                      type="button"
+                                      className={`ed-track-btn ${isSel ? 'active' : ''}`}
+                                      onClick={() =>
+                                        setSelectedTracks((prev) => ({
+                                          ...prev,
+                                          [subject.id]: cid,
+                                        }))
+                                      }
+                                      aria-pressed={isSel}
+                                    >
+                                      <span>{track.shortLabel}</span>
+                                      <small className="ed-track-count tabular-nums">
+                                        {track.chaptersCount}
+                                      </small>
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                              <div className="ed-track-preview">
+                                <span className="ed-track-preview-badge">
+                                  {activeTrackMeta.badge}
+                                </span>
+                                <p>{activeTrackMeta.subtitle}</p>
+                              </div>
                             </div>
                           )}
 
@@ -697,12 +745,15 @@ export function WelcomePage({
               return (
                 <div key={pillar.id} className="ed-pillar-group">
                   <div className="ed-pillar-group-head">
-                    <h3>{pillar.title}</h3>
+                    <div className="ed-pillar-title-row">
+                      <span className="ed-pillar-index">02</span>
+                      <h3>{pillar.title}</h3>
+                    </div>
                     <span>{pillar.description}</span>
                   </div>
 
                   <div className="ed-subjects-grid">
-                    <article className="ed-subject-card">
+                    <article className={`ed-subject-card tone-${owowGroup.accentTone}`}>
                       <div className="ed-subject-head">
                         <div className="ed-subject-title-wrap">
                           <span className={`ed-subject-icon tone-${owowGroup.accentTone}`}>
@@ -749,7 +800,7 @@ export function WelcomePage({
                       </div>
                     </article>
 
-                    <article className="ed-subject-card">
+                    <article className={`ed-subject-card tone-${oittiiGroup.accentTone}`}>
                       <div className="ed-subject-head">
                         <div className="ed-subject-title-wrap">
                           <span className={`ed-subject-icon tone-${oittiiGroup.accentTone}`}>
@@ -800,14 +851,20 @@ export function WelcomePage({
               );
             }
 
+            const activeRubikId = selectedTracks.rubik || 'rubik3';
+            const activeRubikMeta = COURSE_CATALOG_BY_ID[activeRubikId];
+
             return (
               <div key={pillar.id} className="ed-pillar-group">
                 <div className="ed-pillar-group-head">
-                  <h3>{pillar.title}</h3>
+                  <div className="ed-pillar-title-row">
+                    <span className="ed-pillar-index">03</span>
+                    <h3>{pillar.title}</h3>
+                  </div>
                   <span>{pillar.description}</span>
                 </div>
 
-                <article className="ed-feature-card">
+                <article className="ed-feature-card tone-rubik">
                   <div className="flex flex-col gap-3.5">
                     <div className="ed-subject-head">
                       <div className="ed-subject-title-wrap">
@@ -821,6 +878,39 @@ export function WelcomePage({
                     </div>
 
                     <p className="ed-subject-desc">{rubikGroup.description}</p>
+
+                    <div className="ed-track-box">
+                      <div
+                        className="ed-track-selector"
+                        role="group"
+                        aria-label="Ścieżki Akademii Kostki Rubika"
+                      >
+                        {rubikGroup.courseIds.map((cid) => {
+                          const track = COURSE_CATALOG_BY_ID[cid];
+                          const isSel = activeRubikId === cid;
+                          return (
+                            <button
+                              key={cid}
+                              type="button"
+                              className={`ed-track-btn ${isSel ? 'active' : ''}`}
+                              onClick={() =>
+                                setSelectedTracks((prev) => ({ ...prev, rubik: cid }))
+                              }
+                              aria-pressed={isSel}
+                            >
+                              <span>{track.shortLabel}</span>
+                              <small className="ed-track-count tabular-nums">
+                                {track.chaptersCount}
+                              </small>
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <div className="ed-track-preview">
+                        <span className="ed-track-preview-badge">{activeRubikMeta.badge}</span>
+                        <p>{activeRubikMeta.subtitle}</p>
+                      </div>
+                    </div>
 
                     <ul className="ed-subject-highlights">
                       {rubikGroup.highlights.map((item) => (
@@ -974,7 +1064,7 @@ export function WelcomePage({
       <footer className="ed-footer">
         <div className="ed-footer-inner">
           <span>
-            Kompendium Kursów — Matura CKE, Olimpiada OWoW &amp; Akademia Kostki Rubika
+            Kompendium Kursów — Matura CKE, Olimpiady PZSWiR (OWoW &amp; OIT_TIF) &amp; Akademia Kostki Rubika
           </span>
           <div className="flex items-center gap-4 flex-wrap">
             <button type="button" className="welcome-guest-link" onClick={onOpenRanking}>
@@ -993,6 +1083,13 @@ export function WelcomePage({
               onClick={() => openTargetCourse('owow')}
             >
               OWoW
+            </button>
+            <button
+              type="button"
+              className="welcome-guest-link"
+              onClick={() => openTargetCourse('oittprog')}
+            >
+              OIT_TIF
             </button>
             <button
               type="button"

@@ -1,12 +1,16 @@
-name: Deploy Kompendium Kursów to GitHub Pages
+name: Sync Courses & Deploy Kompendium Kursów to GitHub Pages
 
 on:
   push:
     branches: ["main"]
+  repository_dispatch:
+    types: [course-updated]
+  schedule:
+    - cron: "0 */2 * * *"
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -18,31 +22,61 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout Kompendium + wszystkie submoduły kursowe
         uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.KOMPENDIUM_SYNC_TOKEN }}
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Zaktualizuj submoduły kursowe do najnowszej wersji (main)
+        if: github.event_name != 'push'
+        run: |
+          git config user.name "Kompendium Sync Bot"
+          git config user.email "actions@users.noreply.github.com"
+          git submodule update --remote --merge
+          if [ -n "$(git status --porcelain)" ]; then
+            git add courses/
+            git commit -m "chore(courses): automatyczna synchronizacja submodułów kursowych"
+            git push origin HEAD:main
+            echo "Zaktualizowano wskaźniki submodułów na main."
+          else
+            echo "Wszystkie submoduły kursowe są już aktualne."
+          fi
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "20"
           cache: "npm"
           cache-dependency-path: matura-app/package-lock.json
+
       - name: Run backend tests
         working-directory: server
         run: npm test
+
       - name: Install frontend dependencies
         working-directory: matura-app
         run: npm ci
+
+      - name: Sync static assets from course submodules
+        working-directory: matura-app
+        run: npm run sync-assets
+
       - name: Typecheck frontend
         working-directory: matura-app
         run: npm run typecheck
+
       - name: Run frontend E2E tests
         working-directory: matura-app
         run: npm test
+
       - name: Build app
         working-directory: matura-app
         env:
           VITE_API_URL: ${{ vars.VITE_API_URL }}
         run: npm run build
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

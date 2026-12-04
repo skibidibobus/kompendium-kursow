@@ -14,6 +14,10 @@ server/data/
 .DS_Store
 .agents/
 
+# Zasoby statyczne synchronizowane automatycznie z submodułów kursowych
+matura-app/public/cke/
+matura-app/public/dane/
+
 # Pobrane źródłowe PDF-y do kursów olimpijskich (duże pliki lokalne)
 docs/owow/zrodla/
 docs/oittii/zrodla/

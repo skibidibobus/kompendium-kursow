@@ -1,55 +1,56 @@
-# Kompendium Kursów — Platforma Edukacyjna (Matura CKE, Olimpiada OWoW & Kostka Rubika)
+# Kompendium Kursów — Platforma Edukacyjna (Multi-Repo)
 
-Ustrukturyzowana platforma edukacyjna ([GitHub Pages](https://skibidibobus.github.io/kompendium-kursow/)) łącząca przygotowanie do egzaminu maturalnego CKE (Formuła 2023), Olimpiady Wiedzy o Wynalazczości oraz Akademii Kostki Rubika. Projekt łączy nowoczesny frontend (**TypeScript + React 19 + Tailwind CSS v4 + Motion + SCSS + Vite 6**) z własnym backendem **Node.js ESM** (JWT, statystyki, Panel Admina i trwała synchronizacja postępów).
+Ustrukturyzowana platforma edukacyjna ([GitHub Pages](https://skibidibobus.github.io/kompendium-kursow/)) łącząca przygotowanie do **Matury CKE (Formuła 2023)**, **Olimpiad Przedmiotowych PZSWiR (OWoW i OIT_TIF)** oraz **Akademii Kostki Rubika**.
 
----
-
-## Architektura i technologie
-
-- **Frontend (`matura-app/`)**:
-  - **TypeScript (`src/types/`, `src/catalog/`, `src/utils/`, `src/features/`, `src/motion/`)** — ścisłe typowanie katalogu kursów, reguł dostępu i komponentów UI.
-  - **React 19 + Vite 6** (`vite.config.ts`) — szybki bundler z podglądem SSR wykorzystywanym również w testach E2E.
-  - **Tailwind CSS v4 (`@tailwindcss/vite`) + SCSS (`src/styles/*.scss`)** — tokeny stylistyczne (`Pracownia Focus` / `Papier Akademicki`), siatki redakcyjne i responsywne reguły bez kolizji z istniejącymi widokami KaTeX.
-  - **Motion (`motion/react`)** — spójne, szybkie animacje interakcji (`MotionConfig reducedMotion="user"`, przejścia etapów i zakładki z `layoutId`).
-  - **KaTeX & SVG** — renderowanie wzorów matematycznych/fizycznych oraz wektorowych diagramów dydaktycznych.
-- **Backend (`server/`)**:
-  - **Node.js `>= 20` (ESM, zero zewnętrznych zależności produkcyjnych)** — autoryzacja JWT, izolowane profile postępów per konto, rankingi publiczne i prywatne, Panel Admina, kopie zapasowe JSON oraz zdalna synchronizacja z GitHub Gist.
+Repozytorium `kompendium-kursow` pełni rolę **centralnego huba** — łączy frontend (**TypeScript + React 19 + Tailwind CSS v4 + Motion + SCSS + Vite 6**), backend (**Node.js ESM**) oraz **6 niezależnych, szczegółowo opisanych prywatnych repozytoriów kursowych** podłączonych jako **Git Submodules** w katalogu `courses/`.
 
 ---
 
-## Organizacja kursów (3 filary)
+## Architektura Multi-Repo i Automatyczna Synchronizacja
 
-### 1. Przedmioty Maturalne (CKE Formuła 2023)
-1. **Język Polski (PP + Ustna)** — 3 ścieżki:
-   - *Kurs Główny* (`#/polski`) — 10 działów od Antyku po Współczesność i wypracowanie problemowe.
-   - *Matura Próbna / Sprint 7h* (`#/polski/probna`) — 7 bloków skondensowanego powtórzenia.
-   - *Matura Ustna* (`#/polski/ustna`) — komplet 76 pytań jawnych CKE (2026–2028) ze schematem wypowiedzi.
-2. **Język Angielski (PR • B2+/C1)** — 3 ścieżki (32 działy):
-   - *Słownictwo* (`#/angielski`) — 14 działów tematycznych CKE z odsłuchem wymowy `en-GB`.
-   - *Gramatyka* (`#/angielski/gramatyka`) — 10 działów ze schematami SVG i zadaniami transformacji.
-   - *Arkusz i Pisanie* (`#/angielski/arkusz`) — 8 działów: *Use of English*, 4 formy wypracowań CKE i mini-arkusz.
-3. **Fizyka (PR)** (`#/fizyka`) — 13 działów CKE z diagramami SVG, wzorami KaTeX, autentycznymi zadaniami CKE (2019–2026) i sprawdzianami na czas.
-4. **Informatyka (PR)** (`#/informatyka`) — 12 działów CKE (C++, pseudokod, Excel, SQL, sieci IPv4) z plikami danych `.txt` z arkuszy CKE 2023–2026.
+Każdy obszar tematyczny posiada własne, samowystarczalne repozytorium z pełnym sylabusem, walidacją (`npm run validate`), dokumentacją i automatycznym powiadamianiem Kompendium:
 
-### 2. Olimpiady Przedmiotowe
-- **Olimpiada Wiedzy o Wynalazczości (I Etap)** (`#/owow`) — 10 działów opartych na Regulaminie PZSWiR 2026/27, ustawie *Prawo własności przemysłowej* oraz historii wynalazków B. Orłowskiego, wraz z 240+ fiszkami i 3 symulatorami (20 pytań / 20 min).
+| Repozytorium kursu | Ścieżka submodułu | Zakres i ścieżki | Działy / Poziomy | Bezpośredni link na stronie |
+| :--- | :--- | :--- | :---: | :--- |
+| [`skibidibobus/kurs-polski-matura`](https://github.com/skibidibobus/kurs-polski-matura) *(private)* | `courses/kurs-polski-matura` | Kurs Główny (10), Sprint 7h (7), Matura Ustna — 76 pytań (8) | **25** | [`#/polski`](https://skibidibobus.github.io/kompendium-kursow/#/polski) |
+| [`skibidibobus/kurs-angielski-pr`](https://github.com/skibidibobus/kurs-angielski-pr) *(private)* | `courses/kurs-angielski-pr` | Słownictwo B2+/C1 (14), Gramatyka (10), Arkusz i Pisanie (8) | **32** | [`#/angielski`](https://skibidibobus.github.io/kompendium-kursow/#/angielski) |
+| [`skibidibobus/kurs-fizyka-pr`](https://github.com/skibidibobus/kurs-fizyka-pr) *(private)* | `courses/kurs-fizyka-pr` | Fizyka PR CKE + wzory KaTeX + ryciny CKE PNG | **13** | [`#/fizyka`](https://skibidibobus.github.io/kompendium-kursow/#/fizyka) |
+| [`skibidibobus/kurs-informatyka-pr`](https://github.com/skibidibobus/kurs-informatyka-pr) *(private)* | `courses/kurs-informatyka-pr` | Informatyka PR CKE (C++, SQL, Excel, sieci) + pliki `.txt` | **12** | [`#/informatyka`](https://skibidibobus.github.io/kompendium-kursow/#/informatyka) |
+| [`skibidibobus/kurs-olimpiady`](https://github.com/skibidibobus/kurs-olimpiady) *(private)* | `courses/kurs-olimpiady` | Olimpiada OWoW (10) + Olimpiada OIT_TIF Programistyczny (10) | **20** | [`#/owow`](https://skibidibobus.github.io/kompendium-kursow/#/owow) · [`#/oittii`](https://skibidibobus.github.io/kompendium-kursow/#/oittii) |
+| [`skibidibobus/kurs-kostka-rubika`](https://github.com/skibidibobus/kurs-kostka-rubika) *(private)* | `courses/kurs-kostka-rubika` | Kostka 3×3 Sub-20s (8), Kostka 2×2 Ortega Sub-10s (6), silnik 3D | **14** | [`#/kostka-rubika/3x3`](https://skibidibobus.github.io/kompendium-kursow/#/kostka-rubika/3x3) |
 
-### 3. Akademia Kostki Rubika *(otwarta bez logowania)*
-- **Kostka 3×3** (`#/kostka-rubika/3x3`) — 8 poziomów (od LBL po F2L i 2-Look OLL/PLL, cel `< 20s`).
-- **Kostka 2×2** (`#/kostka-rubika/2x2`) — 6 poziomów (pełna metoda Ortega, cel `< 10s`).
-- Interaktywna kostka 3D, zadania scramble i wbudowany **Stoper WCA** (Ao5 / PB).
+### Jak działają aktualizacje na żywo (CI/CD)?
 
----
+```mermaid
+flowchart LR
+  A["Push do repo kursu (np. kurs-fizyka-pr)"] --> B["notify-kompendium.yml (repository_dispatch)"]
+  B --> C["kompendium-kursow / deploy.yml"]
+  C --> D["git submodule update --remote --merge"]
+  D --> E["Testy backend + typecheck + E2E + Vite build"]
+  E --> F["Publikacja na GitHub Pages"]
+```
 
-## Zasady 14-dniowego dostępu próbnego
-
-- Każde nowe konto studenckie (zarówno założone przez formularz rejestracji próbnej `/api/auth/register-trial`, jak i wygenerowane w Panelu Admina) otrzymuje automatycznie **14 dni darmowego dostępu do pierwszego tematu wszystkich 11 kursów na platformie**.
-- Kolejne działy kursów zamkniętych są odblokowywane przez administratora w Panelu Admina (`allowedCourses`).
-- Wszystkie istniejące konta, logi aktywności oraz postępy użytkowników (`server/data/db.json` oraz klucze `localStorage`) są w pełni zachowane.
+1. Wprowadzasz zmianę i robisz `git push` w **dowolnym** z 6 repozytoriów kursowych.
+2. Workflow `.github/workflows/notify-kompendium.yml` w tym repozytorium wysyła natychmiast zdarzenie `repository_dispatch` (`course-updated`) do `kompendium-kursow` (autoryzowane sekretem `KOMPENDIUM_SYNC_TOKEN`).
+3. Workflow `.github/workflows/deploy.yml` w `kompendium-kursow` pobiera najnowsze commity ze wszystkich submodułów, aktualizuje wskaźniki w `main`, synchronizuje zasoby statyczne (`cke/*.png`, `dane/inf/*.txt`), uruchamia pełne testy i publikuje nową wersję strony na **GitHub Pages**.
+4. Dodatkowo harmonogram (`cron: "0 */2 * * *"`) co 2 godziny weryfikuje i synchronizuje ewentualne nieodebrane aktualizacje.
 
 ---
 
 ## Uruchomienie lokalne
+
+### Klonowanie wraz z submodułami kursowymi
+
+```bash
+git clone --recurse-submodules https://github.com/skibidibobus/kompendium-kursow.git
+cd kompendium-kursow
+```
+
+Aby pobrać najnowsze zmiany ze wszystkich 6 repozytoriów kursowych lokalnie:
+
+```bash
+git submodule update --remote --merge
+```
 
 ### 1. Backend (`server/`)
 
@@ -57,12 +58,6 @@ Ustrukturyzowana platforma edukacyjna ([GitHub Pages](https://skibidibobus.githu
 cd server
 npm start
 ```
-
-Zmienne środowiskowe:
-- `ADMIN_PASSWORD` — hasło konta administratora
-- `JWT_SECRET` — klucz podpisu tokenów JWT
-- `PORT` — port serwera (domyślnie `3001`)
-- `GIST_ID`, `GIST_TOKEN`, `GIST_FILE` — opcjonalna trwała synchronizacja z GitHub Gist
 
 ### 2. Frontend (`matura-app/`)
 
@@ -72,24 +67,19 @@ npm install
 npm run dev
 ```
 
-Aplikacja działa pod adresem `http://localhost:5173` z proxy `/api` do `http://localhost:3001`.
+Skrypt `predev` / `prebuild` / `pretest` automatycznie uruchamia `npm run sync-assets`, który kopiuje rysunki CKE (`public/cke/`) oraz pliki danych informatycznych (`public/dane/inf/`) bezpośrednio z submodułów.
 
 ---
 
 ## Testy, sprawdzanie typów i build
 
 ```bash
-# Backend (15 testów jednostkowych i integracyjnych)
+# Backend
 cd server && npm test
 
-# Frontend (TypeScript + E2E + produkcyjny build Vite)
+# Frontend (sync zasobów + TypeScript + E2E + produkcyjny build Vite)
 cd matura-app
 npm run typecheck
 npm test
 npm run build
 ```
-
-## CI/CD i wdrożenie
-
-- **GitHub Actions (`.github/workflows/deploy.yml`)**: przy każdym pushu na `main` uruchamia testy backendu (`server`), `npm run typecheck`, testy E2E (`matura-app`) oraz `npm run build`, a następnie publikuje paczkę `matura-app/dist` na **GitHub Pages**.
-- **Backend**: automatyczny redeploy na **Render** (`render.yaml`, `rootDir: server`).

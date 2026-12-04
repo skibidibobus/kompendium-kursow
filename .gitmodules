@@ -1,0 +1,24 @@
+[submodule "courses/kurs-kostka-rubika"]
+	path = courses/kurs-kostka-rubika
+	url = https://github.com/skibidibobus/kurs-kostka-rubika.git
+	branch = main
+[submodule "courses/kurs-angielski-pr"]
+	path = courses/kurs-angielski-pr
+	url = https://github.com/skibidibobus/kurs-angielski-pr.git
+	branch = main
+[submodule "courses/kurs-polski-matura"]
+	path = courses/kurs-polski-matura
+	url = https://github.com/skibidibobus/kurs-polski-matura.git
+	branch = main
+[submodule "courses/kurs-fizyka-pr"]
+	path = courses/kurs-fizyka-pr
+	url = https://github.com/skibidibobus/kurs-fizyka-pr.git
+	branch = main
+[submodule "courses/kurs-olimpiady"]
+	path = courses/kurs-olimpiady
+	url = https://github.com/skibidibobus/kurs-olimpiady.git
+	branch = main
+[submodule "courses/kurs-informatyka-pr"]
+	path = courses/kurs-informatyka-pr
+	url = https://github.com/skibidibobus/kurs-informatyka-pr.git
+	branch = main
