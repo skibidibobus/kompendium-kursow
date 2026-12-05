@@ -78,11 +78,15 @@ test('OWoW Course (OWOW_LEVELS): 11 departments, unique IDs, >=320 flashcards, >
     }
   });
 
-  assert.ok(totalNotes >= 39, `Expected >=39 notes, got ${totalNotes}`);
-  assert.ok(totalCards >= 320, `Expected >=320 flashcards, got ${totalCards}`);
+  assert.ok(totalNotes >= 40, `Expected >=40 notes, got ${totalNotes}`);
+  assert.ok(totalCards >= 330, `Expected >=330 flashcards, got ${totalCards}`);
   assert.ok(totalQuiz >= 170, `Expected >=170 quiz questions, got ${totalQuiz}`);
   assert.equal(simulatorCount, 3, 'Expected 3 Stage 1 simulators (departments 5, 9, 10)');
-  assert.ok(OWOW_LEVELS[10].flashcards.length >= 90, 'Dept 11 should contain comprehensive >=90 flashcards from Orlowski');
+  assert.ok(OWOW_LEVELS[10].flashcards.length >= 100, 'Dept 11 should contain >=100 flashcards from Orlowski');
+  assert.ok(
+    OWOW_LEVELS[10].flashcards.some((c) => c.category === 'plemiona i kraje'),
+    'Dept 11 should contain tribe/civilization enumeration flashcards'
+  );
 });
 
 test('OWoW App SSR: locked by default for guests, unlocked for admin and authorized student', () => {
