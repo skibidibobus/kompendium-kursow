@@ -554,12 +554,15 @@ describe('Backend Auth, Account Generator & Progress Isolation', () => {
           activeLevelByCourse: { owow: 'owow-02' },
           checkedNotes: { 'on1-1': true, 'on1-2': true },
           cardStatus: { 'of1-1': 'known', 'of1-2': 'known', 'of2-1': 'review' },
+          favoriteCards: { 'of1-1': true, 'of11-1': true },
           quizScores: { 'owow-01': 14 },
           quizAttempts: { 'owow-01': 2 },
         },
       }),
     });
     assert.equal(saveRes.status, 200);
+    const owowSaveData = await saveRes.json();
+    assert.deepEqual(owowSaveData.progress.favoriteCards, { 'of1-1': true, 'of11-1': true });
 
     const lbRes = await fetch(`${baseUrl}/api/public/leaderboard?course=owow`);
     assert.equal(lbRes.status, 200);

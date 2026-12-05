@@ -8,6 +8,7 @@ import { loadComponent } from './helpers/component-loader.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const { OWOW_LEVELS } = await loadComponent('/src/data/owow/index.js');
 const { NotesView } = await loadComponent('/src/components/NotesView.jsx');
+const { FlashcardsView } = await loadComponent('/src/components/FlashcardsView.jsx');
 const { QuizView } = await loadComponent('/src/components/QuizView.jsx');
 const { DepartmentExamView } = await loadComponent('/src/components/DepartmentExamView.jsx');
 const { WelcomePage } = await loadComponent('/src/components/WelcomePage.jsx');
@@ -15,8 +16,8 @@ const { default: App } = await loadComponent('/src/App.jsx');
 const React = (await import('react')).default;
 const { renderToStaticMarkup } = await import('react-dom/server');
 
-test('OWoW Course (OWOW_LEVELS): 10 departments, unique IDs, >=200 flashcards, >=150 quizzes, 3 timed simulators', () => {
-  assert.equal(OWOW_LEVELS.length, 10);
+test('OWoW Course (OWOW_LEVELS): 11 departments, unique IDs, >=320 flashcards, >=170 quizzes, 3 timed simulators', () => {
+  assert.equal(OWOW_LEVELS.length, 11);
 
   const noteIds = new Set();
   const cardIds = new Set();
@@ -77,10 +78,11 @@ test('OWoW Course (OWOW_LEVELS): 10 departments, unique IDs, >=200 flashcards, >
     }
   });
 
-  assert.ok(totalNotes >= 35, `Expected >=35 notes, got ${totalNotes}`);
-  assert.ok(totalCards >= 200, `Expected >=200 flashcards, got ${totalCards}`);
-  assert.ok(totalQuiz >= 150, `Expected >=150 quiz questions, got ${totalQuiz}`);
+  assert.ok(totalNotes >= 39, `Expected >=39 notes, got ${totalNotes}`);
+  assert.ok(totalCards >= 320, `Expected >=320 flashcards, got ${totalCards}`);
+  assert.ok(totalQuiz >= 170, `Expected >=170 quiz questions, got ${totalQuiz}`);
   assert.equal(simulatorCount, 3, 'Expected 3 Stage 1 simulators (departments 5, 9, 10)');
+  assert.ok(OWOW_LEVELS[10].flashcards.length >= 90, 'Dept 11 should contain comprehensive >=90 flashcards from Orlowski');
 });
 
 test('OWoW App SSR: locked by default for guests, unlocked for admin and authorized student', () => {
@@ -199,4 +201,23 @@ test('OWoW views and content never leak matura/CKE labels and stay aligned with 
   assert.ok(serializedOwow.includes('Art. 30'), 'OWoW data should cite Art. 30 for patent dodatkowy');
   assert.ok(serializedOwow.includes('Art. 197 ust. 3'), 'OWoW data should cite Art. 197 ust. 3 for topography 2-year window');
   assert.ok(serializedOwow.includes('Art. 236 ust. 1'), 'OWoW data should cite Art. 236 ust. 1/1¹ for UPRP representation');
+});
+
+test('FlashcardsView supports favorites filter, star toggle, and Quizlet/Notebook green/red swipe CSS', () => {
+  const dept11Cards = OWOW_LEVELS[10].flashcards.slice(0, 3);
+  const fcHtml = renderToStaticMarkup(
+    React.createElement(FlashcardsView, {
+      cards: dept11Cards,
+      cardStatus: {},
+      onSetCardStatus: () => {},
+      favoriteCards: { [dept11Cards[0].id]: true },
+      onToggleFavoriteCard: () => {},
+    })
+  );
+  assert.ok(fcHtml.includes('Ulubione (1)'), 'Should display favorites filter pill with count');
+  assert.ok(fcHtml.includes('fc-fav-btn is-favorite'), 'Should mark favorited card with active star button');
+
+  const cssSrc = fs.readFileSync(path.resolve(__dirname, '../src/index.css'), 'utf8');
+  assert.ok(cssSrc.includes('fcSwipeRightKnown') && cssSrc.includes('fcSwipeLeftReview'), 'Should define green right and red left swipe keyframes');
+  assert.ok(cssSrc.includes('.fc-card-shell.swiping-known') && cssSrc.includes('.fc-card-shell.swiping-review'), 'Should define swipe animation classes');
 });

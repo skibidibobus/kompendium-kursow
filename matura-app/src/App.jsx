@@ -168,6 +168,7 @@ function hasAnyProgress(raw) {
   return (
     Object.values(raw.checkedNotes || {}).some(Boolean) ||
     Object.keys(raw.cardStatus || {}).length > 0 ||
+    Object.values(raw.favoriteCards || {}).some(Boolean) ||
     Object.keys(raw.quizScores || {}).length > 0
   );
 }
@@ -254,6 +255,7 @@ export function App() {
   const [completedTasks, setCompletedTasks] = useState(initial.completedTasks || {});
   const [examScores, setExamScores] = useState(initial.examScores || {});
   const [cardStatus, setCardStatus] = useState(initial.cardStatus || {});
+  const [favoriteCards, setFavoriteCards] = useState(initial.favoriteCards || {});
   const [quizScores, setQuizScores] = useState(initial.quizScores || {});
   const [quizAttempts, setQuizAttempts] = useState(initial.quizAttempts || {});
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -368,6 +370,7 @@ export function App() {
     setCompletedTasks(src.completedTasks || {});
     setExamScores(src.examScores || {});
     setCardStatus(src.cardStatus || {});
+    setFavoriteCards(src.favoriteCards || {});
     setQuizScores(src.quizScores || {});
     setQuizAttempts(src.quizAttempts || {});
     setReviewMode(false);
@@ -459,6 +462,7 @@ export function App() {
       completedTasks,
       examScores,
       cardStatus,
+      favoriteCards,
       quizScores,
       quizAttempts,
     };
@@ -492,7 +496,7 @@ export function App() {
     }, 150);
 
     return () => clearTimeout(timer);
-  }, [theme, activeCourse, activeLevelByCourse, checkedNotes, completedTasks, examScores, cardStatus, quizScores, quizAttempts, authSession?.token, authSession?.user?.username, previewUser]);
+  }, [theme, activeCourse, activeLevelByCourse, checkedNotes, completedTasks, examScores, cardStatus, favoriteCards, quizScores, quizAttempts, authSession?.token, authSession?.user?.username, previewUser]);
 
   const handleLoginSuccess = (loginData) => {
     const session = { token: loginData.token, user: loginData.user };
@@ -550,6 +554,7 @@ export function App() {
       completedTasks,
       examScores,
       cardStatus,
+      favoriteCards,
       quizScores,
       quizAttempts,
     };
@@ -596,6 +601,10 @@ export function App() {
     () => allFlashcards.filter((c) => cardStatus[c.id] === 'review'),
     [allFlashcards, cardStatus]
   );
+  const favoriteCourseCards = useMemo(
+    () => allFlashcards.filter((c) => !!favoriteCards[c.id]),
+    [allFlashcards, favoriteCards]
+  );
 
   const isLevelCompleted = (lvl) => {
     if (!lvl || !lvl.quiz) return false;
@@ -630,6 +639,10 @@ export function App() {
 
   const handleSetCardStatus = (cardId, status) => {
     setCardStatus((prev) => ({ ...prev, [cardId]: status }));
+  };
+
+  const handleToggleFavoriteCard = (cardId) => {
+    setFavoriteCards((prev) => ({ ...prev, [cardId]: !prev[cardId] }));
   };
 
   const handleResetCards = (cardIds) => {
@@ -855,6 +868,7 @@ export function App() {
         mobileOpen={mobileNavOpen}
         onCloseMobile={() => setMobileNavOpen(false)}
         reviewCount={reviewCards.length}
+        favoriteCount={favoriteCourseCards.length}
         completedLevelsCount={completedLevelsCount}
         masteredCardsCount={masteredCardsCount}
         totalCardsCount={allFlashcards.length}
@@ -944,7 +958,7 @@ export function App() {
                 <div className="level-kicker">POWTÓRKA ZE WSZYSTKICH BLOKÓW</div>
                 <h1 className="level-h1">Powtórka fiszek</h1>
                 <p className="level-desc">
-                  Wszystkie fiszki ze wszystkich bloków tego kursu ({allFlashcards.length}). Możesz włączyć filtr „Tylko do powtórki”, aby ćwiczyć te oznaczone jako trudne ({reviewCards.length}).
+                  Wszystkie fiszki ze wszystkich bloków tego kursu ({allFlashcards.length}). Możesz włączyć filtr „Tylko do powtórki” ({reviewCards.length}) lub „Ulubione” ({favoriteCourseCards.length}), aby skupić się na wybranych kartach.
                 </p>
               </div>
             </header>
@@ -954,6 +968,8 @@ export function App() {
               cardStatus={cardStatus}
               onSetCardStatus={handleSetCardStatus}
               onResetCards={handleResetCards}
+              favoriteCards={favoriteCards}
+              onToggleFavoriteCard={handleToggleFavoriteCard}
             />
           </>
         ) : (
@@ -1255,6 +1271,8 @@ export function App() {
                 onSetCardStatus={handleSetCardStatus}
                 onResetCards={handleResetCards}
                 onGoToQuiz={() => setStage('quiz')}
+                favoriteCards={favoriteCards}
+                onToggleFavoriteCard={handleToggleFavoriteCard}
               />
             )}
 

@@ -668,6 +668,7 @@ button {
 
 .fc-filter-group {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -692,6 +693,115 @@ button {
   width: 100%;
   max-width: 680px;
   perspective: 1200px;
+  touch-action: pan-y;
+}
+
+.fc-card-shell {
+  position: relative;
+  width: 100%;
+  border-radius: 20px;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+  will-change: transform, opacity;
+}
+
+.fc-card-shell.swiping-known {
+  animation: fcSwipeRightKnown 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.fc-card-shell.swiping-review {
+  animation: fcSwipeLeftReview 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.fc-card-shell.entering {
+  animation: fcCardEnter 0.23s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fc-card-shell.dragging-known .fc-face,
+.fc-card-shell.swiping-known .fc-face {
+  border-color: var(--success);
+  box-shadow:
+    0 18px 40px rgba(16, 185, 129, 0.28),
+    inset 0 0 0 2px rgba(16, 185, 129, 0.45);
+  background:
+    linear-gradient(135deg, rgba(16, 185, 129, 0.14), transparent 65%),
+    var(--bg-card);
+}
+
+.fc-card-shell.dragging-review .fc-face,
+.fc-card-shell.swiping-review .fc-face {
+  border-color: var(--danger);
+  box-shadow:
+    0 18px 40px rgba(239, 68, 68, 0.28),
+    inset 0 0 0 2px rgba(239, 68, 68, 0.45);
+  background:
+    linear-gradient(225deg, rgba(239, 68, 68, 0.14), transparent 65%),
+    var(--bg-card);
+}
+
+.fc-swipe-stamp {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  pointer-events: none;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.25);
+}
+
+.fc-swipe-stamp.known {
+  right: 26px;
+  color: #fff;
+  background: rgba(16, 185, 129, 0.92);
+  border: 1.5px solid #34d399;
+}
+
+.fc-swipe-stamp.review {
+  left: 26px;
+  color: #fff;
+  background: rgba(239, 68, 68, 0.92);
+  border: 1.5px solid #f87171;
+}
+
+@keyframes fcSwipeRightKnown {
+  0% {
+    transform: translateX(0) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(150px) rotate(8deg) scale(0.95);
+    opacity: 0;
+  }
+}
+
+@keyframes fcSwipeLeftReview {
+  0% {
+    transform: translateX(0) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(-150px) rotate(-8deg) scale(0.95);
+    opacity: 0;
+  }
+}
+
+@keyframes fcCardEnter {
+  0% {
+    transform: translateY(10px) scale(0.965);
+    opacity: 0.35;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
 }
 
 .fc-card {
@@ -701,6 +811,7 @@ button {
   transform-style: preserve-3d;
   transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   cursor: pointer;
+  user-select: none;
 }
 
 .fc-card.flipped {
@@ -1023,6 +1134,40 @@ button {
 }
 
 .fc-speak-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.fc-fav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.fc-fav-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.fc-fav-btn.is-favorite {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.pill-btn.fc-fav-filter.active {
   border-color: var(--accent);
   color: var(--accent);
   background: var(--accent-soft);

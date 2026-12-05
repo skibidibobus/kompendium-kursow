@@ -58,7 +58,7 @@ const COURSE_BRAND_SUBTITLES: Record<CourseId, string> = {
   informatyka: 'Matura Rozszerzona • 12 Działów CKE',
   rubik2: 'Ścieżka 2×2 • Od zera do Sub-10s',
   rubik3: 'Ścieżka 3×3 • Od zera do Sub-20s',
-  owow: 'I Etap PZSWiR • 10 Działów (2026/27)',
+  owow: 'I Etap PZSWiR • 11 Działów (2026/27)',
   oittprog: 'Blok Programistyczny • Etap I–III PZSWiR',
   angvocab: 'Słownictwo B2+/C1 • 14 Działów CKE',
   anggram: 'Gramatyka PR • 10 Działów CKE',
@@ -91,6 +91,7 @@ interface SidebarProps {
   reviewMode?: boolean;
   onToggleReviewMode: () => void;
   reviewCount?: number;
+  favoriteCount?: number;
   completedLevelsCount: number;
   masteredCardsCount: number;
   totalCardsCount: number;
@@ -128,6 +129,7 @@ export function Sidebar({
   reviewMode = false,
   onToggleReviewMode,
   reviewCount = 0,
+  favoriteCount = 0,
   completedLevelsCount,
   masteredCardsCount,
   totalCardsCount,
@@ -906,6 +908,7 @@ export function Sidebar({
             <div className="level-sub">
               {totalCardsCount} {isRubikCourse ? 'algów/pojęć' : 'fiszek'} •{' '}
               {reviewCount > 0 ? `${reviewCount} do powtórki` : 'wszystkie poziomy'}
+              {favoriteCount > 0 ? ` • ★ ${favoriteCount}` : ''}
             </div>
           </span>
           {reviewCount > 0 && <span className="badge-count">{reviewCount}</span>}

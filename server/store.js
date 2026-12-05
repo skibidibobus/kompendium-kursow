@@ -195,6 +195,7 @@ export const DEFAULT_PROGRESS = {
   completedTasks: {},
   examScores: {},
   cardStatus: {},
+  favoriteCards: {},
   quizScores: {},
   quizAttempts: {},
 };
@@ -245,6 +246,10 @@ export function sanitizeProgress(raw) {
     cardStatus:
       raw.cardStatus && typeof raw.cardStatus === 'object' && !Array.isArray(raw.cardStatus)
         ? raw.cardStatus
+        : {},
+    favoriteCards:
+      raw.favoriteCards && typeof raw.favoriteCards === 'object' && !Array.isArray(raw.favoriteCards)
+        ? raw.favoriteCards
         : {},
     quizScores:
       raw.quizScores && typeof raw.quizScores === 'object' && !Array.isArray(raw.quizScores)
