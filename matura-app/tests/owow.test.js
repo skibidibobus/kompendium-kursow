@@ -54,6 +54,7 @@ test('OWoW Course (OWOW_LEVELS): 11 departments, unique IDs, >=320 flashcards, >
       totalCards += 1;
     }
 
+    const quizDist = [0, 0, 0, 0];
     for (const q of dept.quiz) {
       assert.ok(q.id.startsWith('oq'), `Quiz id ${q.id} must start with 'oq'`);
       assert.ok(!quizIds.has(q.id), `Duplicate quiz id: ${q.id}`);
@@ -62,13 +63,25 @@ test('OWoW Course (OWOW_LEVELS): 11 departments, unique IDs, >=320 flashcards, >
       assert.ok(q.correct >= 0 && q.correct <= 3, `Quiz ${q.id} correct must be 0..3`);
       assert.ok(q.explanation, `Quiz ${q.id} must have explanation`);
       assert.ok(Array.isArray(q.whyWrong) && q.whyWrong.length === 4, `Quiz ${q.id} must have 4 whyWrong notes`);
+      assert.ok(
+        q.whyWrong[q.correct].startsWith('Poprawna'),
+        `Quiz ${q.id} whyWrong[${q.correct}] must correspond to correct option`
+      );
+      quizDist[q.correct] += 1;
       totalQuiz += 1;
     }
+    const minQuizOpt = Math.floor(dept.quiz.length / 4);
+    const maxQuizOpt = Math.ceil(dept.quiz.length / 4);
+    assert.ok(
+      quizDist.every((c) => c >= minQuizOpt && c <= maxQuizOpt),
+      `${dept.id} quiz correct positions must be balanced (${quizDist.join('/')})`
+    );
 
     if (dept.exam) {
       simulatorCount += 1;
       assert.equal(dept.exam.timeLimitMin, 20, `${dept.id} simulator should have 20-minute limit`);
       assert.equal(dept.exam.tasks.length, 20, `${dept.id} simulator should have 20 questions`);
+      const examDist = [0, 0, 0, 0];
       for (const t of dept.exam.tasks) {
         assert.ok(t.id.startsWith('ex-owow-'), `Simulator task ${t.id} must start with 'ex-owow-'`);
         assert.ok(!examTaskIds.has(t.id), `Duplicate simulator task id: ${t.id}`);
@@ -76,7 +89,17 @@ test('OWoW Course (OWOW_LEVELS): 11 departments, unique IDs, >=320 flashcards, >
         assert.equal(t.options.length, 4, `Task ${t.id} must have 4 options`);
         assert.ok(t.correct >= 0 && t.correct <= 3, `Task ${t.id} correct must be 0..3`);
         assert.ok(t.officialAnswer && t.shortExplanation);
+        assert.ok(
+          t.officialAnswer.startsWith(`${'ABCD'[t.correct]} `),
+          `Task ${t.id} officialAnswer prefix must match correct index ${t.correct}`
+        );
+        examDist[t.correct] += 1;
       }
+      assert.deepEqual(
+        examDist,
+        [5, 5, 5, 5],
+        `${dept.id} simulator must have balanced 5/5/5/5 A/B/C/D positions`
+      );
     }
   });
 
@@ -242,6 +265,7 @@ test('OWoW 50-Test Bank (1000 unique mixed ABCD questions) & OwowTestBankView SS
     assert.equal(t.questions.length, 20, `${t.id} must have exactly 20 questions`);
 
     const categoriesInTest = new Set();
+    const bankDist = [0, 0, 0, 0];
     for (const q of t.questions) {
       assert.ok(q.id.startsWith('ofb-'), `Question id ${q.id} must start with 'ofb-'`);
       assert.ok(!seenIds.has(q.id), `Duplicate bank question id: ${q.id}`);
@@ -256,8 +280,15 @@ test('OWoW 50-Test Bank (1000 unique mixed ABCD questions) & OwowTestBankView SS
       assert.ok(q.explanation && q.explanation.length > 10, `${q.id} must have explanation`);
       assert.ok(q.category, `${q.id} must have category`);
       categoriesInTest.add(q.category);
+      bankDist[q.correct] += 1;
       totalQuestions += 1;
     }
+
+    assert.deepEqual(
+      bankDist,
+      [5, 5, 5, 5],
+      `${t.id} must have balanced 5/5/5/5 A/B/C/D positions`
+    );
 
     assert.ok(
       categoriesInTest.size >= 8,
