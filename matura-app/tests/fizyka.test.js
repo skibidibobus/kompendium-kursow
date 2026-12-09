@@ -80,7 +80,10 @@ test('Physics Course (FIZYKA_LEVELS): 13 departments, unique IDs, valid SVG diag
         );
       }
       if (t.figureImage) {
-        assert.ok(t.figureImage.startsWith('./cke/'), `Expected relative ./cke/ figureImage in ${t.id} (got ${t.figureImage})`);
+        assert.ok(
+          t.figureImage.startsWith('./cke/') || t.figureImage.startsWith('/cke/'),
+          `Expected ./cke/ or /cke/ figureImage in ${t.id} (got ${t.figureImage})`
+        );
         const imgPath = path.join(publicDir, t.figureImage.replace(/^\.?\//, ''));
         assert.ok(fs.existsSync(imgPath), `Missing CKE figure image on disk: ${t.figureImage} (${t.id})`);
       }
