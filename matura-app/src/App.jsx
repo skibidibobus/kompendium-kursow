@@ -20,6 +20,7 @@ import { FlashcardsView } from './components/FlashcardsView';
 import { QuizView } from './components/QuizView';
 import { ExamTaskView } from './components/ExamTaskView';
 import { DepartmentExamView } from './components/DepartmentExamView';
+import { OwowTestBankView } from './components/OwowTestBankView';
 import { RubikPracticeView } from './components/RubikPracticeView';
 import { AccountModal } from './components/AccountModal';
 import { RankingView } from './components/RankingView';
@@ -237,6 +238,7 @@ export function App() {
   const [stage, setStage] = useState('notes'); // 'notes' | 'flashcards' | 'quiz' | 'drills' | 'tasks' | 'exam'
   const [activeNoteId, setActiveNoteId] = useState(null);
   const [reviewMode, setReviewMode] = useState(false);
+  const [testBankMode, setTestBankMode] = useState(false);
   const [rankingMode, setRankingMode] = useState(false);
   const [adminMode, setAdminMode] = useState(false);
   const [previewUser, setPreviewUser] = useState(null);
@@ -331,6 +333,7 @@ export function App() {
         setStage('notes');
         setActiveNoteId(null);
         setReviewMode(false);
+        setTestBankMode(false);
         setRankingMode(false);
         setAdminMode(false);
       }
@@ -374,6 +377,7 @@ export function App() {
     setQuizScores(src.quizScores || {});
     setQuizAttempts(src.quizAttempts || {});
     setReviewMode(false);
+    setTestBankMode(false);
     setStage('notes');
   };
 
@@ -668,6 +672,7 @@ export function App() {
     explicitUrlCourseRef.current = null;
     setActiveCourse(course);
     setReviewMode(false);
+    setTestBankMode(false);
     setRankingMode(false);
     setAdminMode(false);
     setStage('notes');
@@ -676,6 +681,7 @@ export function App() {
 
   const handleSelectLevel = (id) => {
     setReviewMode(false);
+    setTestBankMode(false);
     setRankingMode(false);
     setAdminMode(false);
     setActiveLevelByCourse((prev) => ({ ...prev, [activeCourse]: id }));
@@ -685,6 +691,7 @@ export function App() {
 
   const handleSelectNote = (levelId, noteId) => {
     setReviewMode(false);
+    setTestBankMode(false);
     setRankingMode(false);
     setAdminMode(false);
     setActiveLevelByCourse((prev) => ({ ...prev, [activeCourse]: levelId }));
@@ -722,9 +729,17 @@ export function App() {
         courseId: activeCourse,
         levelIndex: activeIndex >= 0 ? activeIndex : 0,
         isBrowser,
-        reviewMode,
+        reviewMode: reviewMode || testBankMode,
       }),
-    [effectiveUser, activeCourse, activeIndex, isBrowser, reviewMode]
+    [effectiveUser, activeCourse, activeIndex, isBrowser, reviewMode, testBankMode]
+  );
+
+  const owowBankPassedCount = useMemo(
+    () =>
+      Object.entries(examScores || {}).filter(
+        ([k, v]) => k.startsWith('owow-bank-') && Number(v) >= 15
+      ).length,
+    [examScores]
   );
 
   const notesDoneCount = activeLevel?.notes?.filter((n) => checkedNotes[n.id]).length || 0;
@@ -807,9 +822,11 @@ export function App() {
                 ? 'Panel Admina'
                 : rankingMode
                   ? 'Rankingi'
-                  : reviewMode
-                    ? 'Powtórka fiszek'
-                    : activeLevel?.title || 'Kurs'}
+                  : testBankMode
+                    ? 'Bank 50 Testów (1000 pytań)'
+                    : reviewMode
+                      ? 'Powtórka fiszek'
+                      : activeLevel?.title || 'Kurs'}
             </span>
           </span>
         </button>
@@ -842,17 +859,28 @@ export function App() {
         onToggleReviewMode={() => {
           setRankingMode(false);
           setAdminMode(false);
+          setTestBankMode(false);
           setReviewMode((v) => !v);
         }}
+        testBankMode={testBankMode}
+        onToggleTestBankMode={() => {
+          setRankingMode(false);
+          setAdminMode(false);
+          setReviewMode(false);
+          setTestBankMode((v) => !v);
+        }}
+        owowBankPassedCount={owowBankPassedCount}
         rankingMode={rankingMode}
         onToggleRankingMode={() => {
           setReviewMode(false);
+          setTestBankMode(false);
           setAdminMode(false);
           setRankingMode((v) => !v);
         }}
         adminMode={adminMode}
         onToggleAdminMode={() => {
           setReviewMode(false);
+          setTestBankMode(false);
           setRankingMode(false);
           setAdminMode((v) => !v);
         }}
@@ -951,6 +979,26 @@ export function App() {
             }}
             onOpenAccount={() => setAccountModalOpen(true)}
           />
+        ) : testBankMode && activeCourse === 'owow' ? (
+          <>
+            <header className="level-header">
+              <div>
+                <div className="level-kicker">BAZA I ETAPU OWoW • 50 TESTÓW × 20 PYTAŃ</div>
+                <h1 className="level-h1">Bank 50 Testów (1000 pytań ABCD)</h1>
+                <p className="level-desc">
+                  1000 niepowtarzających się pytań wielokrotnego wyboru z pełnymi wyjaśnieniami, rozłożonych równomiernie na 50 pomieszanych testów I etapu (Regulamin + PWP + B. Orłowski). Ćwicz jako Fiszki ABCD albo jako egzamin 20 min!
+                </p>
+              </div>
+            </header>
+            <OwowTestBankView
+              examScores={examScores}
+              onSaveExamScore={handleSaveExamScore}
+              cardStatus={cardStatus}
+              onSetCardStatus={handleSetCardStatus}
+              favoriteCards={favoriteCards}
+              onToggleFavoriteCard={handleToggleFavoriteCard}
+            />
+          </>
         ) : reviewMode ? (
           <>
             <header className="level-header">

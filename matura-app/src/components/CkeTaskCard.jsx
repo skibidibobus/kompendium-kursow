@@ -18,6 +18,19 @@ import { DiagramRenderer } from './DiagramRenderer';
 import { CodeBlock } from './CodeBlock';
 import { checkNumericAnswer, checkTextAnswer } from '../utils/answerCheck';
 
+export function resolvePublicAssetUrl(assetPath) {
+  if (!assetPath || typeof assetPath !== 'string') return '';
+  if (/^(https?:|data:|blob:)/i.test(assetPath)) return assetPath;
+  const clean = assetPath.replace(/^\.?\//, '');
+  const base =
+    typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.BASE_URL
+      ? import.meta.env.BASE_URL
+      : './';
+  const effectiveBase = base === '/' ? './' : base;
+  const normalizedBase = effectiveBase.endsWith('/') ? effectiveBase : `${effectiveBase}/`;
+  return `${normalizedBase}${clean}`;
+}
+
 export function CkeTaskCard({
   task,
   index,
@@ -154,7 +167,7 @@ export function CkeTaskCard({
       {task.figureImage && (
         <figure className="cke-figure-frame">
           <img
-            src={task.figureImage}
+            src={resolvePublicAssetUrl(task.figureImage)}
             alt={task.figureCaption || `Rysunek do zadania: ${task.title}`}
             className="cke-figure-img"
             loading="lazy"
@@ -190,7 +203,7 @@ export function CkeTaskCard({
             {dataFiles.map((df) => (
               <a
                 key={df.name}
-                href={df.path}
+                href={resolvePublicAssetUrl(df.path)}
                 download={df.name}
                 className="secondary-btn cke-data-dl-btn"
                 style={{ textDecoration: 'none' }}

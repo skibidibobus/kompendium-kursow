@@ -9,6 +9,7 @@ const { PHYSICS_DIAGRAMS } = await loadComponent('/src/data/fizyka/diagrams/inde
 const { MathText } = await loadComponent('/src/components/MathText.jsx');
 const { NotesView } = await loadComponent('/src/components/NotesView.jsx');
 const { ExamTaskView } = await loadComponent('/src/components/ExamTaskView.jsx');
+const { checkNumericAnswer } = await loadComponent('/src/utils/answerCheck.js');
 const { default: App } = await loadComponent('/src/App.jsx');
 const React = (await import('react')).default;
 const { renderToStaticMarkup } = await import('react-dom/server');
@@ -79,7 +80,8 @@ test('Physics Course (FIZYKA_LEVELS): 13 departments, unique IDs, valid SVG diag
         );
       }
       if (t.figureImage) {
-        const imgPath = path.join(publicDir, t.figureImage);
+        assert.ok(t.figureImage.startsWith('./cke/'), `Expected relative ./cke/ figureImage in ${t.id} (got ${t.figureImage})`);
+        const imgPath = path.join(publicDir, t.figureImage.replace(/^\.?\//, ''));
         assert.ok(fs.existsSync(imgPath), `Missing CKE figure image on disk: ${t.figureImage} (${t.id})`);
       }
       if (Array.isArray(t.subtasks) && t.subtasks.length > 0) {
@@ -150,7 +152,7 @@ test('ExamTaskView renders topic/year/difficulty filters and authentic CKE cards
   assert.ok(html.includes('Wszystkie tematy'), 'Should render topic filter');
   assert.ok(html.includes('Rocznik:'), 'Should render year filter');
   assert.ok(html.includes('Arkusz PDF'), 'Should render direct arkusze.pl PDF link');
-  assert.ok(html.includes('/cke/2026-maj-z6.png'), 'Should render cropped CKE figure image');
+  assert.ok(html.includes('src="./cke/2026-maj-z6.png"') || html.includes('src="/cke/2026-maj-z6.png"'), 'Should render cropped CKE figure image with valid base path');
 });
 
 test('App SSR: locks Physics course by default for guests and unlocks for admin', () => {
@@ -194,4 +196,13 @@ test('MathText renders **bold** as <strong> and $math$ via KaTeX', () => {
   assert.ok(html.includes('<strong>'), 'Should render <strong> for **bold**');
   assert.ok(!html.includes('**'), 'Should not leave literal ** in rendered output');
   assert.ok(html.includes('katex'), 'Should render KaTeX for $T_s$');
+});
+
+test('checkNumericAnswer parses Polish scientific notation, units and fractions', () => {
+  assert.equal(checkNumericAnswer('4,74 * 10^24', 4.74e24).ok, true);
+  assert.equal(checkNumericAnswer('4,74·10^(-11)', 4.74e-11).ok, true);
+  assert.equal(checkNumericAnswer('10^-5', 1e-5, 1e-7).ok, true);
+  assert.equal(checkNumericAnswer('2/3', 0.67, 0.02).ok, true);
+  assert.equal(checkNumericAnswer('1,5 m/s', 1.5, 0.01).ok, true);
+  assert.equal(checkNumericAnswer('abc', 10).valid, false);
 });

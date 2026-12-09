@@ -117,8 +117,28 @@ export function normalizeEnglishAnswer(raw) {
 }
 
 export function checkNumericAnswer(rawVal, expectedValue, tolerance) {
-  const cleaned = String(rawVal || '').trim().replace(',', '.').replace(/\s+/g, '');
-  const num = Number.parseFloat(cleaned);
+  let cleaned = String(rawVal || '')
+    .trim()
+    .replace(/,/g, '.')
+    .replace(/\s+/g, '');
+
+  // Support scientific notation (e.g. 4.74*10^24, 4.74·10^-11, 10^(-5)) and pure fractions (e.g. 2/3)
+  cleaned = cleaned
+    .replace(/^([+-]?)10\^\(?\{?([+-]?\d+)\}?\)?$/i, '$11e$2')
+    .replace(
+      /^([+-]?(?:\d+(?:\.\d*)?|\.\d+))[*×·x]10\^\(?\{?([+-]?\d+)\}?\)?/i,
+      '$1e$2'
+    );
+
+  let num;
+  const fracMatch = cleaned.match(/^([+-]?\d+(?:\.\d+)?)\/([+-]?\d+(?:\.\d+)?)$/);
+  if (fracMatch) {
+    const denom = Number.parseFloat(fracMatch[2]);
+    num = denom !== 0 ? Number.parseFloat(fracMatch[1]) / denom : Number.NaN;
+  } else {
+    num = Number.parseFloat(cleaned);
+  }
+
   if (!Number.isFinite(num) || expectedValue === undefined) {
     return { valid: false, ok: false };
   }

@@ -90,6 +90,9 @@ interface SidebarProps {
   onSelectLevel: (levelId: string | number) => void;
   reviewMode?: boolean;
   onToggleReviewMode: () => void;
+  testBankMode?: boolean;
+  onToggleTestBankMode?: () => void;
+  owowBankPassedCount?: number;
   reviewCount?: number;
   favoriteCount?: number;
   completedLevelsCount: number;
@@ -128,6 +131,9 @@ export function Sidebar({
   onSelectLevel,
   reviewMode = false,
   onToggleReviewMode,
+  testBankMode = false,
+  onToggleTestBankMode,
+  owowBankPassedCount = 0,
   reviewCount = 0,
   favoriteCount = 0,
   completedLevelsCount,
@@ -891,6 +897,28 @@ export function Sidebar({
             </div>
           );
         })}
+
+        {activeCourse === 'owow' && onToggleTestBankMode && (
+          <button
+            type="button"
+            className={`level-item review-pool-item ${testBankMode ? 'active' : ''}`}
+            onClick={() => {
+              onCloseMobile?.();
+              onToggleTestBankMode();
+            }}
+          >
+            <span className="level-num">
+              <Trophy size={15} />
+            </span>
+            <span className="level-meta">
+              <div className="level-name">Bank 50 Testów (1000 pytań)</div>
+              <div className="level-sub">
+                50 × 20 pytań ABCD • zaliczono {owowBankPassedCount}/50
+              </div>
+            </span>
+            <span className="badge-count">50</span>
+          </button>
+        )}
 
         <button
           type="button"

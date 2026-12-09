@@ -7,10 +7,12 @@ import { loadComponent } from './helpers/component-loader.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const { OWOW_LEVELS } = await loadComponent('/src/data/owow/index.js');
+const { OWOW_TEST_BANK } = await loadComponent('/src/data/owow/testBank.js');
 const { NotesView } = await loadComponent('/src/components/NotesView.jsx');
 const { FlashcardsView } = await loadComponent('/src/components/FlashcardsView.jsx');
 const { QuizView } = await loadComponent('/src/components/QuizView.jsx');
 const { DepartmentExamView } = await loadComponent('/src/components/DepartmentExamView.jsx');
+const { OwowTestBankView } = await loadComponent('/src/components/OwowTestBankView.jsx');
 const { WelcomePage } = await loadComponent('/src/components/WelcomePage.jsx');
 const { default: App } = await loadComponent('/src/App.jsx');
 const React = (await import('react')).default;
@@ -224,4 +226,60 @@ test('FlashcardsView supports favorites filter, star toggle, and Quizlet/Noteboo
   const cssSrc = fs.readFileSync(path.resolve(__dirname, '../src/index.css'), 'utf8');
   assert.ok(cssSrc.includes('fcSwipeRightKnown') && cssSrc.includes('fcSwipeLeftReview'), 'Should define green right and red left swipe keyframes');
   assert.ok(cssSrc.includes('.fc-card-shell.swiping-known') && cssSrc.includes('.fc-card-shell.swiping-review'), 'Should define swipe animation classes');
+});
+
+test('OWoW 50-Test Bank (1000 unique mixed ABCD questions) & OwowTestBankView SSR', () => {
+  assert.equal(OWOW_TEST_BANK.length, 50, 'Must have exactly 50 Stage 1 tests');
+
+  const seenIds = new Set();
+  const seenQuestions = new Set();
+  let totalQuestions = 0;
+
+  OWOW_TEST_BANK.forEach((t, idx) => {
+    assert.equal(t.id, `owow-bank-${String(idx + 1).padStart(2, '0')}`);
+    assert.equal(t.number, idx + 1);
+    assert.equal(t.timeLimitMin, 20);
+    assert.equal(t.questions.length, 20, `${t.id} must have exactly 20 questions`);
+
+    const categoriesInTest = new Set();
+    for (const q of t.questions) {
+      assert.ok(q.id.startsWith('ofb-'), `Question id ${q.id} must start with 'ofb-'`);
+      assert.ok(!seenIds.has(q.id), `Duplicate bank question id: ${q.id}`);
+      seenIds.add(q.id);
+
+      const normQ = q.q.toLowerCase().trim();
+      assert.ok(!seenQuestions.has(normQ), `Duplicate bank question stem: ${q.q}`);
+      seenQuestions.add(normQ);
+
+      assert.equal(q.options.length, 4, `${q.id} must have 4 options`);
+      assert.ok(q.correct >= 0 && q.correct <= 3, `${q.id} correct must be 0..3`);
+      assert.ok(q.explanation && q.explanation.length > 10, `${q.id} must have explanation`);
+      assert.ok(q.category, `${q.id} must have category`);
+      categoriesInTest.add(q.category);
+      totalQuestions += 1;
+    }
+
+    assert.ok(
+      categoriesInTest.size >= 8,
+      `${t.id} must mix questions across topics/eras (got ${categoriesInTest.size} categories)`
+    );
+  });
+
+  assert.equal(totalQuestions, 1000, 'Must have exactly 1000 unique questions');
+
+  const bankHtml = renderToStaticMarkup(
+    React.createElement(OwowTestBankView, {
+      tests: OWOW_TEST_BANK,
+      examScores: { 'owow-bank-01': 18 },
+      cardStatus: { 'ofb-0001': 'known', 'ofb-0002': 'review' },
+      favoriteCards: { 'ofb-0001': true },
+      onSaveExamScore: () => {},
+      onSetCardStatus: () => {},
+      onToggleFavoriteCard: () => {},
+    })
+  );
+  assert.ok(bankHtml.includes('Test 1') && bankHtml.includes('Test 50'), 'Should render all 50 test cards');
+  assert.ok(bankHtml.includes('18/20 pkt'), 'Should show saved best score');
+  assert.ok(bankHtml.includes('Powtórka błędnych'), 'Should show mistakes review CTA');
+  assert.ok(bankHtml.includes('Powtórka ulubionych'), 'Should show favorites review CTA');
 });

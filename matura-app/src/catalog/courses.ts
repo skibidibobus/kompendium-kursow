@@ -154,7 +154,7 @@ export const ALL_COURSES_CATALOG: readonly CourseCatalogItem[] = [
     badge: '11 działów • PZSWiR 2026/27',
     subtitle: 'Regulamin, Prawo własności przemysłowej i pełna historia wynalazków',
     chaptersCount: 11,
-    highlightSummary: '330+ fiszek (w tym wszystkie wynalazki Orłowskiego) i 3 symulatory I etapu',
+    highlightSummary: '330+ fiszek, Bank 50 testów (1000 pytań ABCD) i 3 symulatory I etapu',
   },
   {
     id: 'oittprog',
@@ -313,8 +313,8 @@ export const COURSE_SUBJECT_GROUPS: readonly SubjectGroup[] = [
       'Kompletny materiał pod I etap online (20 pytań w 20 minut): Regulamin OWoW, Ustawa Prawo własności przemysłowej oraz historia wynalazków B. Orłowskiego.',
     highlights: [
       '11 działów (PWP + pełna historia wynalazczości)',
-      '330+ fiszek z artykułami, wynalazcami i datami',
-      '3 pełne symulatory I etapu na czas',
+      'Bank 50 pomieszanych testów (1000 unikalnych pytań ABCD z wyjaśnieniami)',
+      '330+ fiszek z artykułami, wynalazcami, plemionami i datami',
     ],
     courseIds: ['owow'],
     defaultCourseId: 'owow',
