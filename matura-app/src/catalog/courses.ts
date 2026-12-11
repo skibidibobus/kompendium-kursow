@@ -94,7 +94,7 @@ export const ALL_COURSES_CATALOG: readonly CourseCatalogItem[] = [
     badge: '10 działów • C1/C2',
     subtitle: 'Od B2 do C1/C2: rejestr formalny, kolokacje, polisemia i idiomy C2',
     chaptersCount: 10,
-    highlightSummary: 'Wszystko wytłumaczone po polsku + 120 fiszek z wymową en-GB',
+    highlightSummary: '512 fiszek ze wszystkimi zamianami B2→C2 + wymowa en-GB',
   },
   {
     id: 'angdjgram',
@@ -106,7 +106,7 @@ export const ALL_COURSES_CATALOG: readonly CourseCatalogItem[] = [
     badge: '8 działów • C1/C2',
     subtitle: 'Aspekt, hedging, distancing, nominalizacja, inwersja i subjunctive',
     chaptersCount: 8,
-    highlightSummary: 'Logika struktur C2 od podstaw + transformacje CKE DJ',
+    highlightSummary: '272 fiszki z transformacjami B2→C2 i zadaniami CKE DJ',
   },
   {
     id: 'angdjarkusz',
@@ -118,7 +118,7 @@ export const ALL_COURSES_CATALOG: readonly CourseCatalogItem[] = [
     badge: '8 działów • Maj 2027',
     subtitle: 'Słuchanie/Czytanie C1/C2, Use of English i wypracowanie 300–350 słów',
     chaptersCount: 8,
-    highlightSummary: 'Pełne wzorce na 15/15 pkt i próbny mini-arkusz 2027',
+    highlightSummary: '279 fiszek zwrotów C1/C2, wzorce 15/15 pkt i mini-arkusz',
   },
   {
     id: 'fizyka',
@@ -264,7 +264,7 @@ export const COURSE_SUBJECT_GROUPS: readonly SubjectGroup[] = [
     description:
       'Osobny, samowystarczalny kurs od poziomu „w miarę ogarniam angielski” (B1+/B2) do pełnego C1/C2: wszystko wytłumaczone krok po kroku po polsku pod arkusz dwujęzyczny Maj 2027.',
     highlights: [
-      'Most B2 → C1/C2: kolokacje, polisemia i Gapped Sentences',
+      '1063 fiszek z zamianami B2→C1/C2, polisemią i wymową en-GB',
       'Gramatyka C2 od zera: distancing, nominalisation, inwersja',
       'Wypracowania 300–350 słów (15/15 pkt) + próbny arkusz 2027',
     ],

@@ -59,15 +59,27 @@ export function FlashcardsView({
   const [swipeOutcome, setSwipeOutcome] = useState(null); // 'known' | 'review' | null
   const [enteringCard, setEnteringCard] = useState(false);
   const [dragOffsetX, setDragOffsetX] = useState(0);
+  const [selectedCategory, setSelectedCategory] = useState('all');
 
   const dragStateRef = useRef({ active: false, pointerId: null, startX: 0, startY: 0, moved: false });
   const suppressClickRef = useRef(false);
   const rateTimerRef = useRef(null);
   const enterTimerRef = useRef(null);
 
+  const categoryCounts = new Map();
+  for (const c of cards || []) {
+    if (c?.category) {
+      categoryCounts.set(c.category, (categoryCounts.get(c.category) || 0) + 1);
+    }
+  }
+  const categoryEntries = [...categoryCounts.entries()];
+  const showCategoryBar =
+    (cards?.length || 0) >= 20 && categoryEntries.length >= 2 && categoryEntries.length <= 8;
+
   const baseCards = cards.filter((c) => {
     if (filterReviewOnly && !isReviewPool && cardStatus[c.id] !== 'review') return false;
     if (filterFavoritesOnly && !favoriteCards?.[c.id]) return false;
+    if (selectedCategory !== 'all' && c.category !== selectedCategory) return false;
     return true;
   });
 
@@ -83,6 +95,7 @@ export function FlashcardsView({
     clearTimeout(enterTimerRef.current);
     setFilterReviewOnly(false);
     setFilterFavoritesOnly(false);
+    setSelectedCategory('all');
     setShuffledOrder(null);
     setSwipeOutcome(null);
     setEnteringCard(false);
@@ -203,6 +216,7 @@ export function FlashcardsView({
     }
     setFilterReviewOnly(false);
     setFilterFavoritesOnly(false);
+    setSelectedCategory('all');
     setShuffledOrder(null);
     setIndex(0);
     setFlipped(false);
@@ -264,7 +278,41 @@ export function FlashcardsView({
   };
 
   const reviewCountInDeck = cards.filter((c) => cardStatus[c.id] === 'review').length;
+  const knownCountInDeck = cards.filter((c) => cardStatus[c.id] === 'known').length;
   const favoritesCountInDeck = cards.filter((c) => !!favoriteCards?.[c.id]).length;
+
+  const renderCategoryBar = () =>
+    showCategoryBar ? (
+      <div className="fc-category-bar" role="group" aria-label="Filtr kategorii fiszek">
+        <button
+          type="button"
+          className={`fc-cat-pill ${selectedCategory === 'all' ? 'active' : ''}`}
+          onClick={() => {
+            setSelectedCategory('all');
+            setShuffledOrder(null);
+            setIndex(0);
+            setFlipped(false);
+          }}
+        >
+          Wszystkie ({cards.length})
+        </button>
+        {categoryEntries.map(([cat, count]) => (
+          <button
+            key={cat}
+            type="button"
+            className={`fc-cat-pill ${selectedCategory === cat ? 'active' : ''}`}
+            onClick={() => {
+              setSelectedCategory(cat);
+              setShuffledOrder(null);
+              setIndex(0);
+              setFlipped(false);
+            }}
+          >
+            {cat} ({count})
+          </button>
+        ))}
+      </div>
+    ) : null;
 
   if (visibleCards.length === 0) {
     const isEmptyFavorites = filterFavoritesOnly && !filterReviewOnly;
@@ -304,6 +352,15 @@ export function FlashcardsView({
               onClick={() => setFilterReviewOnly(false)}
             >
               Pokaż wszystkie fiszki
+            </button>
+          )}
+          {selectedCategory !== 'all' && (
+            <button
+              type="button"
+              className="secondary-btn"
+              onClick={() => setSelectedCategory('all')}
+            >
+              Wszystkie kategorie
             </button>
           )}
         </div>
@@ -381,6 +438,7 @@ export function FlashcardsView({
       <div className="fc-toolbar">
         <div className="fc-counter">
           Fiszka {safeIndex + 1} / {visibleCards.length}
+          <span className="fc-counter-known"> • Umiem: {knownCountInDeck}/{cards.length}</span>
         </div>
         <div className="fc-filter-group">
           {!isReviewPool && (
@@ -428,6 +486,8 @@ export function FlashcardsView({
           </button>
         </div>
       </div>
+
+      {renderCategoryBar()}
 
       <div
         className="fc-stage"

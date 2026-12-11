@@ -9,6 +9,7 @@ const { ANGIELSKI_DJ_DIAGRAMS } = await loadComponent('/src/data/angielski-dj/di
 const { NotesView } = await loadComponent('/src/components/NotesView.jsx');
 const { FlashcardsView } = await loadComponent('/src/components/FlashcardsView.jsx');
 const { DepartmentExamView } = await loadComponent('/src/components/DepartmentExamView.jsx');
+const { MathText } = await loadComponent('/src/components/MathText.jsx');
 const { parseCourseHashRoute, getCourseShareUrl, getSubjectForCourse } = await loadComponent(
   '/src/data/coursesCatalog.js'
 );
@@ -25,6 +26,7 @@ function validateDjTrack({
   quizPrefix,
   taskPrefix,
   examTaskPrefix,
+  minFlashcards = 30,
   minExamTasks = 5,
 }) {
   assert.equal(levels.length, expectedCount);
@@ -34,14 +36,20 @@ function validateDjTrack({
   const quizIds = new Set();
   const taskIds = new Set();
   const examItemIds = new Set();
+  const examMcqDist = [0, 0, 0, 0];
+  let totalFlashcards = 0;
 
   levels.forEach((dept, idx) => {
     assert.equal(dept.id, `${idPrefix}-${String(idx + 1).padStart(2, '0')}`);
     assert.equal(dept.displayNum, idx + 1);
     assert.ok(dept.title && dept.subtitle && dept.duration && dept.xp > 0);
     assert.ok(Array.isArray(dept.notes) && dept.notes.length >= 3, `${dept.id} should have >=3 note sections`);
-    assert.ok(Array.isArray(dept.flashcards) && dept.flashcards.length >= 12, `${dept.id} should have >=12 flashcards`);
-    assert.ok(Array.isArray(dept.quiz) && dept.quiz.length >= 8, `${dept.id} should have >=8 quiz questions`);
+    assert.ok(
+      Array.isArray(dept.flashcards) && dept.flashcards.length >= minFlashcards,
+      `${dept.id} should have >=${minFlashcards} flashcards (got ${dept.flashcards?.length})`
+    );
+    totalFlashcards += dept.flashcards.length;
+    assert.ok(Array.isArray(dept.quiz) && dept.quiz.length === 8, `${dept.id} should have 8 quiz questions`);
     assert.ok(Array.isArray(dept.examTasks) && dept.examTasks.length >= 3, `${dept.id} should have >=3 CKE tasks`);
 
     const serialized = JSON.stringify(dept);
@@ -63,22 +71,31 @@ function validateDjTrack({
       }
     }
 
+    const categories = new Set();
     for (const card of dept.flashcards) {
       assert.ok(card.id.startsWith(cardPrefix), `Card id ${card.id} must start with ${cardPrefix}`);
       assert.ok(!cardIds.has(card.id), `Duplicate card id: ${card.id}`);
       cardIds.add(card.id);
       assert.ok(card.front && card.back, `Card ${card.id} missing front/back`);
+      assert.ok(card.category, `Card ${card.id} missing category`);
+      categories.add(card.category);
       assert.ok(card.speak && typeof card.speak === 'string', `Card ${card.id} missing speak field`);
+      assert.ok(!/[*_~`]/.test(card.speak), `Card ${card.id} speak has markdown: ${card.speak}`);
+      assert.ok(!/[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/.test(card.speak), `Card ${card.id} speak has Polish chars: ${card.speak}`);
     }
+    assert.ok(categories.size >= 2 && categories.size <= 6, `${dept.id} categories should be 2..6 (got ${categories.size})`);
 
+    const quizDist = [0, 0, 0, 0];
     for (const q of dept.quiz) {
       assert.ok(q.id.startsWith(quizPrefix), `Quiz id ${q.id} must start with ${quizPrefix}`);
       assert.ok(!quizIds.has(q.id), `Duplicate quiz id: ${q.id}`);
       quizIds.add(q.id);
       assert.equal(q.options.length, 4, `Quiz ${q.id} must have 4 options`);
       assert.ok(q.correct >= 0 && q.correct <= 3, `Quiz ${q.id} invalid correct index`);
+      quizDist[q.correct] += 1;
       assert.ok(q.explanation, `Quiz ${q.id} missing explanation`);
     }
+    assert.deepEqual(quizDist, [2, 2, 2, 2], `${dept.id} quiz must balance A/B/C/D as [2,2,2,2]`);
 
     for (const t of dept.examTasks) {
       assert.ok(t.id.startsWith(taskPrefix), `Task id ${t.id} must start with ${taskPrefix}`);
@@ -101,12 +118,17 @@ function validateDjTrack({
         ex.expectedText !== undefined || (Array.isArray(ex.options) && ex.options.length === 4),
         `Exam task ${ex.id} must have expectedText or 4 MCQ options`
       );
+      if (Array.isArray(ex.options)) {
+        examMcqDist[ex.correct] += 1;
+      }
     }
   });
+
+  return { totalFlashcards, examMcqDist };
 }
 
-test('Angielski DJ (Matura Dwujęzyczna Maj 2027): validates all 26 departments, prefixes, 7 SVG diagrams & speak fields', () => {
-  validateDjTrack({
+test('Angielski DJ (Matura Dwujęzyczna Maj 2027): validates all 26 departments, 1000+ flashcards, balanced A/B/C/D, SVGs & speak fields', () => {
+  const v = validateDjTrack({
     levels: ANG_DJ_VOCAB_LEVELS,
     expectedCount: 10,
     idPrefix: 'djv',
@@ -115,9 +137,10 @@ test('Angielski DJ (Matura Dwujęzyczna Maj 2027): validates all 26 departments,
     quizPrefix: 'djvq',
     taskPrefix: 'cke-djv-',
     examTaskPrefix: 'ex-djv-',
+    minFlashcards: 45,
   });
 
-  validateDjTrack({
+  const g = validateDjTrack({
     levels: ANG_DJ_GRAM_LEVELS,
     expectedCount: 8,
     idPrefix: 'djg',
@@ -126,9 +149,10 @@ test('Angielski DJ (Matura Dwujęzyczna Maj 2027): validates all 26 departments,
     quizPrefix: 'djgq',
     taskPrefix: 'cke-djg-',
     examTaskPrefix: 'ex-djg-',
+    minFlashcards: 30,
   });
 
-  validateDjTrack({
+  const a = validateDjTrack({
     levels: ANG_DJ_ARKUSZ_LEVELS,
     expectedCount: 8,
     idPrefix: 'dja',
@@ -137,7 +161,18 @@ test('Angielski DJ (Matura Dwujęzyczna Maj 2027): validates all 26 departments,
     quizPrefix: 'djaq',
     taskPrefix: 'cke-dja-',
     examTaskPrefix: 'ex-dja-',
+    minFlashcards: 30,
   });
+
+  const totalFc = v.totalFlashcards + g.totalFlashcards + a.totalFlashcards;
+  assert.ok(totalFc >= 950, `Expected >=950 DJ flashcards total, got ${totalFc}`);
+
+  const totalExamMcq = [0, 1, 2, 3].map((i) => v.examMcqDist[i] + g.examMcqDist[i] + a.examMcqDist[i]);
+  const sumMcq = totalExamMcq.reduce((s, n) => s + n, 0);
+  for (let i = 0; i < 4; i++) {
+    const share = totalExamMcq[i] / sumMcq;
+    assert.ok(share >= 0.15 && share <= 0.35, `Exam MCQ option ${i} share ${share.toFixed(2)} out of [0.15, 0.35]`);
+  }
 
   assert.equal(ANG_DJ_ARKUSZ_LEVELS[7].exam.tasks.length, 12);
   assert.equal(Object.keys(ANGIELSKI_DJ_DIAGRAMS).length, 7);
@@ -193,17 +228,38 @@ test('Angielski DJ is completely separate from PR subject and resolves dedicated
   }
 });
 
-test('Angielski DJ SSR views: FlashcardsView Wymowa, NotesView SVG + CKE tasks, DepartmentExamView 30-min final', () => {
+test('Angielski DJ SSR views: FlashcardsView category bar & Wymowa, MathText strike/italic, NotesView SVG + CKE tasks, DepartmentExamView 30-min final', () => {
   const fcHtml = renderToStaticMarkup(
     React.createElement(FlashcardsView, {
       cards: ANG_DJ_VOCAB_LEVELS[0].flashcards,
-      cardStatus: {},
+      cardStatus: { 'djvf1-1': 'known', 'djvf1-2': 'known' },
       onSetCardStatus: () => {},
       onResetCards: () => {},
     })
   );
   assert.ok(fcHtml.includes('fc-speak-btn'));
   assert.ok(fcHtml.includes('Wymowa'));
+  assert.ok(fcHtml.includes('fc-category-bar'), 'Large DJ decks should render category filter pills');
+  assert.ok(fcHtml.includes('Umiem: 2/'), 'FlashcardsView should show mastered cards counter');
+
+  const mathHtml = renderToStaticMarkup(
+    React.createElement(MathText, {
+      text: '~~kids / teens~~ → **adolescents** (*according to* other sources) oraz 5 * 2 = 10',
+    })
+  );
+  assert.ok(
+    mathHtml.includes('<del class="math-strike"><span>kids / teens</span></del>'),
+    'MathText should render ~~del~~'
+  );
+  assert.ok(
+    mathHtml.includes('<strong><span>adolescents</span></strong>'),
+    'MathText should render **bold**'
+  );
+  assert.ok(
+    mathHtml.includes('<em><span>according to</span></em>'),
+    'MathText should render *italic*'
+  );
+  assert.ok(!mathHtml.includes('<em><span> 2'), 'MathText must not turn 5 * 2 into <em>');
 
   const gramHtml = renderToStaticMarkup(
     React.createElement(NotesView, {
