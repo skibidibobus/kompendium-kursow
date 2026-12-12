@@ -313,4 +313,24 @@ test('OWoW 50-Test Bank (1000 unique mixed ABCD questions) & OwowTestBankView SS
   assert.ok(bankHtml.includes('18/20 pkt'), 'Should show saved best score');
   assert.ok(bankHtml.includes('Powtórka błędnych'), 'Should show mistakes review CTA');
   assert.ok(bankHtml.includes('Powtórka ulubionych'), 'Should show favorites review CTA');
+
+  const seqExamHtml = renderToStaticMarkup(
+    React.createElement(OwowTestBankView, {
+      tests: OWOW_TEST_BANK,
+      examScores: {},
+      cardStatus: {},
+      favoriteCards: {},
+      onSaveExamScore: () => {},
+      onSetCardStatus: () => {},
+      onToggleFavoriteCard: () => {},
+      initialMode: 'exam',
+      initialTestId: 'owow-bank-01',
+      initialStarted: true,
+    })
+  );
+  assert.ok(seqExamHtml.includes('owow-exam-sidebar'), 'Sequential exam must render side progress panel');
+  assert.ok(seqExamHtml.includes('Wypełniono'), 'Sidebar must display filled progress count');
+  assert.ok(seqExamHtml.includes('exam-mcq-opt') && !seqExamHtml.includes('quiz-option'), 'Must use styled exam-mcq-opt buttons');
+  assert.ok(seqExamHtml.includes('Pytanie 1 / 20') && !seqExamHtml.includes('Pytanie 2 / 20'), 'Must render strictly one question at a time');
+  assert.ok(!seqExamHtml.includes('Poprzednie pytanie'), 'Sequential Stage 1 mode must not expose a back button');
 });

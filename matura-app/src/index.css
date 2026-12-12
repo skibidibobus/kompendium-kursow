@@ -1019,11 +1019,23 @@ button {
 
 .quiz-explain {
   margin-top: 12px;
-  padding: 10px 12px;
+  padding: 12px 14px;
   border-radius: 10px;
+  border: 1px solid var(--border);
   background: var(--bg-elevated);
-  font-size: 0.85rem;
-  color: var(--text-muted);
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.quiz-explain.ok {
+  border-color: rgba(16, 185, 129, 0.5);
+  background: rgba(16, 185, 129, 0.1);
+}
+
+.quiz-explain.bad {
+  border-color: rgba(239, 68, 68, 0.5);
+  background: rgba(239, 68, 68, 0.1);
 }
 
 .primary-btn {
@@ -1390,6 +1402,159 @@ button {
 .owow-status-pill.review {
   background: var(--danger-soft);
   color: var(--danger);
+}
+
+.owow-exam-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 18px;
+  align-items: start;
+}
+
+.owow-exam-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.owow-exam-sidebar {
+  position: sticky;
+  top: 18px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: var(--shadow);
+}
+
+.owow-sidebar-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.owow-sidebar-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.owow-sidebar-count {
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.owow-sidebar-progress-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--bg-elevated, rgba(148, 163, 184, 0.16));
+  overflow: hidden;
+}
+
+.owow-sidebar-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: width 0.2s ease;
+}
+
+.owow-sidebar-stats {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.owow-q-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.owow-q-chip {
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated, rgba(148, 163, 184, 0.08));
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.owow-q-chip.current {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+  color: var(--text);
+}
+
+.owow-q-chip.answered {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.owow-q-chip.skipped {
+  background: rgba(148, 163, 184, 0.12);
+  color: var(--text-muted);
+  opacity: 0.7;
+}
+
+.owow-q-chip.correct {
+  background: rgba(34, 197, 94, 0.16);
+  border-color: rgba(34, 197, 94, 0.65);
+  color: #22c55e;
+}
+
+.owow-q-chip.wrong {
+  background: rgba(239, 68, 68, 0.16);
+  border-color: rgba(239, 68, 68, 0.65);
+  color: #ef4444;
+}
+
+button.owow-q-chip {
+  cursor: pointer;
+}
+
+button.owow-q-chip:hover {
+  border-color: var(--accent);
+}
+
+.owow-sidebar-note {
+  font-size: 0.76rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+
+@media (max-width: 900px) {
+  .owow-exam-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .owow-exam-sidebar {
+    position: static;
+    order: -1;
+  }
+  .owow-q-grid {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+  }
 }
 
 .fc-category-badge {
