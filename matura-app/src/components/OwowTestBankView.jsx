@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowLeft,
   ArrowRight,
   BookOpen,
@@ -26,6 +27,40 @@ function formatTimer(sec) {
   return `${mm}:${ss}`;
 }
 
+function normalizeCorrect(correct) {
+  if (Array.isArray(correct)) {
+    return [...new Set(correct.map(Number))].sort((a, b) => a - b);
+  }
+  return typeof correct === 'number' ? [correct] : [];
+}
+
+function normalizeSelected(val) {
+  if (Array.isArray(val)) {
+    return [...new Set(val.map(Number))].sort((a, b) => a - b);
+  }
+  if (val !== undefined && val !== null && val !== '') {
+    return [Number(val)];
+  }
+  return [];
+}
+
+function arraysEqual(a, b) {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) {
+    if (a[i] !== b[i]) return false;
+  }
+  return true;
+}
+
+function shuffledIndices(len) {
+  const arr = Array.from({ length: len }, (_, i) => i);
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
 export function OwowTestBankView({
   tests: testsProp = null,
   examScores = {},
@@ -48,22 +83,26 @@ export function OwowTestBankView({
   const [drillScope, setDrillScope] = useState('test'); // 'test' | 'review' | 'favorites'
   const [drillTitle, setDrillTitle] = useState('');
 
-  // Flashcards ABCD mode state
+  // Flashcards ABCD (multi-select) mode state
   const [deckIds, setDeckIds] = useState([]);
   const [cardIdx, setCardIdx] = useState(0);
-  const [pickedOpt, setPickedOpt] = useState(null);
+  const [pickedOpts, setPickedOpts] = useState([]);
+  const [fcChecked, setFcChecked] = useState(false);
   const [swipeDir, setSwipeDir] = useState(null); // 'known' | 'review' | null
   const [entering, setEntering] = useState(false);
   const swipeTimerRef = useRef(null);
   const enterTimerRef = useRef(null);
 
-  // Timed Exam mode state (sequential 1 question at a time, no backtracking)
+  // Timed Exam mode state (Stage 1 EGZAMINATOR: sequential, multi-select, shuffled, no backtracking)
   const [examStarted, setExamStarted] = useState(initialStarted);
   const [examSeqIdx, setExamSeqIdx] = useState(0);
-  const [examAnswers, setExamAnswers] = useState({});
+  const [examAnswers, setExamAnswers] = useState({}); // { [q.id]: number[] (orig option indices) }
   const [examSubmitted, setExamSubmitted] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(EXAM_LIMIT_SEC);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [examQOrder, setExamQOrder] = useState([]); // permutation of 0..19
+  const [examOptOrders, setExamOptOrders] = useState({}); // { [q.id]: permutation of 0..3 }
+  const [tabLeaveCount, setTabLeaveCount] = useState(0);
 
   useEffect(() => {
     if (testsProp) {
@@ -107,6 +146,23 @@ export function OwowTestBankView({
     () => tests.find((t) => t.id === activeTestId) || null,
     [tests, activeTestId]
   );
+
+  const orderedExamQuestions = useMemo(() => {
+    if (!activeTest) return [];
+    const qs = activeTest.questions || [];
+    if (examQOrder.length === qs.length) {
+      return examQOrder.map((origIdx) => qs[origIdx]).filter(Boolean);
+    }
+    return qs;
+  }, [activeTest, examQOrder]);
+
+  const getExamOptOrder = (q) => {
+    const stored = examOptOrders[q.id];
+    if (Array.isArray(stored) && stored.length === (q.options?.length || 0)) {
+      return stored;
+    }
+    return (q.options || []).map((_, idx) => idx);
+  };
 
   const stats = useMemo(() => {
     let passedTests = 0;
@@ -152,6 +208,20 @@ export function OwowTestBankView({
     return () => clearInterval(timer);
   }, [mode, examStarted, examSubmitted]);
 
+  // Tab-switch monitor (§ 4 Regulaminu OWoW)
+  useEffect(() => {
+    if (mode !== 'exam' || !examStarted || examSubmitted || typeof document === 'undefined') {
+      return undefined;
+    }
+    const onVisibility = () => {
+      if (document.hidden) {
+        setTabLeaveCount((c) => c + 1);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, [mode, examStarted, examSubmitted]);
+
   // Auto-submit when time hits 0
   useEffect(() => {
     if (mode === 'exam' && examStarted && !examSubmitted && secondsLeft === 0 && activeTest) {
@@ -166,7 +236,8 @@ export function OwowTestBankView({
     setDrillTitle(`${testObj.title} — Fiszki ABCD`);
     setDeckIds(testObj.questions.map((q) => q.id));
     setCardIdx(0);
-    setPickedOpt(null);
+    setPickedOpts([]);
+    setFcChecked(false);
     setSwipeDir(null);
     setMode('flashcards');
   };
@@ -186,21 +257,52 @@ export function OwowTestBankView({
     );
     setDeckIds(matching.map((q) => q.id));
     setCardIdx(0);
-    setPickedOpt(null);
+    setPickedOpts([]);
+    setFcChecked(false);
     setSwipeDir(null);
     setMode('flashcards');
   };
 
-  const openExamForTest = (testObj) => {
+  const prepareShuffledExam = (testObj) => {
+    const qs = testObj?.questions || [];
+    setExamQOrder(shuffledIndices(qs.length));
+    const optMap = {};
+    for (const q of qs) {
+      optMap[q.id] = shuffledIndices((q.options || []).length);
+    }
+    setExamOptOrders(optMap);
+  };
+
+  const openExamForTest = (testObj, autoStart = false) => {
     clearTimeout(swipeTimerRef.current);
     setActiveTestId(testObj.id);
-    setExamStarted(false);
     setExamSeqIdx(0);
     setExamAnswers({});
     setExamSubmitted(false);
     setSecondsLeft(EXAM_LIMIT_SEC);
     setElapsedSeconds(0);
+    setTabLeaveCount(0);
+    if (autoStart) {
+      prepareShuffledExam(testObj);
+      setExamStarted(true);
+    } else {
+      setExamQOrder([]);
+      setExamOptOrders({});
+      setExamStarted(false);
+    }
     setMode('exam');
+  };
+
+  const startActiveExam = () => {
+    if (!activeTest) return;
+    prepareShuffledExam(activeTest);
+    setExamSeqIdx(0);
+    setExamAnswers({});
+    setExamSubmitted(false);
+    setSecondsLeft(EXAM_LIMIT_SEC);
+    setElapsedSeconds(0);
+    setTabLeaveCount(0);
+    setExamStarted(true);
   };
 
   const backToList = () => {
@@ -223,10 +325,20 @@ export function OwowTestBankView({
     enterTimerRef.current = setTimeout(() => setEntering(false), 220);
   };
 
-  const handlePickFlashcardOption = (optIdx) => {
-    if (!currentQ || pickedOpt !== null || swipeDir) return;
-    setPickedOpt(optIdx);
-    const isRight = optIdx === currentQ.correct;
+  const toggleFlashcardOption = (optIdx) => {
+    if (!currentQ || fcChecked || swipeDir) return;
+    setPickedOpts((prev) =>
+      prev.includes(optIdx)
+        ? prev.filter((x) => x !== optIdx)
+        : [...prev, optIdx].sort((a, b) => a - b)
+    );
+  };
+
+  const checkFlashcardAnswer = () => {
+    if (!currentQ || fcChecked || swipeDir || pickedOpts.length === 0) return;
+    setFcChecked(true);
+    const corrArr = normalizeCorrect(currentQ.correct);
+    const isRight = arraysEqual(normalizeSelected(pickedOpts), corrArr);
     if (onSetCardStatus) {
       onSetCardStatus(currentQ.id, isRight ? 'known' : 'review');
     }
@@ -241,7 +353,8 @@ export function OwowTestBankView({
     clearTimeout(swipeTimerRef.current);
     swipeTimerRef.current = setTimeout(() => {
       setSwipeDir(null);
-      setPickedOpt(null);
+      setPickedOpts([]);
+      setFcChecked(false);
       if (safeIdx < deckQuestions.length - 1) {
         setCardIdx((i) => Math.min(i + 1, deckQuestions.length - 1));
       }
@@ -257,26 +370,43 @@ export function OwowTestBankView({
     }
     setDeckIds(next);
     setCardIdx(0);
-    setPickedOpt(null);
+    setPickedOpts([]);
+    setFcChecked(false);
     setSwipeDir(null);
     triggerEnter();
   };
 
-  // Keyboard shortcuts in flashcards ABCD mode
+  const toggleExamOption = (qId, origOptIdx) => {
+    if (examSubmitted) return;
+    setExamAnswers((prev) => {
+      const cur = normalizeSelected(prev[qId]);
+      const next = cur.includes(origOptIdx)
+        ? cur.filter((x) => x !== origOptIdx)
+        : [...cur, origOptIdx].sort((a, b) => a - b);
+      return { ...prev, [qId]: next };
+    });
+  };
+
+  // Keyboard shortcuts in flashcards ABCD multi-select mode
   useEffect(() => {
     if (mode !== 'flashcards' || !currentQ) return undefined;
     const onKeyDown = (e) => {
       if (e.target?.tagName === 'INPUT' || e.target?.tagName === 'TEXTAREA') return;
       const key = e.key.toLowerCase();
-      if (pickedOpt === null) {
-        if (key === 'a' || key === '1') handlePickFlashcardOption(0);
-        else if (key === 'b' || key === '2') handlePickFlashcardOption(1);
-        else if (key === 'c' || key === '3') handlePickFlashcardOption(2);
-        else if (key === 'd' || key === '4') handlePickFlashcardOption(3);
+      if (!fcChecked) {
+        if (key === 'a' || key === '1') toggleFlashcardOption(0);
+        else if (key === 'b' || key === '2') toggleFlashcardOption(1);
+        else if (key === 'c' || key === '3') toggleFlashcardOption(2);
+        else if (key === 'd' || key === '4') toggleFlashcardOption(3);
+        else if ((e.code === 'Space' || e.key === 'Enter') && pickedOpts.length > 0) {
+          e.preventDefault();
+          checkFlashcardAnswer();
+        }
       } else {
+        const isExact = arraysEqual(normalizeSelected(pickedOpts), normalizeCorrect(currentQ.correct));
         if (e.code === 'Space' || e.key === 'Enter') {
           e.preventDefault();
-          advanceWithSwipe(pickedOpt === currentQ.correct ? 'known' : 'review');
+          advanceWithSwipe(isExact ? 'known' : 'review');
         } else if (key === '1') {
           advanceWithSwipe('review');
         } else if (key === '2') {
@@ -285,11 +415,13 @@ export function OwowTestBankView({
       }
       if (e.key === 'ArrowRight' && safeIdx < deckQuestions.length - 1 && !swipeDir) {
         setCardIdx((i) => i + 1);
-        setPickedOpt(null);
+        setPickedOpts([]);
+        setFcChecked(false);
         triggerEnter();
       } else if (e.key === 'ArrowLeft' && safeIdx > 0 && !swipeDir) {
         setCardIdx((i) => i - 1);
-        setPickedOpt(null);
+        setPickedOpts([]);
+        setFcChecked(false);
         triggerEnter();
       } else if (key === 'g' && onToggleFavoriteCard) {
         onToggleFavoriteCard(currentQ.id);
@@ -299,34 +431,39 @@ export function OwowTestBankView({
     return () => window.removeEventListener('keydown', onKeyDown);
   });
 
-  // Keyboard shortcuts in sequential Exam mode (A-D / 1-4 selects option)
+  // Keyboard shortcuts in sequential Exam mode (A-D / 1-4 toggles checkbox)
   useEffect(() => {
     if (mode !== 'exam' || !examStarted || examSubmitted || !activeTest) return undefined;
-    const currentExamQ = activeTest.questions?.[examSeqIdx];
+    const currentExamQ = orderedExamQuestions[examSeqIdx];
     if (!currentExamQ) return undefined;
+    const optOrder = getExamOptOrder(currentExamQ);
     const onKeyDown = (e) => {
       if (e.target?.tagName === 'INPUT' || e.target?.tagName === 'TEXTAREA') return;
       const key = e.key.toLowerCase();
-      if (key === 'a' || key === '1') {
-        setExamAnswers((prev) => ({ ...prev, [currentExamQ.id]: 0 }));
-      } else if (key === 'b' || key === '2') {
-        setExamAnswers((prev) => ({ ...prev, [currentExamQ.id]: 1 }));
-      } else if (key === 'c' || key === '3') {
-        setExamAnswers((prev) => ({ ...prev, [currentExamQ.id]: 2 }));
-      } else if (key === 'd' || key === '4') {
-        setExamAnswers((prev) => ({ ...prev, [currentExamQ.id]: 3 }));
+      let dispIdx = -1;
+      if (key === 'a' || key === '1') dispIdx = 0;
+      else if (key === 'b' || key === '2') dispIdx = 1;
+      else if (key === 'c' || key === '3') dispIdx = 2;
+      else if (key === 'd' || key === '4') dispIdx = 3;
+      if (dispIdx >= 0 && dispIdx < optOrder.length) {
+        toggleExamOption(currentExamQ.id, optOrder[dispIdx]);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [mode, examStarted, examSubmitted, activeTest, examSeqIdx]);
+  }, [mode, examStarted, examSubmitted, activeTest, orderedExamQuestions, examSeqIdx, examOptOrders]);
+
+  const isQuestionCorrect = (q) => {
+    const pickedArr = normalizeSelected(examAnswers[q.id]);
+    const corrArr = normalizeCorrect(q.correct);
+    return pickedArr.length > 0 && arraysEqual(pickedArr, corrArr);
+  };
 
   const submitExam = () => {
     if (!activeTest || examSubmitted) return;
     let earned = 0;
     for (const q of activeTest.questions) {
-      const picked = examAnswers[q.id];
-      const ok = picked !== undefined && Number(picked) === q.correct;
+      const ok = isQuestionCorrect(q);
       if (ok) earned += 1;
       if (onSetCardStatus) {
         onSetCardStatus(q.id, ok ? 'known' : 'review');
@@ -352,13 +489,13 @@ export function OwowTestBankView({
       <div className="note-section" style={{ textAlign: 'center', padding: 48 }}>
         <Layers size={30} style={{ color: 'var(--accent)', marginBottom: 10 }} />
         <p style={{ color: 'var(--text-muted)', margin: 0 }}>
-          Ładowanie bazy 50 testów (1000 pytań ABCD)...
+          Ładowanie bazy 50 testów (1000 pytań wielokrotnego wyboru)...
         </p>
       </div>
     );
   }
 
-  // ==================== MODE 2: INTERACTIVE ABCD FLASHCARDS ====================
+  // ==================== MODE 2: INTERACTIVE MULTI-SELECT FLASHCARDS ====================
   if (mode === 'flashcards') {
     if (deckQuestions.length === 0) {
       return (
@@ -384,8 +521,10 @@ export function OwowTestBankView({
 
     const isFav = !!favoriteCards[currentQ.id];
     const currentStatus = cardStatus[currentQ.id];
-    const answered = pickedOpt !== null;
-    const isCorrect = answered && pickedOpt === currentQ.correct;
+    const corrArr = normalizeCorrect(currentQ.correct);
+    const pickedNorm = normalizeSelected(pickedOpts);
+    const isCorrect = fcChecked && arraysEqual(pickedNorm, corrArr);
+    const corrLetters = corrArr.map((i) => String.fromCharCode(65 + i)).join(', ');
     const shellClass = [
       'fc-card-shell owow-bank-card-shell',
       swipeDir === 'known' ? 'swiping-known' : '',
@@ -470,9 +609,7 @@ export function OwowTestBankView({
                       </button>
                     )}
                     {currentStatus && (
-                      <span
-                        className={`owow-status-pill ${currentStatus}`}
-                      >
+                      <span className={`owow-status-pill ${currentStatus}`}>
                         {currentStatus === 'known' ? 'Umiem' : 'Do powtórki'}
                       </span>
                     )}
@@ -483,47 +620,69 @@ export function OwowTestBankView({
                   <MathText text={currentQ.q} />
                 </h3>
 
-                <div className="exam-mcq-options" role="radiogroup">
+                <div
+                  className="exam-mcq-options"
+                  role="group"
+                  aria-label="Odpowiedzi wielokrotnego wyboru"
+                >
                   {currentQ.options.map((opt, idx) => {
                     const letter = String.fromCharCode(65 + idx);
-                    const isThisPicked = pickedOpt === idx;
-                    const isThisCorrect = answered && idx === currentQ.correct;
-                    const isThisWrong = answered && isThisPicked && idx !== currentQ.correct;
+                    const isPicked = pickedNorm.includes(idx);
+                    const isTrue = corrArr.includes(idx);
+                    const isOptCorrect = fcChecked && isTrue && isPicked;
+                    const isOptMissed = fcChecked && isTrue && !isPicked;
+                    const isOptWrong = fcChecked && !isTrue && isPicked;
                     return (
                       <button
                         key={idx}
                         type="button"
-                        disabled={answered}
-                        className={`exam-mcq-opt ${isThisCorrect ? 'correct' : ''} ${
-                          isThisWrong ? 'wrong' : ''
-                        } ${isThisPicked && !answered ? 'selected' : ''}`}
-                        onClick={() => handlePickFlashcardOption(idx)}
+                        disabled={fcChecked}
+                        aria-pressed={isPicked}
+                        className={`exam-mcq-opt ${isPicked && !fcChecked ? 'selected' : ''} ${
+                          isOptCorrect ? 'correct' : ''
+                        } ${isOptMissed ? 'missed' : ''} ${isOptWrong ? 'wrong' : ''}`}
+                        onClick={() => toggleFlashcardOption(idx)}
                       >
+                        <span className="exam-mcq-check" aria-hidden="true">
+                          {isPicked ? '✓' : isOptMissed ? '!' : ''}
+                        </span>
                         <span className="exam-mcq-letter">{letter}</span>
                         <span style={{ flex: 1, textAlign: 'left' }}>
                           <MathText text={opt} />
                         </span>
-                        {isThisCorrect && <CheckCircle2 size={17} />}
-                        {isThisWrong && <XCircle size={17} />}
+                        {isOptCorrect && <span className="exam-mcq-tag ok">Poprawna ✓</span>}
+                        {isOptMissed && <span className="exam-mcq-tag missed">Pominięta poprawna</span>}
+                        {isOptWrong && <span className="exam-mcq-tag wrong">Błędna ✗</span>}
                       </button>
                     );
                   })}
                 </div>
 
-                {answered ? (
+                {!fcChecked ? (
+                  <div className="footer-actions" style={{ marginTop: 16 }}>
+                    <span className="fc-hint" style={{ margin: 0 }}>
+                      Wielokrotny wybór (1 lub więcej poprawnych) • Zaznaczono: {pickedNorm.length} (A–D / 1–4, Spacja = sprawdź)
+                    </span>
+                    <button
+                      type="button"
+                      className="primary-btn"
+                      disabled={pickedNorm.length === 0}
+                      style={pickedNorm.length === 0 ? { opacity: 0.45, cursor: 'not-allowed' } : undefined}
+                      onClick={checkFlashcardAnswer}
+                    >
+                      Sprawdź odpowiedź
+                    </button>
+                  </div>
+                ) : (
                   <div className={`quiz-explain ${isCorrect ? 'ok' : 'bad'}`} style={{ marginTop: 16 }}>
                     <strong>
                       {isCorrect
-                        ? '✓ Świetnie! Poprawna odpowiedź.'
-                        : `✗ Błędna odpowiedź — poprawna to ${String.fromCharCode(65 + currentQ.correct)}.`}
+                        ? `✓ Świetnie! +1 pkt (dokładny komplet: ${corrLetters}).`
+                        : `✗ 0 pkt (brak punktacji częściowej) — ${corrArr.length > 1 ? 'poprawne odpowiedzi to' : 'poprawna odpowiedź to'} ${corrLetters}.`}
                     </strong>
                     <p style={{ margin: '6px 0 0' }}>
                       <MathText text={currentQ.explanation} />
                     </p>
-                  </div>
-                ) : (
-                  <div className="fc-hint" style={{ marginTop: 14, textAlign: 'center' }}>
-                    Wybierz odpowiedź A, B, C lub D (skróty: A–D lub 1–4, [G] = Ulubiona)
                   </div>
                 )}
               </div>
@@ -537,7 +696,8 @@ export function OwowTestBankView({
               disabled={safeIdx === 0 || !!swipeDir}
               onClick={() => {
                 setCardIdx((i) => Math.max(0, i - 1));
-                setPickedOpt(null);
+                setPickedOpts([]);
+                setFcChecked(false);
                 triggerEnter();
               }}
               aria-label="Poprzednie pytanie"
@@ -571,7 +731,8 @@ export function OwowTestBankView({
               disabled={safeIdx >= deckQuestions.length - 1 || !!swipeDir}
               onClick={() => {
                 setCardIdx((i) => Math.min(deckQuestions.length - 1, i + 1));
-                setPickedOpt(null);
+                setPickedOpts([]);
+                setFcChecked(false);
                 triggerEnter();
               }}
               aria-label="Następne pytanie"
@@ -617,7 +778,8 @@ export function OwowTestBankView({
                   className={cls}
                   onClick={() => {
                     setCardIdx(idx);
-                    setPickedOpt(null);
+                    setPickedOpts([]);
+                    setFcChecked(false);
                     triggerEnter();
                   }}
                   title={`Pytanie ${idx + 1}`}
@@ -637,11 +799,11 @@ export function OwowTestBankView({
     );
   }
 
-  // ==================== MODE 3: TIMED 20-MINUTE EXAM (SEQUENTIAL STAGE 1) ====================
+  // ==================== MODE 3: TIMED 20-MINUTE STAGE 1 EGZAMINATOR SIMULATION ====================
   if (mode === 'exam' && activeTest) {
-    const totalQuestionsInTest = activeTest.questions.length;
-    const answeredCount = activeTest.questions.filter(
-      (q) => examAnswers[q.id] !== undefined
+    const totalQuestionsInTest = orderedExamQuestions.length;
+    const answeredCount = orderedExamQuestions.filter(
+      (q) => normalizeSelected(examAnswers[q.id]).length > 0
     ).length;
     const savedBest = examScores[activeTest.id];
     const nextTest = tests.find((t) => t.number === activeTest.number + 1) || null;
@@ -656,16 +818,22 @@ export function OwowTestBankView({
               Wróć do 50 testów
             </button>
           </div>
-          <div className="exam-intro-badge">SYMULATOR I ETAPU OWoW • 20 PYTAŃ / 20 MIN</div>
+          <div className="exam-intro-badge">SYMULATOR I ETAPU OWoW • MODUŁ EGZAMINATOR • 20 MIN</div>
           <h2>{activeTest.title}</h2>
           <p>
-            Rozwiąż <strong>20 pomieszanych pytań ABCD</strong> obejmujących Regulamin OWoW,
-            Ustawę Prawo własności przemysłowej oraz Historię wynalazków B. Orłowskiego.
-            Test działa jak na prawdziwym I etapie (EGZAMINATOR):{' '}
-            <strong>wyświetla się jedno pytanie naraz, bez możliwości cofania się</strong> po
-            przejściu dalej. Błędne odpowiedzi trafią automatycznie do puli{' '}
-            <strong>Do powtórki</strong>.
+            Pełna symulacja eliminacji szkolnych (I stopnia) OWoW 2026/2027 na platformie PZSWiR:
+            <strong> 20 losowo ułożonych pytań wielokrotnego wyboru</strong> (Regulamin, PWP i B. Orłowski).
           </p>
+          <div className="callout callout-cobalt" style={{ marginBottom: 16, textAlign: 'left' }}>
+            <div className="callout-title">Zasady realnego I etapu OWoW (§ 4 ust. 1 Regulaminu)</div>
+            <ul style={{ margin: '6px 0 0', paddingLeft: 18, fontSize: '0.88rem', lineHeight: 1.5 }}>
+              <li><strong>Wielokrotny wybór (checkboxy ☐):</strong> w każdym pytaniu prawdziwa może być <strong>1, 2, 3 lub wszystkie 4 odpowiedzi</strong> — bez podpowiadania liczby.</li>
+              <li><strong>Punktacja 0 lub 1 pkt (bez punktacji częściowej):</strong> punkt otrzymujesz wyłącznie za dokładny komplet poprawnych opcji.</li>
+              <li><strong>Jedno pytanie naraz, brak możliwości cofania się:</strong> po zatwierdzeniu i przejściu dalej nie wrócisz do wcześniejszego pytania.</li>
+              <li><strong>Brak podpowiedzi i losowanie kolejności:</strong> w trakcie testu ukryte są nazwy działów; pytania i odpowiedzi A–D losują się przy każdym podejściu.</li>
+              <li><strong>Limit 20:00 i czas jako dogrywka (§ 4 ust. 1.6):</strong> przy równej liczbie punktów o awansie decyduje krótszy czas wypełnienia.</li>
+            </ul>
+          </div>
           {savedBest !== undefined && (
             <div className="callout callout-emerald" style={{ marginBottom: 16 }}>
               <div className="callout-title">Twój najlepszy wynik w tym teście</div>
@@ -678,13 +846,10 @@ export function OwowTestBankView({
             <button
               type="button"
               className="primary-btn"
-              onClick={() => {
-                setExamSeqIdx(0);
-                setExamStarted(true);
-              }}
+              onClick={startActiveExam}
             >
               <Play size={16} />
-              Rozpocznij test (20 min)
+              Rozpocznij symulację I etapu (20 min)
             </button>
             <button
               type="button"
@@ -700,21 +865,15 @@ export function OwowTestBankView({
     }
 
     const earned = examSubmitted
-      ? activeTest.questions.reduce(
-          (acc, q) =>
-            acc + (examAnswers[q.id] !== undefined && Number(examAnswers[q.id]) === q.correct ? 1 : 0),
-          0
-        )
+      ? orderedExamQuestions.reduce((acc, q) => acc + (isQuestionCorrect(q) ? 1 : 0), 0)
       : 0;
     const wrongInThisTest = examSubmitted
-      ? activeTest.questions.filter(
-          (q) => examAnswers[q.id] === undefined || Number(examAnswers[q.id]) !== q.correct
-        )
+      ? orderedExamQuestions.filter((q) => !isQuestionCorrect(q))
       : [];
 
     const visibleQuestions = examSubmitted
-      ? activeTest.questions.map((q, idx) => ({ q, idx }))
-      : [{ q: activeTest.questions[safeExamIdx], idx: safeExamIdx }].filter((item) => item.q);
+      ? orderedExamQuestions.map((q, idx) => ({ q, idx }))
+      : [{ q: orderedExamQuestions[safeExamIdx], idx: safeExamIdx }].filter((item) => item.q);
 
     return (
       <div className="owow-exam-layout">
@@ -731,7 +890,7 @@ export function OwowTestBankView({
               <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: 4 }}>
                 {examSubmitted
                   ? `Zakończono • Wypełniono ${answeredCount}/${totalQuestionsInTest} • Wynik: ${earned}/${totalQuestionsInTest} pkt`
-                  : `Pytanie ${safeExamIdx + 1} z ${totalQuestionsInTest} • Brak cofania do poprzednich pytań`}
+                  : `Pytanie ${safeExamIdx + 1} z ${totalQuestionsInTest} • Wielokrotny wybór (☐), brak cofania`}
               </div>
             </div>
             <div className={`exam-timer-pill ${secondsLeft < 180 && !examSubmitted ? 'urgent' : ''}`}>
@@ -742,14 +901,22 @@ export function OwowTestBankView({
             </div>
           </div>
 
+          {!examSubmitted && tabLeaveCount > 0 && (
+            <div className="owow-tab-warning" role="status">
+              <AlertTriangle size={15} style={{ display: 'inline', verticalAlign: '-2px', marginRight: 6 }} />
+              <strong>Wykryto opuszczenie karty testu ({tabLeaveCount}×).</strong> Na I etapie OWoW
+              (§ 4 Regulaminu) obowiązuje bezwzględny zakaz korzystania z materiałów pomocowych i innych kart.
+            </div>
+          )}
+
           {!examSubmitted && (
             <div className="callout callout-cobalt">
               <div className="callout-title">
-                Pytanie {safeExamIdx + 1} z {totalQuestionsInTest} • Symulacja I etapu (brak możliwości cofania się)
+                Pytanie {safeExamIdx + 1} z {totalQuestionsInTest} • Wielokrotny wybór (1 lub więcej poprawnych) • Brak powrotu
               </div>
               <p style={{ margin: 0 }}>
-                Wyświetlane jest jedno pytanie naraz. Po kliknięciu przycisku przejścia dalej nie
-                wrócisz już do poprzedniego pytania ani nie zmienisz odpowiedzi.
+                Zaznacz wszystkie poprawne odpowiedzi (0/1 pkt — brak punktacji częściowej). Po
+                kliknięciu przejścia dalej nie wrócisz do poprzedniego pytania.
               </p>
             </div>
           )}
@@ -759,14 +926,15 @@ export function OwowTestBankView({
               <div className="callout-title" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <Trophy size={16} />
                 Wynik: {earned}/20 pkt ({Math.round((earned / 20) * 100)}%) • Czas:{' '}
-                {formatTimer(elapsedSeconds)}
+                {formatTimer(elapsedSeconds)} ({Math.round(elapsedSeconds / Math.max(1, totalQuestionsInTest))} s/pyt.)
               </div>
               <p style={{ margin: '6px 0 12px' }}>
                 {earned >= 17
-                  ? 'Poziom awansu na II etap! Świetna znajomość materiału.'
+                  ? 'Poziom awansu na II etap! Świetna precyzja w pytaniach wielokrotnego wyboru.'
                   : earned >= PASS_THRESHOLD
-                    ? 'Test zaliczony (≥75%). Przejrzyj wyjaśnienia przy błędnych pytaniach.'
+                    ? 'Test zaliczony (≥75%). Przejrzyj poniżej pominięte lub błędnie zaznaczone odpowiedzi.'
                     : 'Błędne pytania zostały dodane do puli „Do powtórki” — przerób je jako Fiszki ABCD!'}
+                {tabLeaveCount > 0 && ` (Opuszczenia okna testu: ${tabLeaveCount}×).`}
               </p>
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                 {wrongInThisTest.length > 0 && (
@@ -778,7 +946,8 @@ export function OwowTestBankView({
                       setDrillTitle(`${activeTest.title} — Błędne (${wrongInThisTest.length})`);
                       setDeckIds(wrongInThisTest.map((q) => q.id));
                       setCardIdx(0);
-                      setPickedOpt(null);
+                      setPickedOpts([]);
+                      setFcChecked(false);
                       setMode('flashcards');
                     }}
                   >
@@ -789,13 +958,10 @@ export function OwowTestBankView({
                 <button
                   type="button"
                   className="secondary-btn"
-                  onClick={() => {
-                    openExamForTest(activeTest);
-                    setExamStarted(true);
-                  }}
+                  onClick={() => openExamForTest(activeTest, true)}
                 >
                   <RotateCcw size={15} />
-                  Rozwiąż jeszcze raz
+                  Rozwiąż jeszcze raz (nowe losowanie)
                 </button>
                 {nextTest && (
                   <button
@@ -812,10 +978,19 @@ export function OwowTestBankView({
           )}
 
           {visibleQuestions.map(({ q, idx }) => {
-            const picked = examAnswers[q.id];
-            const ok = examSubmitted && picked !== undefined && Number(picked) === q.correct;
+            const optOrder = getExamOptOrder(q);
+            const pickedOrig = normalizeSelected(examAnswers[q.id]);
+            const corrOrig = normalizeCorrect(q.correct);
+            const ok = examSubmitted && pickedOrig.length > 0 && arraysEqual(pickedOrig, corrOrig);
             const isFav = !!favoriteCards[q.id];
             const isLast = idx === totalQuestionsInTest - 1;
+            const correctDispLetters = optOrder
+              .map((origIdx, dispIdx) => (corrOrig.includes(origIdx) ? String.fromCharCode(65 + dispIdx) : null))
+              .filter(Boolean);
+            const selectedDispLetters = optOrder
+              .map((origIdx, dispIdx) => (pickedOrig.includes(origIdx) ? String.fromCharCode(65 + dispIdx) : null))
+              .filter(Boolean);
+
             return (
               <article
                 key={q.id}
@@ -825,10 +1000,10 @@ export function OwowTestBankView({
                 <div className="exam-task-head">
                   <div className="exam-task-meta">
                     <span className="note-badge">Pytanie {idx + 1} / 20</span>
-                    <span className="fc-category-badge">{q.category}</span>
+                    {examSubmitted && <span className="fc-category-badge">{q.category}</span>}
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    {onToggleFavoriteCard && (
+                    {examSubmitted && onToggleFavoriteCard && (
                       <button
                         type="button"
                         className={`fc-fav-btn ${isFav ? 'is-favorite' : ''}`}
@@ -852,30 +1027,40 @@ export function OwowTestBankView({
                   <MathText text={q.q} />
                 </div>
 
-                <div className="exam-mcq-options" role="radiogroup" aria-label={`Odpowiedzi do pytania ${idx + 1}`}>
-                  {q.options.map((opt, optIdx) => {
-                    const isSel = picked !== undefined && Number(picked) === optIdx;
-                    const isOptCorrect = examSubmitted && optIdx === q.correct;
-                    const isOptWrong = examSubmitted && isSel && optIdx !== q.correct;
-                    const letter = String.fromCharCode(65 + optIdx);
+                <div
+                  className="exam-mcq-options"
+                  role="group"
+                  aria-label={`Odpowiedzi wielokrotnego wyboru do pytania ${idx + 1}`}
+                >
+                  {optOrder.map((origIdx, dispIdx) => {
+                    const opt = q.options[origIdx];
+                    const isSel = pickedOrig.includes(origIdx);
+                    const isTrue = corrOrig.includes(origIdx);
+                    const isOptCorrect = examSubmitted && isTrue && isSel;
+                    const isOptMissed = examSubmitted && isTrue && !isSel;
+                    const isOptWrong = examSubmitted && !isTrue && isSel;
+                    const letter = String.fromCharCode(65 + dispIdx);
                     return (
                       <button
-                        key={optIdx}
+                        key={dispIdx}
                         type="button"
                         disabled={examSubmitted}
+                        aria-pressed={isSel}
                         className={`exam-mcq-opt ${isSel && !examSubmitted ? 'selected' : ''} ${
                           isOptCorrect ? 'correct' : ''
-                        } ${isOptWrong ? 'wrong' : ''}`}
-                        onClick={() =>
-                          setExamAnswers((prev) => ({ ...prev, [q.id]: optIdx }))
-                        }
+                        } ${isOptMissed ? 'missed' : ''} ${isOptWrong ? 'wrong' : ''}`}
+                        onClick={() => toggleExamOption(q.id, origIdx)}
                       >
+                        <span className="exam-mcq-check" aria-hidden="true">
+                          {isSel ? '✓' : isOptMissed ? '!' : ''}
+                        </span>
                         <span className="exam-mcq-letter">{letter}</span>
                         <span style={{ flex: 1, textAlign: 'left' }}>
                           <MathText text={opt} />
                         </span>
-                        {isOptCorrect && <CheckCircle2 size={16} />}
-                        {isOptWrong && <XCircle size={16} />}
+                        {isOptCorrect && <span className="exam-mcq-tag ok">Poprawna ✓</span>}
+                        {isOptMissed && <span className="exam-mcq-tag missed">Pominięta poprawna</span>}
+                        {isOptWrong && <span className="exam-mcq-tag wrong">Błędna ✗</span>}
                       </button>
                     );
                   })}
@@ -884,14 +1069,14 @@ export function OwowTestBankView({
                 {!examSubmitted && (
                   <div className="footer-actions" style={{ marginTop: 18 }}>
                     <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-                      {picked !== undefined
-                        ? `Wybrano: ${String.fromCharCode(65 + Number(picked))} • Skróty A–D lub 1–4`
-                        : 'Wybierz odpowiedź A, B, C lub D'}
+                      {selectedDispLetters.length > 0
+                        ? `Zaznaczono: ${selectedDispLetters.join(', ')} • Skróty A–D lub 1–4`
+                        : 'Zaznacz jedną lub więcej odpowiedzi (A–D / 1–4)'}
                     </span>
                     <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                       {!isLast ? (
                         <>
-                          {picked === undefined && (
+                          {pickedOrig.length === 0 && (
                             <button
                               type="button"
                               className="secondary-btn"
@@ -906,8 +1091,8 @@ export function OwowTestBankView({
                           <button
                             type="button"
                             className="primary-btn"
-                            disabled={picked === undefined}
-                            style={picked === undefined ? { opacity: 0.45, cursor: 'not-allowed' } : undefined}
+                            disabled={pickedOrig.length === 0}
+                            style={pickedOrig.length === 0 ? { opacity: 0.45, cursor: 'not-allowed' } : undefined}
                             onClick={() =>
                               setExamSeqIdx((prev) => Math.min(totalQuestionsInTest - 1, prev + 1))
                             }
@@ -928,7 +1113,8 @@ export function OwowTestBankView({
                 {examSubmitted && (
                   <div className={`quiz-explain ${ok ? 'ok' : 'bad'}`} style={{ marginTop: 12 }}>
                     <strong>
-                      Poprawna odpowiedź: {String.fromCharCode(65 + q.correct)}
+                      {correctDispLetters.length > 1 ? 'Poprawne odpowiedzi:' : 'Poprawna odpowiedź:'}{' '}
+                      {correctDispLetters.join(', ')}
                     </strong>
                     <p style={{ margin: '5px 0 0' }}>
                       <MathText text={q.explanation} />
@@ -971,18 +1157,18 @@ export function OwowTestBankView({
               <span>Pozostało: {Math.max(0, totalQuestionsInTest - safeExamIdx - 1)}</span>
             ) : (
               <span style={{ color: 'var(--success)' }}>
-                {Math.round((earned / totalQuestionsInTest) * 100)}%
+                {Math.round((earned / Math.max(1, totalQuestionsInTest)) * 100)}%
               </span>
             )}
           </div>
 
           <div className="owow-q-grid">
-            {activeTest.questions.map((qItem, idx) => {
-              const ans = examAnswers[qItem.id];
+            {orderedExamQuestions.map((qItem, idx) => {
+              const hasAns = normalizeSelected(examAnswers[qItem.id]).length > 0;
               const isPast = idx < safeExamIdx;
               const isCur = !examSubmitted && idx === safeExamIdx;
               if (examSubmitted) {
-                const qOk = ans !== undefined && Number(ans) === qItem.correct;
+                const qOk = isQuestionCorrect(qItem);
                 return (
                   <button
                     key={qItem.id}
@@ -1002,7 +1188,7 @@ export function OwowTestBankView({
               const chipCls = [
                 'owow-q-chip',
                 isCur ? 'current' : '',
-                ans !== undefined ? 'answered' : isPast ? 'skipped' : '',
+                hasAns ? 'answered' : isPast ? 'skipped' : '',
               ]
                 .filter(Boolean)
                 .join(' ');
@@ -1014,7 +1200,7 @@ export function OwowTestBankView({
                     isCur
                       ? `Pytanie ${idx + 1} (aktualne)`
                       : isPast
-                        ? ans !== undefined
+                        ? hasAns
                           ? `Pytanie ${idx + 1}: wypełnione (zablokowane)`
                           : `Pytanie ${idx + 1}: pominięte (zablokowane)`
                         : `Pytanie ${idx + 1}: oczekuje`
@@ -1028,8 +1214,8 @@ export function OwowTestBankView({
 
           <div className="owow-sidebar-note">
             {examSubmitted
-              ? 'Kliknij numer pytania, aby szybko przejść do wyjaśnienia.'
-              : 'Brak powrotu do wcześniejszych pytań — układ odwzorowuje I etap OWoW.'}
+              ? 'Kliknij numer pytania, aby przejść bezpośrednio do jego wyjaśnienia.'
+              : 'Wielokrotny wybór (☐), 0/1 pkt, brak powrotu — symulacja EGZAMINATORA I etapu OWoW.'}
           </div>
         </aside>
       </div>
@@ -1082,10 +1268,10 @@ export function OwowTestBankView({
           <button
             type="button"
             className="primary-btn"
-            onClick={() => openFlashcardsForTest(nextUnfinished)}
+            onClick={() => openExamForTest(nextUnfinished)}
           >
-            <BookOpen size={16} />
-            Kontynuuj: {nextUnfinished.title} (Fiszki ABCD)
+            <Clock size={16} />
+            Symulacja I etapu: {nextUnfinished.title} (20 min)
           </button>
         )}
         <button
@@ -1131,7 +1317,7 @@ export function OwowTestBankView({
           </button>
         </div>
         <span className="fc-counter">
-          Każdy test: 20 unikalnych, pomieszanych pytań (PWP + Regulamin + Orłowski)
+          Każdy test: 20 pytań wielokrotnego wyboru (☐ 0/1 pkt, 1 pytanie naraz, 20 min)
         </span>
       </div>
 

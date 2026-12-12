@@ -80,25 +80,30 @@ test('OWoW Course (OWOW_LEVELS): 11 departments, unique IDs, >=320 flashcards, >
     if (dept.exam) {
       simulatorCount += 1;
       assert.equal(dept.exam.timeLimitMin, 20, `${dept.id} simulator should have 20-minute limit`);
+      assert.equal(dept.exam.sequential, true, `${dept.id} simulator should enforce sequential mode`);
+      assert.equal(dept.exam.multiSelect, true, `${dept.id} simulator should enforce multi-select mode`);
       assert.equal(dept.exam.tasks.length, 20, `${dept.id} simulator should have 20 questions`);
-      const examDist = [0, 0, 0, 0];
+      const cardDist = { 1: 0, 2: 0, 3: 0, 4: 0 };
       for (const t of dept.exam.tasks) {
         assert.ok(t.id.startsWith('ex-owow-'), `Simulator task ${t.id} must start with 'ex-owow-'`);
         assert.ok(!examTaskIds.has(t.id), `Duplicate simulator task id: ${t.id}`);
         examTaskIds.add(t.id);
         assert.equal(t.options.length, 4, `Task ${t.id} must have 4 options`);
-        assert.ok(t.correct >= 0 && t.correct <= 3, `Task ${t.id} correct must be 0..3`);
-        assert.ok(t.officialAnswer && t.shortExplanation);
         assert.ok(
-          t.officialAnswer.startsWith(`${'ABCD'[t.correct]} `),
-          `Task ${t.id} officialAnswer prefix must match correct index ${t.correct}`
+          Array.isArray(t.correct) &&
+            t.correct.length >= 1 &&
+            t.correct.length <= 4 &&
+            t.correct.every((c) => c >= 0 && c <= 3) &&
+            new Set(t.correct).size === t.correct.length,
+          `Task ${t.id} correct must be a unique non-empty array of 0..3`
         );
-        examDist[t.correct] += 1;
+        assert.ok(t.officialAnswer && t.shortExplanation);
+        cardDist[t.correct.length] += 1;
       }
       assert.deepEqual(
-        examDist,
-        [5, 5, 5, 5],
-        `${dept.id} simulator must have balanced 5/5/5/5 A/B/C/D positions`
+        cardDist,
+        { 1: 8, 2: 7, 3: 4, 4: 1 },
+        `${dept.id} simulator must have realistic multi-select mix (8x1, 7x2, 4x3, 1x4)`
       );
     }
   });
@@ -265,7 +270,7 @@ test('OWoW 50-Test Bank (1000 unique mixed ABCD questions) & OwowTestBankView SS
     assert.equal(t.questions.length, 20, `${t.id} must have exactly 20 questions`);
 
     const categoriesInTest = new Set();
-    const bankDist = [0, 0, 0, 0];
+    const cardDist = { 1: 0, 2: 0, 3: 0, 4: 0 };
     for (const q of t.questions) {
       assert.ok(q.id.startsWith('ofb-'), `Question id ${q.id} must start with 'ofb-'`);
       assert.ok(!seenIds.has(q.id), `Duplicate bank question id: ${q.id}`);
@@ -276,18 +281,25 @@ test('OWoW 50-Test Bank (1000 unique mixed ABCD questions) & OwowTestBankView SS
       seenQuestions.add(normQ);
 
       assert.equal(q.options.length, 4, `${q.id} must have 4 options`);
-      assert.ok(q.correct >= 0 && q.correct <= 3, `${q.id} correct must be 0..3`);
+      assert.ok(
+        Array.isArray(q.correct) &&
+          q.correct.length >= 1 &&
+          q.correct.length <= 4 &&
+          q.correct.every((c) => c >= 0 && c <= 3) &&
+          new Set(q.correct).size === q.correct.length,
+        `${q.id} correct must be a unique non-empty array of 0..3`
+      );
       assert.ok(q.explanation && q.explanation.length > 10, `${q.id} must have explanation`);
       assert.ok(q.category, `${q.id} must have category`);
       categoriesInTest.add(q.category);
-      bankDist[q.correct] += 1;
+      cardDist[q.correct.length] += 1;
       totalQuestions += 1;
     }
 
     assert.deepEqual(
-      bankDist,
-      [5, 5, 5, 5],
-      `${t.id} must have balanced 5/5/5/5 A/B/C/D positions`
+      cardDist,
+      { 1: 8, 2: 7, 3: 4, 4: 1 },
+      `${t.id} must have realistic multi-select mix (8x1, 7x2, 4x3, 1x4)`
     );
 
     assert.ok(
@@ -331,6 +343,8 @@ test('OWoW 50-Test Bank (1000 unique mixed ABCD questions) & OwowTestBankView SS
   assert.ok(seqExamHtml.includes('owow-exam-sidebar'), 'Sequential exam must render side progress panel');
   assert.ok(seqExamHtml.includes('Wypełniono'), 'Sidebar must display filled progress count');
   assert.ok(seqExamHtml.includes('exam-mcq-opt') && !seqExamHtml.includes('quiz-option'), 'Must use styled exam-mcq-opt buttons');
+  assert.ok(seqExamHtml.includes('exam-mcq-check'), 'Multi-select exam must render checkboxes');
+  assert.ok(!seqExamHtml.includes('fc-category-badge'), 'Active Stage 1 exam must hide category spoilers until submitted');
   assert.ok(seqExamHtml.includes('Pytanie 1 / 20') && !seqExamHtml.includes('Pytanie 2 / 20'), 'Must render strictly one question at a time');
   assert.ok(!seqExamHtml.includes('Poprzednie pytanie'), 'Sequential Stage 1 mode must not expose a back button');
 });
