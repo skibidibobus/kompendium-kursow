@@ -395,12 +395,13 @@ test('OWoW 45-Minute Presentation: 14 slides summing to 45 min, all 13 SVG diagr
   assert.ok(slidesHtml.includes('Plan prowadzącego 45 min (w punktach)'), 'Should render Lesson Plan tab');
   assert.ok(slidesHtml.includes('Jak działa I etap OWoW'), 'Should render Slide 1 title');
   assert.ok(slidesHtml.includes('<svg'), 'Slide 1 must render inline SVG infographic');
-  assert.ok(slidesHtml.includes('Co omówić na tym slajdzie'), 'Should render presenter speaker notes');
+  assert.ok(slidesHtml.includes('Notatki (N)') && slidesHtml.includes('Rzutnik (P)'), 'Should expose discreet Notes and Projector toggles');
 
   const planHtml = renderToStaticMarkup(
     React.createElement(OwowPresentationView, { onOpenTestBank: () => {}, initialTab: 'plan' })
   );
   assert.ok(planHtml.includes('Drukuj / Zapisz PDF'), 'Plan tab should offer Print/PDF button');
   assert.ok(planHtml.includes('Co świadomie pomijamy'), 'Plan tab should list skipped low-ROI topics');
+  assert.ok(planHtml.includes('CO OMÓWIĆ Z GRUPĄ'), 'Plan tab should render presenter talking points');
   assert.ok(planHtml.includes('Slajd 1') && planHtml.includes('Slajd 14'), 'Plan tab should list all 14 slides');
 });

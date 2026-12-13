@@ -1003,23 +1003,12 @@ export function App() {
             onOpenAccount={() => setAccountModalOpen(true)}
           />
         ) : presentationMode && activeCourse === 'owow' ? (
-          <>
-            <header className="level-header owow-pres-page-header">
-              <div>
-                <div className="level-kicker">WARSZTAT 45 MIN • PARETO 80/20 • CEL: 12+/20 PKT</div>
-                <h1 className="level-h1">Prezentacja 45 min: OWoW I etap od zera</h1>
-                <p className="level-desc">
-                  14 slajdów z infografikami pokazującymi krok po kroku jak i dlaczego działają kluczowe mechanizmy PWP i historii wynalazków — plus gotowy scenariusz prowadzącego w punktach oraz rozgrzewka wielokrotnego wyboru na żywo.
-                </p>
-              </div>
-            </header>
-            <OwowPresentationView
-              onOpenTestBank={() => {
-                setPresentationMode(false);
-                setTestBankMode(true);
-              }}
-            />
-          </>
+          <OwowPresentationView
+            onOpenTestBank={() => {
+              setPresentationMode(false);
+              setTestBankMode(true);
+            }}
+          />
         ) : testBankMode && activeCourse === 'owow' ? (
           <>
             <header className="level-header">

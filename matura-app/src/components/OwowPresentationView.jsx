@@ -3,7 +3,6 @@ import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
-  Clock,
   Eye,
   EyeOff,
   FileText,
@@ -12,8 +11,6 @@ import {
   Presentation,
   Printer,
   RotateCcw,
-  Sparkles,
-  Target,
   Trophy,
   XCircle,
 } from 'lucide-react';
@@ -107,7 +104,7 @@ function LiveWarmupQuiz({ onOpenTestBank }) {
         </div>
       </div>
 
-      <div className="owow-pres-quiz-tag">{current.tag} • Wielokrotny wybór (0/1 pkt)</div>
+      <div className="owow-pres-quiz-tag">{current.tag} · Wielokrotny wybór (0/1 pkt)</div>
       <div className="owow-pres-quiz-q">{current.q}</div>
 
       <div className="owow-pres-quiz-opts">
@@ -158,7 +155,7 @@ function LiveWarmupQuiz({ onOpenTestBank }) {
               {isRight ? <CheckCircle2 size={16} /> : <XCircle size={16} />}
               <strong>
                 {isRight
-                  ? '+1 pkt! Bezbłędny komplet zaznaczeń.'
+                  ? '+1 pkt — bezbłędny komplet zaznaczeń.'
                   : `0 pkt — poprawne opcje to: ${current.correct.map((i) => LETTERS[i]).join(', ')}`}
               </strong>
             </div>
@@ -198,7 +195,7 @@ export function OwowPresentationView({
 }) {
   const [activeTab, setActiveTab] = useState(initialTab); // 'slides' | 'plan'
   const [slideIdx, setSlideIdx] = useState(0);
-  const [showSpeakerNotes, setShowSpeakerNotes] = useState(true);
+  const [showSpeakerNotes, setShowSpeakerNotes] = useState(false);
   const [projectorMode, setProjectorMode] = useState(false);
 
   const totalSlides = OWOW_PRESENTATION_SLIDES.length;
@@ -265,9 +262,9 @@ export function OwowPresentationView({
 
   return (
     <div className={`owow-pres-root ${projectorMode ? 'is-projector' : ''}`}>
-      {/* Top mode switcher (hidden in projector overlay) */}
-      {!projectorMode && (
-        <div className="owow-pres-top-bar">
+      {/* Minimalist unified header bar */}
+      <div className="owow-pres-topbar">
+        {!projectorMode ? (
           <div className="owow-pres-mode-tabs" role="tablist" aria-label="Widok prezentacji OWoW">
             <button
               type="button"
@@ -276,7 +273,7 @@ export function OwowPresentationView({
               className={`owow-pres-mode-tab ${activeTab === 'slides' ? 'active' : ''}`}
               onClick={() => setActiveTab('slides')}
             >
-              <Presentation size={16} />
+              <Presentation size={15} />
               <span>Slajdy na rzutnik ({totalSlides})</span>
             </button>
             <button
@@ -286,85 +283,74 @@ export function OwowPresentationView({
               className={`owow-pres-mode-tab ${activeTab === 'plan' ? 'active' : ''}`}
               onClick={() => setActiveTab('plan')}
             >
-              <FileText size={16} />
+              <FileText size={15} />
               <span>Plan prowadzącego 45 min (w punktach)</span>
             </button>
           </div>
-
-          <div className="owow-pres-meta-pills">
-            <span className="owow-pres-meta-pill">
-              <Clock size={14} /> {OWOW_PRESENTATION_META.totalMinutes} min (1 lekcja)
-            </span>
-            <span className="owow-pres-meta-pill is-emerald">
-              <Target size={14} /> Cel: 12–16 / 20 pkt
-            </span>
+        ) : (
+          <div className="owow-pres-quiet-meta tabular-nums">
+            Slajd {slide.num} / {totalSlides} · {slide.module} · {slide.timeRange}
           </div>
-        </div>
-      )}
+        )}
 
-      {activeTab === 'slides' ? (
-        <section className="owow-pres-deck-shell" aria-label="Prezentacja slajdowa OWoW">
-          {/* Deck toolbar */}
-          <div className="owow-pres-toolbar">
-            <div className="owow-pres-toolbar-left">
-              <span className="owow-pres-counter tabular-nums">
-                Slajd <strong>{slide.num}</strong> / {totalSlides}
-              </span>
-              <span className={`owow-pres-module-pill accent-${slide.accent}`}>
-                {slide.module}
-              </span>
-              <span className="owow-pres-time-pill tabular-nums">
-                <Clock size={13} /> {slide.timeRange} ({slide.timeMin} min)
-              </span>
-              <span className="owow-pres-roi-pill">
-                <Sparkles size={13} /> {slide.roiTag}
-              </span>
-            </div>
-
-            <div className="owow-pres-toolbar-right">
+        <div className="owow-pres-controls">
+          {activeTab === 'slides' && (
+            <>
               <button
                 type="button"
-                className={`secondary-btn owow-pres-tool-btn ${showSpeakerNotes ? 'is-on' : ''}`}
+                className={`owow-pres-ghost-btn ${showSpeakerNotes ? 'is-on' : ''}`}
                 onClick={() => setShowSpeakerNotes((v) => !v)}
-                title="Pokaż lub ukryj punkty dla prowadzącego (klawisz N)"
+                title="Pokaż lub ukryj punkty dla prowadzącego (N)"
               >
-                {showSpeakerNotes ? <EyeOff size={15} /> : <Eye size={15} />}
+                {showSpeakerNotes ? <EyeOff size={14} /> : <Eye size={14} />}
                 <span>Notatki (N)</span>
               </button>
               <button
                 type="button"
-                className={`primary-btn owow-pres-tool-btn`}
+                className="owow-pres-ghost-btn is-strong"
                 onClick={toggleProjectorMode}
-                title="Tryb rzutnika na cały ekran (klawisz P / Esc)"
+                title="Pełny ekran na rzutnik (P / Esc)"
               >
-                {projectorMode ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
-                <span>{projectorMode ? 'Wyjdź (Esc)' : 'Tryb rzutnika (P)'}</span>
+                {projectorMode ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+                <span>{projectorMode ? 'Wyjdź (Esc)' : 'Rzutnik (P)'}</span>
               </button>
-            </div>
+            </>
+          )}
+          {activeTab === 'plan' && !projectorMode && (
+            <button
+              type="button"
+              className="owow-pres-ghost-btn is-strong"
+              onClick={() => {
+                if (typeof window !== 'undefined' && window.print) window.print();
+              }}
+            >
+              <Printer size={14} />
+              <span>Drukuj / Zapisz PDF</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {activeTab === 'slides' ? (
+        <section className="owow-pres-deck-shell" aria-label="Prezentacja slajdowa OWoW">
+          {/* Ultra-thin hairline 45-min progress bar */}
+          <div className="owow-pres-hairline-progress" aria-hidden="true">
+            <div className="owow-pres-hairline-fill" style={{ width: `${progressPct}%` }} />
           </div>
 
-          {/* 45-min proportional progress bar */}
-          <div className="owow-pres-progress-wrap" aria-label="Postęp czasowy 45 minut">
-            <div className="owow-pres-progress-track">
-              <div
-                className={`owow-pres-progress-fill accent-${slide.accent}`}
-                style={{ width: `${progressPct}%` }}
-              />
-            </div>
-            <span className="owow-pres-progress-label tabular-nums">
-              {elapsedEndMin} / {OWOW_PRESENTATION_META.totalMinutes} min ({progressPct}%)
-            </span>
-          </div>
-
-          {/* 16:9 Slide Canvas */}
-          <article className={`owow-pres-stage accent-${slide.accent}`}>
+          {/* Editorial 16:9 Slide Stage */}
+          <article className="owow-pres-stage">
             <header className="owow-pres-slide-header">
-              <div className="owow-pres-slide-kicker">
-                <span>SLAJD {String(slide.num).padStart(2, '0')}</span>
-                <span>•</span>
-                <span>{slide.module.toUpperCase()}</span>
-                <span>•</span>
+              <div className="owow-pres-slide-meta tabular-nums">
+                <span className="owow-pres-slide-idx">
+                  {String(slide.num).padStart(2, '0')} / {totalSlides}
+                </span>
+                <span className="owow-pres-meta-sep">·</span>
+                <span>{slide.module}</span>
+                <span className="owow-pres-meta-sep">·</span>
                 <span>{slide.timeRange}</span>
+                <span className="owow-pres-meta-sep">·</span>
+                <span className="owow-pres-roi-text">{slide.roiTag}</span>
               </div>
               <h2 className="owow-pres-slide-title">{slide.title}</h2>
               <p className="owow-pres-slide-lead">{slide.lead}</p>
@@ -372,11 +358,10 @@ export function OwowPresentationView({
 
             <div className="owow-pres-slide-body">
               <div className="owow-pres-slide-points">
-                <div className="owow-pres-col-label">KLUCZOWE MECHANIZMY I FAKTY</div>
                 <ul className="owow-pres-bullets">
                   {slide.keyPoints.map((pt, idx) => (
                     <li key={idx}>
-                      <span className="owow-pres-bullet-num">{idx + 1}</span>
+                      <span className="owow-pres-bullet-idx tabular-nums">0{idx + 1}</span>
                       <span>{pt}</span>
                     </li>
                   ))}
@@ -387,9 +372,7 @@ export function OwowPresentationView({
                 {slide.diagramId === 'live-quiz' ? (
                   <LiveWarmupQuiz onOpenTestBank={onOpenTestBank} />
                 ) : (
-                  <div className="owow-pres-diagram-box">
-                    <OwowPresentationDiagram diagramId={slide.diagramId} />
-                  </div>
+                  <OwowPresentationDiagram diagramId={slide.diagramId} />
                 )}
               </div>
             </div>
@@ -397,11 +380,11 @@ export function OwowPresentationView({
             <footer className="owow-pres-slide-footer">
               <button
                 type="button"
-                className="secondary-btn owow-pres-nav-btn"
+                className="owow-pres-ghost-btn"
                 onClick={goPrev}
                 disabled={slideIdx === 0}
               >
-                <ArrowLeft size={16} />
+                <ArrowLeft size={15} />
                 <span>Poprzedni</span>
               </button>
 
@@ -410,7 +393,7 @@ export function OwowPresentationView({
                   <button
                     key={s.id}
                     type="button"
-                    className={`owow-pres-dot accent-${s.accent} ${idx === slideIdx ? 'active' : ''}`}
+                    className={`owow-pres-dot tabular-nums ${idx === slideIdx ? 'active' : ''}`}
                     onClick={() => setSlideIdx(idx)}
                     title={`Slajd ${s.num}: ${s.title} (${s.timeRange})`}
                     aria-label={`Slajd ${s.num}: ${s.title}`}
@@ -423,22 +406,24 @@ export function OwowPresentationView({
 
               <button
                 type="button"
-                className="primary-btn owow-pres-nav-btn"
+                className="owow-pres-ghost-btn is-strong"
                 onClick={goNext}
                 disabled={slideIdx === totalSlides - 1}
               >
                 <span>Następny</span>
-                <ArrowRight size={16} />
+                <ArrowRight size={15} />
               </button>
             </footer>
           </article>
 
-          {/* Toggleable Presenter Notes Panel */}
+          {/* Optional Presenter Notes Drawer (hidden by default so the slide stays clean) */}
           {showSpeakerNotes && (
             <aside className="owow-pres-speaker" aria-label="Notatki prowadzącego do slajdu">
               <div className="owow-pres-speaker-head">
-                <strong>Co omówić na tym slajdzie (w punktach dla prowadzącego)</strong>
-                <span className="owow-pres-speaker-time">Czas na slajd: {slide.timeMin} min ({slide.timeRange})</span>
+                <strong>Co omówić na tym slajdzie</strong>
+                <span className="owow-pres-speaker-time tabular-nums">
+                  {slide.timeRange} ({slide.timeMin} min)
+                </span>
               </div>
               <ul className="owow-pres-speaker-list">
                 {slide.speakerBullets.map((item, idx) => (
@@ -446,45 +431,27 @@ export function OwowPresentationView({
                 ))}
               </ul>
               <div className="owow-pres-skip-note">
-                <strong>Czego celowo NIE omawiać (oszczędność czasu):</strong> {slide.skipNote}
+                <strong>Pomiń, aby zmieścić się w 45 min:</strong> {slide.skipNote}
               </div>
             </aside>
           )}
         </section>
       ) : (
-        /* Full 45-minute Bullet-Point Instructor Script View */
+        /* Clean Editorial 45-Minute Instructor Outline */
         <section className="owow-pres-plan" aria-label="Scenariusz prowadzącego 45 minut">
           <div className="owow-pres-plan-hero">
             <div>
-              <div className="owow-pres-slide-kicker">SCENARIUSZ LEKCJI / WARSZTATU • 45 MINUT • 80/20</div>
+              <div className="owow-pres-slide-meta">
+                SCENARIUSZ 45 MINUT · PARETO 80/20 · CEL: {OWOW_PRESENTATION_META.targetScore}
+              </div>
               <h2 className="owow-pres-plan-title">{OWOW_PRESENTATION_META.title}</h2>
               <p className="owow-pres-plan-sub">{OWOW_PRESENTATION_META.subtitle}</p>
-            </div>
-            <div className="owow-pres-plan-actions">
-              <button
-                type="button"
-                className="secondary-btn"
-                onClick={() => {
-                  if (typeof window !== 'undefined' && window.print) window.print();
-                }}
-              >
-                <Printer size={15} />
-                <span>Drukuj / Zapisz PDF</span>
-              </button>
-              <button
-                type="button"
-                className="primary-btn"
-                onClick={() => setActiveTab('slides')}
-              >
-                <Presentation size={15} />
-                <span>Uruchom slajdy</span>
-              </button>
             </div>
           </div>
 
           <div className="owow-pres-skipped-box">
             <div className="owow-pres-skipped-title">
-              Co świadomie pomijamy w wariancie 45-minutowym (niskie ROI — mało pytań na I etapie):
+              Co świadomie pomijamy w wariancie 45-minutowym (niskie ROI):
             </div>
             <ul>
               {OWOW_PRESENTATION_META.skippedLowRoi.map((item, idx) => (
@@ -495,19 +462,20 @@ export function OwowPresentationView({
 
           <div className="owow-pres-plan-list">
             {OWOW_PRESENTATION_SLIDES.map((s, idx) => (
-              <article key={s.id} className={`owow-pres-plan-card accent-${s.accent}`}>
+              <article key={s.id} className="owow-pres-plan-card">
                 <div className="owow-pres-plan-card-head">
-                  <div className="owow-pres-plan-card-meta">
-                    <span className="owow-pres-plan-num">Slajd {s.num}</span>
-                    <span className="owow-pres-time-pill tabular-nums">
-                      <Clock size={12} /> {s.timeRange} (+{s.timeMin} min)
-                    </span>
-                    <span className={`owow-pres-module-pill accent-${s.accent}`}>{s.module}</span>
-                    <span className="owow-pres-roi-pill">{s.roiTag}</span>
+                  <div className="owow-pres-slide-meta tabular-nums">
+                    <span className="owow-pres-slide-idx">Slajd {s.num}</span>
+                    <span className="owow-pres-meta-sep">·</span>
+                    <span>{s.timeRange} ({s.timeMin} min)</span>
+                    <span className="owow-pres-meta-sep">·</span>
+                    <span>{s.module}</span>
+                    <span className="owow-pres-meta-sep">·</span>
+                    <span className="owow-pres-roi-text">{s.roiTag}</span>
                   </div>
                   <button
                     type="button"
-                    className="secondary-btn owow-pres-jump-btn"
+                    className="owow-pres-ghost-btn"
                     onClick={() => handleJumpToSlide(idx)}
                   >
                     Otwórz slajd {s.num} <ArrowRight size={13} />
@@ -518,7 +486,7 @@ export function OwowPresentationView({
 
                 <div className="owow-pres-plan-cols">
                   <div>
-                    <div className="owow-pres-col-label">CO OMÓWIĆ Z GRUPĄ (W PUNKTACH)</div>
+                    <div className="owow-d-eyebrow">CO OMÓWIĆ Z GRUPĄ</div>
                     <ul className="owow-pres-speaker-list">
                       {s.speakerBullets.map((b, bIdx) => (
                         <li key={bIdx}>{b}</li>
@@ -526,7 +494,7 @@ export function OwowPresentationView({
                     </ul>
                   </div>
                   <div>
-                    <div className="owow-pres-col-label">CO WIDAĆ NA SLAJDZIE I GRAFICE</div>
+                    <div className="owow-d-eyebrow">KLUCZOWE PUNKTY NA SLAJDZIE</div>
                     <ul className="owow-pres-plan-facts">
                       {s.keyPoints.map((kp, kIdx) => (
                         <li key={kIdx}>{kp}</li>
