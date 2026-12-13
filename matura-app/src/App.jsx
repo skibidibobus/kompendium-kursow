@@ -21,6 +21,7 @@ import { QuizView } from './components/QuizView';
 import { ExamTaskView } from './components/ExamTaskView';
 import { DepartmentExamView } from './components/DepartmentExamView';
 import { OwowTestBankView } from './components/OwowTestBankView';
+import { OwowPresentationView } from './components/OwowPresentationView';
 import { RubikPracticeView } from './components/RubikPracticeView';
 import { AccountModal } from './components/AccountModal';
 import { RankingView } from './components/RankingView';
@@ -239,6 +240,7 @@ export function App() {
   const [activeNoteId, setActiveNoteId] = useState(null);
   const [reviewMode, setReviewMode] = useState(false);
   const [testBankMode, setTestBankMode] = useState(false);
+  const [presentationMode, setPresentationMode] = useState(false);
   const [rankingMode, setRankingMode] = useState(false);
   const [adminMode, setAdminMode] = useState(false);
   const [previewUser, setPreviewUser] = useState(null);
@@ -585,6 +587,8 @@ export function App() {
     }
     setRankingMode(false);
     setReviewMode(false);
+    setTestBankMode(false);
+    setPresentationMode(false);
     setAdminMode(true);
   };
 
@@ -673,6 +677,7 @@ export function App() {
     setActiveCourse(course);
     setReviewMode(false);
     setTestBankMode(false);
+    setPresentationMode(false);
     setRankingMode(false);
     setAdminMode(false);
     setStage('notes');
@@ -682,6 +687,7 @@ export function App() {
   const handleSelectLevel = (id) => {
     setReviewMode(false);
     setTestBankMode(false);
+    setPresentationMode(false);
     setRankingMode(false);
     setAdminMode(false);
     setActiveLevelByCourse((prev) => ({ ...prev, [activeCourse]: id }));
@@ -692,6 +698,7 @@ export function App() {
   const handleSelectNote = (levelId, noteId) => {
     setReviewMode(false);
     setTestBankMode(false);
+    setPresentationMode(false);
     setRankingMode(false);
     setAdminMode(false);
     setActiveLevelByCourse((prev) => ({ ...prev, [activeCourse]: levelId }));
@@ -729,9 +736,9 @@ export function App() {
         courseId: activeCourse,
         levelIndex: activeIndex >= 0 ? activeIndex : 0,
         isBrowser,
-        reviewMode: reviewMode || testBankMode,
+        reviewMode: reviewMode || testBankMode || presentationMode,
       }),
-    [effectiveUser, activeCourse, activeIndex, isBrowser, reviewMode, testBankMode]
+    [effectiveUser, activeCourse, activeIndex, isBrowser, reviewMode, testBankMode, presentationMode]
   );
 
   const owowBankPassedCount = useMemo(
@@ -761,6 +768,8 @@ export function App() {
     }
     setRankingMode(openRanking);
     setReviewMode(false);
+    setTestBankMode(false);
+    setPresentationMode(false);
     setAdminMode(false);
     setShowWelcome(false);
   };
@@ -822,11 +831,13 @@ export function App() {
                 ? 'Panel Admina'
                 : rankingMode
                   ? 'Rankingi'
-                  : testBankMode
-                    ? 'Bank 50 Testów (1000 pytań)'
-                    : reviewMode
-                      ? 'Powtórka fiszek'
-                      : activeLevel?.title || 'Kurs'}
+                  : presentationMode
+                    ? 'Prezentacja 45 min (Od zera)'
+                    : testBankMode
+                      ? 'Bank 50 Testów (1000 pytań)'
+                      : reviewMode
+                        ? 'Powtórka fiszek'
+                        : activeLevel?.title || 'Kurs'}
             </span>
           </span>
         </button>
@@ -860,6 +871,7 @@ export function App() {
           setRankingMode(false);
           setAdminMode(false);
           setTestBankMode(false);
+          setPresentationMode(false);
           setReviewMode((v) => !v);
         }}
         testBankMode={testBankMode}
@@ -867,13 +879,23 @@ export function App() {
           setRankingMode(false);
           setAdminMode(false);
           setReviewMode(false);
+          setPresentationMode(false);
           setTestBankMode((v) => !v);
+        }}
+        presentationMode={presentationMode}
+        onTogglePresentationMode={() => {
+          setRankingMode(false);
+          setAdminMode(false);
+          setReviewMode(false);
+          setTestBankMode(false);
+          setPresentationMode((v) => !v);
         }}
         owowBankPassedCount={owowBankPassedCount}
         rankingMode={rankingMode}
         onToggleRankingMode={() => {
           setReviewMode(false);
           setTestBankMode(false);
+          setPresentationMode(false);
           setAdminMode(false);
           setRankingMode((v) => !v);
         }}
@@ -881,6 +903,7 @@ export function App() {
         onToggleAdminMode={() => {
           setReviewMode(false);
           setTestBankMode(false);
+          setPresentationMode(false);
           setRankingMode(false);
           setAdminMode((v) => !v);
         }}
@@ -979,6 +1002,24 @@ export function App() {
             }}
             onOpenAccount={() => setAccountModalOpen(true)}
           />
+        ) : presentationMode && activeCourse === 'owow' ? (
+          <>
+            <header className="level-header owow-pres-page-header">
+              <div>
+                <div className="level-kicker">WARSZTAT 45 MIN • PARETO 80/20 • CEL: 12+/20 PKT</div>
+                <h1 className="level-h1">Prezentacja 45 min: OWoW I etap od zera</h1>
+                <p className="level-desc">
+                  14 slajdów z infografikami pokazującymi krok po kroku jak i dlaczego działają kluczowe mechanizmy PWP i historii wynalazków — plus gotowy scenariusz prowadzącego w punktach oraz rozgrzewka wielokrotnego wyboru na żywo.
+                </p>
+              </div>
+            </header>
+            <OwowPresentationView
+              onOpenTestBank={() => {
+                setPresentationMode(false);
+                setTestBankMode(true);
+              }}
+            />
+          </>
         ) : testBankMode && activeCourse === 'owow' ? (
           <>
             <header className="level-header">

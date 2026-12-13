@@ -8,11 +8,18 @@ import { loadComponent } from './helpers/component-loader.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const { OWOW_LEVELS } = await loadComponent('/src/data/owow/index.js');
 const { OWOW_TEST_BANK } = await loadComponent('/src/data/owow/testBank.js');
+const {
+  OWOW_PRESENTATION_META,
+  OWOW_PRESENTATION_SLIDES,
+  OWOW_PRESENTATION_LIVE_QUIZ,
+} = await loadComponent('/src/data/owow/presentationData.js');
 const { NotesView } = await loadComponent('/src/components/NotesView.jsx');
 const { FlashcardsView } = await loadComponent('/src/components/FlashcardsView.jsx');
 const { QuizView } = await loadComponent('/src/components/QuizView.jsx');
 const { DepartmentExamView } = await loadComponent('/src/components/DepartmentExamView.jsx');
 const { OwowTestBankView } = await loadComponent('/src/components/OwowTestBankView.jsx');
+const { OwowPresentationView } = await loadComponent('/src/components/OwowPresentationView.jsx');
+const { OwowPresentationDiagram } = await loadComponent('/src/components/OwowPresentationDiagrams.jsx');
 const { WelcomePage } = await loadComponent('/src/components/WelcomePage.jsx');
 const { default: App } = await loadComponent('/src/App.jsx');
 const React = (await import('react')).default;
@@ -347,4 +354,53 @@ test('OWoW 50-Test Bank (1000 unique mixed ABCD questions) & OwowTestBankView SS
   assert.ok(!seqExamHtml.includes('fc-category-badge'), 'Active Stage 1 exam must hide category spoilers until submitted');
   assert.ok(seqExamHtml.includes('Pytanie 1 / 20') && !seqExamHtml.includes('Pytanie 2 / 20'), 'Must render strictly one question at a time');
   assert.ok(!seqExamHtml.includes('Poprzednie pytanie'), 'Sequential Stage 1 mode must not expose a back button');
+});
+
+test('OWoW 45-Minute Presentation: 14 slides summing to 45 min, all 13 SVG diagrams, 4-Q multi-select warmup & SSR', () => {
+  assert.equal(OWOW_PRESENTATION_META.totalMinutes, 45, 'Presentation budget must be 45 minutes');
+  assert.equal(OWOW_PRESENTATION_SLIDES.length, 14, 'Must have 14 structured slides');
+
+  const totalMin = OWOW_PRESENTATION_SLIDES.reduce((sum, s) => sum + s.timeMin, 0);
+  assert.equal(totalMin, 45, `Slides timeMin must sum to exactly 45 (got ${totalMin})`);
+
+  const serializedPres = JSON.stringify({
+    OWOW_PRESENTATION_META,
+    OWOW_PRESENTATION_SLIDES,
+    OWOW_PRESENTATION_LIVE_QUIZ,
+  });
+  assert.ok(!/\bCKE\b|matur[ayęeio]/i.test(serializedPres), 'Presentation content must not leak matura/CKE');
+
+  OWOW_PRESENTATION_SLIDES.forEach((s, idx) => {
+    assert.equal(s.num, idx + 1);
+    assert.ok(Array.isArray(s.keyPoints) && s.keyPoints.length >= 3, `${s.id} must have >=3 key points`);
+    assert.ok(Array.isArray(s.speakerBullets) && s.speakerBullets.length >= 3, `${s.id} must have >=3 speaker bullets`);
+    assert.ok(s.skipNote && s.skipNote.length > 10, `${s.id} must define what to skip`);
+
+    if (s.diagramId !== 'live-quiz') {
+      const svgHtml = renderToStaticMarkup(
+        React.createElement(OwowPresentationDiagram, { diagramId: s.diagramId })
+      );
+      assert.ok(svgHtml.includes('<svg') && svgHtml.includes('<title>'), `${s.id} diagram (${s.diagramId}) must render an accessible inline SVG`);
+    }
+  });
+
+  assert.equal(OWOW_PRESENTATION_LIVE_QUIZ.length, 4, 'Must have 4 live warmup questions');
+  const cardinalities = OWOW_PRESENTATION_LIVE_QUIZ.map((q) => q.correct.length).sort((a, b) => a - b);
+  assert.deepEqual(cardinalities, [1, 2, 3, 4], 'Warmup quiz must showcase 1, 2, 3 and 4 correct options');
+
+  const slidesHtml = renderToStaticMarkup(
+    React.createElement(OwowPresentationView, { onOpenTestBank: () => {}, initialTab: 'slides' })
+  );
+  assert.ok(slidesHtml.includes('Slajdy na rzutnik (14)'), 'Should render Slides tab');
+  assert.ok(slidesHtml.includes('Plan prowadzącego 45 min (w punktach)'), 'Should render Lesson Plan tab');
+  assert.ok(slidesHtml.includes('Jak działa I etap OWoW'), 'Should render Slide 1 title');
+  assert.ok(slidesHtml.includes('<svg'), 'Slide 1 must render inline SVG infographic');
+  assert.ok(slidesHtml.includes('Co omówić na tym slajdzie'), 'Should render presenter speaker notes');
+
+  const planHtml = renderToStaticMarkup(
+    React.createElement(OwowPresentationView, { onOpenTestBank: () => {}, initialTab: 'plan' })
+  );
+  assert.ok(planHtml.includes('Drukuj / Zapisz PDF'), 'Plan tab should offer Print/PDF button');
+  assert.ok(planHtml.includes('Co świadomie pomijamy'), 'Plan tab should list skipped low-ROI topics');
+  assert.ok(planHtml.includes('Slajd 1') && planHtml.includes('Slajd 14'), 'Plan tab should list all 14 slides');
 });

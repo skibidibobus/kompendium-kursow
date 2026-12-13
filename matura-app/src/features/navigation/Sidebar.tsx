@@ -12,6 +12,7 @@ import {
   Maximize2,
   Minimize2,
   Moon,
+  Presentation,
   RotateCcw,
   Shield,
   Sun,
@@ -92,6 +93,8 @@ interface SidebarProps {
   onToggleReviewMode: () => void;
   testBankMode?: boolean;
   onToggleTestBankMode?: () => void;
+  presentationMode?: boolean;
+  onTogglePresentationMode?: () => void;
   owowBankPassedCount?: number;
   reviewCount?: number;
   favoriteCount?: number;
@@ -133,6 +136,8 @@ export function Sidebar({
   onToggleReviewMode,
   testBankMode = false,
   onToggleTestBankMode,
+  presentationMode = false,
+  onTogglePresentationMode,
   owowBankPassedCount = 0,
   reviewCount = 0,
   favoriteCount = 0,
@@ -754,7 +759,7 @@ export function Sidebar({
           const isLockedForTrial = isCourseTrialOnly && idx > 0;
           const isLocked = isLockedForGuest || isLockedForTrial;
           const done = !isLocked && isLevelCompleted(lvl);
-          const active = !reviewMode && activeLevelId === lvl.id;
+          const active = !reviewMode && !testBankMode && !presentationMode && activeLevelId === lvl.id;
           const levelNotes = lvl.notes || [];
           const checkedCount = levelNotes.filter((n) => checkedNotes[n.id]).length;
           const allNotesDone = levelNotes.length > 0 && checkedCount === levelNotes.length;
@@ -897,6 +902,28 @@ export function Sidebar({
             </div>
           );
         })}
+
+        {activeCourse === 'owow' && onTogglePresentationMode && (
+          <button
+            type="button"
+            className={`level-item review-pool-item ${presentationMode ? 'active' : ''}`}
+            onClick={() => {
+              onCloseMobile?.();
+              onTogglePresentationMode();
+            }}
+          >
+            <span className="level-num">
+              <Presentation size={15} />
+            </span>
+            <span className="level-meta">
+              <div className="level-name">Prezentacja 45 min (Od zera)</div>
+              <div className="level-sub">
+                14 slajdów z grafikami + plan • cel: 12+ pkt
+              </div>
+            </span>
+            <span className="badge-count">45m</span>
+          </button>
+        )}
 
         {activeCourse === 'owow' && onToggleTestBankMode && (
           <button
