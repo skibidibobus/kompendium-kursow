@@ -294,6 +294,7 @@ export function App() {
       }
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === 'f' || e.key === 'F') {
+        if (presentationMode && activeCourse === 'owow') return;
         e.preventDefault();
         toggleFullscreen();
       }
@@ -306,7 +307,7 @@ export function App() {
       document.removeEventListener('webkitfullscreenchange', onFullscreenChange);
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, []);
+  }, [presentationMode, activeCourse]);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);

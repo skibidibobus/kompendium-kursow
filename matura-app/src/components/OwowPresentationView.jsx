@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -197,6 +197,7 @@ export function OwowPresentationView({
   const [slideIdx, setSlideIdx] = useState(0);
   const [showSpeakerNotes, setShowSpeakerNotes] = useState(false);
   const [projectorMode, setProjectorMode] = useState(false);
+  const rootRef = useRef(null);
 
   const totalSlides = OWOW_PRESENTATION_SLIDES.length;
   const slide = OWOW_PRESENTATION_SLIDES[slideIdx] || OWOW_PRESENTATION_SLIDES[0];
@@ -210,13 +211,64 @@ export function OwowPresentationView({
   const goPrev = () => setSlideIdx((i) => Math.max(0, i - 1));
   const goNext = () => setSlideIdx((i) => Math.min(totalSlides - 1, i + 1));
 
-  const toggleProjectorMode = () => {
-    setProjectorMode((prev) => {
-      const next = !prev;
-      if (next) setShowSpeakerNotes(false);
-      return next;
-    });
-  };
+  const enterProjectorMode = useCallback(async () => {
+    setShowSpeakerNotes(false);
+    setProjectorMode(true);
+    try {
+      const el = rootRef.current;
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      if (el && fsEl !== el) {
+        if (el.requestFullscreen) {
+          await el.requestFullscreen();
+        } else if (el.webkitRequestFullscreen) {
+          await el.webkitRequestFullscreen();
+        }
+      }
+    } catch {
+      // Fallback to CSS full-viewport projector mode if Fullscreen API is blocked
+    }
+  }, []);
+
+  const exitProjectorMode = useCallback(async () => {
+    setProjectorMode(false);
+    try {
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      if (fsEl) {
+        if (document.exitFullscreen) {
+          await document.exitFullscreen();
+        } else if (document.webkitExitFullscreen) {
+          await document.webkitExitFullscreen();
+        }
+      }
+    } catch {
+      // Ignore fullscreen exit errors
+    }
+  }, []);
+
+  const toggleProjectorMode = useCallback(() => {
+    if (projectorMode) {
+      exitProjectorMode();
+    } else {
+      enterProjectorMode();
+    }
+  }, [projectorMode, enterProjectorMode, exitProjectorMode]);
+
+  useEffect(() => {
+    const onFullscreenChange = () => {
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      if (!fsEl) {
+        setProjectorMode(false);
+      } else if (rootRef.current && fsEl === rootRef.current) {
+        setProjectorMode(true);
+      }
+    };
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    document.addEventListener('webkitfullscreenchange', onFullscreenChange);
+    return () => {
+      document.removeEventListener('fullscreenchange', onFullscreenChange);
+      document.removeEventListener('webkitfullscreenchange', onFullscreenChange);
+    };
+  }, []);
 
   useEffect(() => {
     if (activeTab !== 'slides') return undefined;
@@ -230,7 +282,7 @@ export function OwowPresentationView({
         return;
       }
       if (e.ctrlKey || e.metaKey || e.altKey) return;
-      if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+      if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
         e.preventDefault();
         setSlideIdx((i) => Math.min(totalSlides - 1, i + 1));
       } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
@@ -239,21 +291,17 @@ export function OwowPresentationView({
       } else if (e.key === 'n' || e.key === 'N') {
         e.preventDefault();
         setShowSpeakerNotes((v) => !v);
-      } else if (e.key === 'p' || e.key === 'P') {
+      } else if (e.key === 'p' || e.key === 'P' || e.key === 'f' || e.key === 'F') {
         e.preventDefault();
-        setProjectorMode((prev) => {
-          const next = !prev;
-          if (next) setShowSpeakerNotes(false);
-          return next;
-        });
+        toggleProjectorMode();
       } else if (e.key === 'Escape' && projectorMode) {
         e.preventDefault();
-        setProjectorMode(false);
+        exitProjectorMode();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeTab, totalSlides, projectorMode]);
+  }, [activeTab, totalSlides, projectorMode, toggleProjectorMode, exitProjectorMode]);
 
   const handleJumpToSlide = (idx) => {
     setSlideIdx(idx);
@@ -261,7 +309,7 @@ export function OwowPresentationView({
   };
 
   return (
-    <div className={`owow-pres-root ${projectorMode ? 'is-projector' : ''}`}>
+    <div ref={rootRef} className={`owow-pres-root ${projectorMode ? 'is-projector' : ''}`}>
       {/* Minimalist unified header bar */}
       <div className="owow-pres-topbar">
         {!projectorMode ? (
@@ -309,10 +357,10 @@ export function OwowPresentationView({
                 type="button"
                 className="owow-pres-ghost-btn is-strong"
                 onClick={toggleProjectorMode}
-                title="Pełny ekran na rzutnik (P / Esc)"
+                title="Prawdziwy pełny ekran prezentacji (klawisz F lub P · wyjście: Esc)"
               >
                 {projectorMode ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
-                <span>{projectorMode ? 'Wyjdź (Esc)' : 'Rzutnik (P)'}</span>
+                <span>{projectorMode ? 'Wyjdź z pełnego ekranu (Esc)' : 'Pełny ekran (F)'}</span>
               </button>
             </>
           )}
