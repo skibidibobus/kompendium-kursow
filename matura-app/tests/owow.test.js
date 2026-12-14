@@ -330,8 +330,29 @@ test('OWoW 50-Test Bank (1000 unique mixed ABCD questions) & OwowTestBankView SS
   );
   assert.ok(bankHtml.includes('Test 1') && bankHtml.includes('Test 50'), 'Should render all 50 test cards');
   assert.ok(bankHtml.includes('18/20 pkt'), 'Should show saved best score');
+  assert.ok(bankHtml.includes('Przerabiaj wszystkie 1000 pytań jednym ciągiem'), 'Should display continuous 1000-question Egzaminator banner');
+  assert.ok(bankHtml.includes('Start: Nieopanowane (999 / 1000)'), 'Should show remaining unmastered count in continuous CTA');
   assert.ok(bankHtml.includes('Powtórka błędnych'), 'Should show mistakes review CTA');
   assert.ok(bankHtml.includes('Powtórka ulubionych'), 'Should show favorites review CTA');
+
+  const continuousHtml = renderToStaticMarkup(
+    React.createElement(OwowTestBankView, {
+      tests: OWOW_TEST_BANK,
+      examScores: {},
+      cardStatus: { 'ofb-0001': 'known', 'ofb-0002': 'review' },
+      favoriteCards: {},
+      onSaveExamScore: () => {},
+      onSetCardStatus: () => {},
+      onToggleFavoriteCard: () => {},
+      initialMode: 'flashcards',
+      initialDrillScope: 'continuous',
+    })
+  );
+  assert.ok(continuousHtml.includes('Tryb Egzaminator — Trening ciągły'), 'Should render continuous Egzaminator title');
+  assert.ok(continuousHtml.includes('Nieopanowane (999)'), 'Should expose pool switcher inside continuous mode');
+  assert.ok(continuousHtml.includes('Do powtórki (1)'), 'Should show live review pool count inside continuous mode');
+  assert.ok(continuousHtml.includes('Opanowano w banku'), 'Sidebar should track global 1000-question mastery');
+  assert.ok(continuousHtml.includes('Błędne pytania wracają automatycznie'), 'Sidebar should explain auto-requeue on wrong answers');
 
   const seqExamHtml = renderToStaticMarkup(
     React.createElement(OwowTestBankView, {

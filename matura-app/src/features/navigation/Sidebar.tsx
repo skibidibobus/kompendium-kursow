@@ -938,9 +938,9 @@ export function Sidebar({
               <Trophy size={15} />
             </span>
             <span className="level-meta">
-              <div className="level-name">Bank 50 Testów (1000 pytań)</div>
+              <div className="level-name">Bank 50 Testów / Tryb Egzaminator</div>
               <div className="level-sub">
-                50 × 20 pytań ABCD • zaliczono {owowBankPassedCount}/50
+                1000 pytań (ciągły + 50 testów) • {owowBankPassedCount}/50
               </div>
             </span>
             <span className="badge-count">50</span>

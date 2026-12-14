@@ -72,6 +72,7 @@ export function OwowTestBankView({
   initialMode = 'list',
   initialTestId = null,
   initialStarted = false,
+  initialDrillScope = null,
 }) {
   const [loadedTests, setLoadedTests] = useState(testsProp);
   const [loadError, setLoadError] = useState('');
@@ -80,14 +81,40 @@ export function OwowTestBankView({
   const [mode, setMode] = useState(initialMode);
   const [listFilter, setListFilter] = useState('all'); // 'all' | 'todo' | 'passed'
   const [activeTestId, setActiveTestId] = useState(initialTestId);
-  const [drillScope, setDrillScope] = useState('test'); // 'test' | 'review' | 'favorites'
-  const [drillTitle, setDrillTitle] = useState('');
+  const [drillScope, setDrillScope] = useState(initialDrillScope || 'test'); // 'test' | 'continuous' | 'all' | 'review' | 'favorites'
+  const [drillTitle, setDrillTitle] = useState(
+    initialDrillScope === 'continuous'
+      ? 'Tryb Egzaminator — Trening ciągły (nieopanowane)'
+      : initialDrillScope === 'all'
+        ? 'Tryb Egzaminator — Wszystkie 1000 pytań'
+        : ''
+  );
 
   // Flashcards ABCD (multi-select) mode state
-  const [deckIds, setDeckIds] = useState([]);
+  const [deckIds, setDeckIds] = useState(() => {
+    if (!testsProp || !initialDrillScope) return [];
+    const allQs = testsProp.flatMap((t) => t.questions || []);
+    if (initialDrillScope === 'continuous') {
+      const pending = allQs.filter((q) => cardStatus[q.id] !== 'known');
+      return (pending.length > 0 ? pending : allQs).map((q) => q.id);
+    }
+    if (initialDrillScope === 'all') {
+      return allQs.map((q) => q.id);
+    }
+    if (initialDrillScope === 'review') {
+      return allQs.filter((q) => cardStatus[q.id] === 'review').map((q) => q.id);
+    }
+    if (initialDrillScope === 'favorites') {
+      return allQs.filter((q) => !!favoriteCards[q.id]).map((q) => q.id);
+    }
+    return [];
+  });
   const [cardIdx, setCardIdx] = useState(0);
   const [pickedOpts, setPickedOpts] = useState([]);
   const [fcChecked, setFcChecked] = useState(false);
+  const [fcOptOrders, setFcOptOrders] = useState({}); // { [q.id]: permutation of 0..3 }
+  const [sessionStats, setSessionStats] = useState({ right: 0, wrong: 0, requeued: 0 });
+  const [lastRequeued, setLastRequeued] = useState(false);
   const [swipeDir, setSwipeDir] = useState(null); // 'known' | 'review' | null
   const [entering, setEntering] = useState(false);
   const swipeTimerRef = useRef(null);
@@ -235,6 +262,9 @@ export function OwowTestBankView({
     setDrillScope('test');
     setDrillTitle(`${testObj.title} — Fiszki ABCD`);
     setDeckIds(testObj.questions.map((q) => q.id));
+    setFcOptOrders({});
+    setSessionStats({ right: 0, wrong: 0, requeued: 0 });
+    setLastRequeued(false);
     setCardIdx(0);
     setPickedOpts([]);
     setFcChecked(false);
@@ -242,20 +272,50 @@ export function OwowTestBankView({
     setMode('flashcards');
   };
 
-  const openCustomDrill = (scope) => {
+  const buildShuffledOptOrders = (questions) => {
+    const map = {};
+    for (const q of questions) {
+      map[q.id] = shuffledIndices((q.options || []).length);
+    }
+    return map;
+  };
+
+  const openCustomDrill = (scope, { shuffle = true } = {}) => {
     clearTimeout(swipeTimerRef.current);
-    const matching =
-      scope === 'review'
-        ? allQuestions.filter((q) => cardStatus[q.id] === 'review')
-        : allQuestions.filter((q) => !!favoriteCards[q.id]);
+    let matching = [];
+    let title = '';
+    if (scope === 'continuous') {
+      const reviewFirst = allQuestions.filter((q) => cardStatus[q.id] === 'review');
+      const unseen = allQuestions.filter((q) => !cardStatus[q.id]);
+      const shuffledReview = shuffle
+        ? shuffledIndices(reviewFirst.length).map((i) => reviewFirst[i])
+        : reviewFirst;
+      const shuffledUnseen = shuffle
+        ? shuffledIndices(unseen.length).map((i) => unseen[i])
+        : unseen;
+      matching = [...shuffledReview, ...shuffledUnseen];
+      title = `Tryb Egzaminator — Nieopanowane (${matching.length}/${allQuestions.length})`;
+    } else if (scope === 'all') {
+      matching = shuffle
+        ? shuffledIndices(allQuestions.length).map((i) => allQuestions[i])
+        : [...allQuestions];
+      title = `Tryb Egzaminator — Wszystkie pytania (${matching.length})`;
+    } else if (scope === 'review') {
+      const rev = allQuestions.filter((q) => cardStatus[q.id] === 'review');
+      matching = shuffle ? shuffledIndices(rev.length).map((i) => rev[i]) : rev;
+      title = `Powtórka błędnych i trudnych (${matching.length})`;
+    } else {
+      const fav = allQuestions.filter((q) => !!favoriteCards[q.id]);
+      matching = shuffle ? shuffledIndices(fav.length).map((i) => fav[i]) : fav;
+      title = `Powtórka ulubionych ★ (${matching.length})`;
+    }
     setActiveTestId(null);
     setDrillScope(scope);
-    setDrillTitle(
-      scope === 'review'
-        ? `Powtórka błędnych i trudnych (${matching.length})`
-        : `Powtórka ulubionych ★ (${matching.length})`
-    );
+    setDrillTitle(title);
     setDeckIds(matching.map((q) => q.id));
+    setFcOptOrders(scope === 'continuous' || scope === 'all' ? buildShuffledOptOrders(matching) : {});
+    setSessionStats({ right: 0, wrong: 0, requeued: 0 });
+    setLastRequeued(false);
     setCardIdx(0);
     setPickedOpts([]);
     setFcChecked(false);
@@ -319,18 +379,30 @@ export function OwowTestBankView({
   const safeIdx = deckQuestions.length === 0 ? 0 : Math.min(cardIdx, deckQuestions.length - 1);
   const currentQ = deckQuestions[safeIdx] || null;
 
+  const getFcOptOrder = (q) => {
+    if (!q) return [];
+    const stored = fcOptOrders[q.id];
+    if (Array.isArray(stored) && stored.length === (q.options?.length || 0)) {
+      return stored;
+    }
+    return (q.options || []).map((_, idx) => idx);
+  };
+
+  const isContinuousDrill =
+    drillScope === 'continuous' || drillScope === 'all' || drillScope === 'review';
+
   const triggerEnter = () => {
     clearTimeout(enterTimerRef.current);
     setEntering(true);
     enterTimerRef.current = setTimeout(() => setEntering(false), 220);
   };
 
-  const toggleFlashcardOption = (optIdx) => {
+  const toggleFlashcardOption = (origOptIdx) => {
     if (!currentQ || fcChecked || swipeDir) return;
     setPickedOpts((prev) =>
-      prev.includes(optIdx)
-        ? prev.filter((x) => x !== optIdx)
-        : [...prev, optIdx].sort((a, b) => a - b)
+      prev.includes(origOptIdx)
+        ? prev.filter((x) => x !== origOptIdx)
+        : [...prev, origOptIdx].sort((a, b) => a - b)
     );
   };
 
@@ -342,20 +414,43 @@ export function OwowTestBankView({
     if (onSetCardStatus) {
       onSetCardStatus(currentQ.id, isRight ? 'known' : 'review');
     }
+    setSessionStats((prev) => ({
+      ...prev,
+      right: prev.right + (isRight ? 1 : 0),
+      wrong: prev.wrong + (isRight ? 0 : 1),
+    }));
+    setLastRequeued(!isRight && isContinuousDrill);
   };
 
   const advanceWithSwipe = (dir) => {
     if (!currentQ || swipeDir) return;
+    const activeId = currentQ.id;
+    const activeOptsLen = (currentQ.options || []).length;
     if (onSetCardStatus && (dir === 'known' || dir === 'review')) {
-      onSetCardStatus(currentQ.id, dir);
+      onSetCardStatus(activeId, dir);
     }
+    const shouldRequeue = dir === 'review' && isContinuousDrill;
     setSwipeDir(dir);
     clearTimeout(swipeTimerRef.current);
     swipeTimerRef.current = setTimeout(() => {
       setSwipeDir(null);
       setPickedOpts([]);
       setFcChecked(false);
-      if (safeIdx < deckQuestions.length - 1) {
+      setLastRequeued(false);
+      if (shouldRequeue) {
+        setDeckIds((prev) => {
+          const insertAt = Math.min(prev.length, safeIdx + 6);
+          const next = [...prev];
+          next.splice(insertAt, 0, activeId);
+          return next;
+        });
+        setFcOptOrders((prev) => ({
+          ...prev,
+          [activeId]: shuffledIndices(activeOptsLen),
+        }));
+        setSessionStats((prev) => ({ ...prev, requeued: prev.requeued + 1 }));
+        setCardIdx((i) => i + 1);
+      } else if (safeIdx < deckQuestions.length - 1) {
         setCardIdx((i) => Math.min(i + 1, deckQuestions.length - 1));
       }
       triggerEnter();
@@ -369,9 +464,13 @@ export function OwowTestBankView({
       [next[i], next[j]] = [next[j], next[i]];
     }
     setDeckIds(next);
+    if (isContinuousDrill) {
+      setFcOptOrders(buildShuffledOptOrders(allQuestions));
+    }
     setCardIdx(0);
     setPickedOpts([]);
     setFcChecked(false);
+    setLastRequeued(false);
     setSwipeDir(null);
     triggerEnter();
   };
@@ -390,15 +489,19 @@ export function OwowTestBankView({
   // Keyboard shortcuts in flashcards ABCD multi-select mode
   useEffect(() => {
     if (mode !== 'flashcards' || !currentQ) return undefined;
+    const optOrder = getFcOptOrder(currentQ);
     const onKeyDown = (e) => {
       if (e.target?.tagName === 'INPUT' || e.target?.tagName === 'TEXTAREA') return;
       const key = e.key.toLowerCase();
       if (!fcChecked) {
-        if (key === 'a' || key === '1') toggleFlashcardOption(0);
-        else if (key === 'b' || key === '2') toggleFlashcardOption(1);
-        else if (key === 'c' || key === '3') toggleFlashcardOption(2);
-        else if (key === 'd' || key === '4') toggleFlashcardOption(3);
-        else if ((e.code === 'Space' || e.key === 'Enter') && pickedOpts.length > 0) {
+        let dispIdx = -1;
+        if (key === 'a' || key === '1') dispIdx = 0;
+        else if (key === 'b' || key === '2') dispIdx = 1;
+        else if (key === 'c' || key === '3') dispIdx = 2;
+        else if (key === 'd' || key === '4') dispIdx = 3;
+        if (dispIdx >= 0 && dispIdx < optOrder.length) {
+          toggleFlashcardOption(optOrder[dispIdx]);
+        } else if ((e.code === 'Space' || e.key === 'Enter') && pickedOpts.length > 0) {
           e.preventDefault();
           checkFlashcardAnswer();
         }
@@ -417,11 +520,13 @@ export function OwowTestBankView({
         setCardIdx((i) => i + 1);
         setPickedOpts([]);
         setFcChecked(false);
+        setLastRequeued(false);
         triggerEnter();
       } else if (e.key === 'ArrowLeft' && safeIdx > 0 && !swipeDir) {
         setCardIdx((i) => i - 1);
         setPickedOpts([]);
         setFcChecked(false);
+        setLastRequeued(false);
         triggerEnter();
       } else if (key === 'g' && onToggleFavoriteCard) {
         onToggleFavoriteCard(currentQ.id);
@@ -495,8 +600,10 @@ export function OwowTestBankView({
     );
   }
 
-  // ==================== MODE 2: INTERACTIVE MULTI-SELECT FLASHCARDS ====================
+  // ==================== MODE 2: INTERACTIVE MULTI-SELECT FLASHCARDS / CONTINUOUS EGZAMINATOR ====================
   if (mode === 'flashcards') {
+    const remainingUnmasteredCount = Math.max(0, stats.totalQuestions - stats.known);
+
     if (deckQuestions.length === 0) {
       return (
         <div className="note-section" style={{ textAlign: 'center', padding: '42px 24px' }}>
@@ -504,27 +611,47 @@ export function OwowTestBankView({
           <h3 style={{ margin: '0 0 8px' }}>
             {drillScope === 'favorites'
               ? 'Brak ulubionych pytań w bazie 1000 pytań'
-              : 'Brak pytań do powtórki!'}
+              : drillScope === 'continuous'
+                ? 'Wszystkie 1000 pytań masz już opanowane!'
+                : 'Brak pytań do powtórki!'}
           </h3>
           <p style={{ color: 'var(--text-muted)', margin: '0 0 18px' }}>
             {drillScope === 'favorites'
               ? 'Kliknij gwiazdkę ★ przy dowolnym pytaniu z 50 testów, aby dodać je do ulubionych.'
-              : 'Wszystkie przerobione pytania są oznaczone jako opanowane.'}
+              : drillScope === 'continuous'
+                ? 'Każde z 1000 pytań ma status „Umiem”. Możesz uruchomić losową powtórkę z całej puli 1000 pytań.'
+                : 'Wszystkie przerobione pytania są oznaczone jako opanowane.'}
           </p>
-          <button type="button" className="primary-btn" onClick={backToList}>
-            <ArrowLeft size={16} />
-            Wróć do listy 50 testów
-          </button>
+          <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
+            {drillScope !== 'all' && stats.totalQuestions > 0 && (
+              <button
+                type="button"
+                className="primary-btn"
+                onClick={() => openCustomDrill('all')}
+              >
+                <Play size={16} />
+                Ćwicz wszystkie {stats.totalQuestions} pytań (losowo)
+              </button>
+            )}
+            <button type="button" className="secondary-btn" onClick={backToList}>
+              <ArrowLeft size={16} />
+              Wróć do listy 50 testów
+            </button>
+          </div>
         </div>
       );
     }
 
     const isFav = !!favoriteCards[currentQ.id];
     const currentStatus = cardStatus[currentQ.id];
+    const optOrder = getFcOptOrder(currentQ);
     const corrArr = normalizeCorrect(currentQ.correct);
     const pickedNorm = normalizeSelected(pickedOpts);
     const isCorrect = fcChecked && arraysEqual(pickedNorm, corrArr);
-    const corrLetters = corrArr.map((i) => String.fromCharCode(65 + i)).join(', ');
+    const corrLetters = optOrder
+      .map((origIdx, dispIdx) => (corrArr.includes(origIdx) ? String.fromCharCode(65 + dispIdx) : null))
+      .filter(Boolean)
+      .join(', ');
     const shellClass = [
       'fc-card-shell owow-bank-card-shell',
       swipeDir === 'known' ? 'swiping-known' : '',
@@ -534,11 +661,24 @@ export function OwowTestBankView({
       .filter(Boolean)
       .join(' ');
 
-    const deckDoneCount = deckQuestions.filter(
+    const uniqueDeckIds = [...new Set(deckIds)];
+    const uniqueDeckQs = uniqueDeckIds.map((id) => questionById.get(id)).filter(Boolean);
+    const deckDoneCount = uniqueDeckQs.filter(
       (q) => cardStatus[q.id] === 'known' || cardStatus[q.id] === 'review'
     ).length;
-    const deckKnownCount = deckQuestions.filter((q) => cardStatus[q.id] === 'known').length;
-    const deckReviewCount = deckQuestions.filter((q) => cardStatus[q.id] === 'review').length;
+    const deckKnownCount = uniqueDeckQs.filter((q) => cardStatus[q.id] === 'known').length;
+    const deckReviewCount = uniqueDeckQs.filter((q) => cardStatus[q.id] === 'review').length;
+
+    const windowSize = 30;
+    const winStart =
+      deckQuestions.length <= 60
+        ? 0
+        : Math.max(0, Math.min(safeIdx - 8, deckQuestions.length - windowSize));
+    const winEnd =
+      deckQuestions.length <= 60
+        ? deckQuestions.length
+        : Math.min(deckQuestions.length, winStart + windowSize);
+    const visibleChips = deckQuestions.slice(winStart, winEnd);
 
     return (
       <div className="owow-exam-layout">
@@ -551,10 +691,35 @@ export function OwowTestBankView({
               </button>
               <strong style={{ fontSize: '0.95rem' }}>{drillTitle}</strong>
               <span className="fc-counter">
-                Pytanie {safeIdx + 1} / {deckQuestions.length}
+                Karta {safeIdx + 1} / {deckQuestions.length}
               </span>
             </div>
             <div className="fc-filter-group">
+              {!activeTest && (
+                <>
+                  <button
+                    type="button"
+                    className={`pill-btn ${drillScope === 'continuous' ? 'active' : ''}`}
+                    onClick={() => openCustomDrill('continuous')}
+                  >
+                    Nieopanowane ({remainingUnmasteredCount})
+                  </button>
+                  <button
+                    type="button"
+                    className={`pill-btn ${drillScope === 'review' ? 'active' : ''}`}
+                    onClick={() => openCustomDrill('review')}
+                  >
+                    Do powtórki ({stats.review})
+                  </button>
+                  <button
+                    type="button"
+                    className={`pill-btn ${drillScope === 'all' ? 'active' : ''}`}
+                    onClick={() => openCustomDrill('all')}
+                  >
+                    Wszystkie ({stats.totalQuestions})
+                  </button>
+                </>
+              )}
               <button type="button" className="pill-btn" onClick={shuffleDeck}>
                 <Shuffle size={14} />
                 Wymieszaj
@@ -593,7 +758,11 @@ export function OwowTestBankView({
               <div className="owow-bank-card">
                 <div className="fc-face-top" style={{ marginBottom: 14 }}>
                   <span className="fc-face-label">
-                    {currentQ.category || 'OWoW I etap'} • {currentQ.id.toUpperCase()}
+                    {fcChecked
+                      ? `${currentQ.category || 'OWoW I etap'} • ${currentQ.id.toUpperCase()}`
+                      : isContinuousDrill
+                        ? `TRYB EGZAMINATOR • ${currentQ.id.toUpperCase()}`
+                        : `${currentQ.category || 'OWoW I etap'} • ${currentQ.id.toUpperCase()}`}
                   </span>
                   <div className="fc-face-top-right">
                     {onToggleFavoriteCard && (
@@ -625,23 +794,24 @@ export function OwowTestBankView({
                   role="group"
                   aria-label="Odpowiedzi wielokrotnego wyboru"
                 >
-                  {currentQ.options.map((opt, idx) => {
-                    const letter = String.fromCharCode(65 + idx);
-                    const isPicked = pickedNorm.includes(idx);
-                    const isTrue = corrArr.includes(idx);
+                  {optOrder.map((origIdx, dispIdx) => {
+                    const opt = currentQ.options[origIdx];
+                    const letter = String.fromCharCode(65 + dispIdx);
+                    const isPicked = pickedNorm.includes(origIdx);
+                    const isTrue = corrArr.includes(origIdx);
                     const isOptCorrect = fcChecked && isTrue && isPicked;
                     const isOptMissed = fcChecked && isTrue && !isPicked;
                     const isOptWrong = fcChecked && !isTrue && isPicked;
                     return (
                       <button
-                        key={idx}
+                        key={dispIdx}
                         type="button"
                         disabled={fcChecked}
                         aria-pressed={isPicked}
                         className={`exam-mcq-opt ${isPicked && !fcChecked ? 'selected' : ''} ${
                           isOptCorrect ? 'correct' : ''
                         } ${isOptMissed ? 'missed' : ''} ${isOptWrong ? 'wrong' : ''}`}
-                        onClick={() => toggleFlashcardOption(idx)}
+                        onClick={() => toggleFlashcardOption(origIdx)}
                       >
                         <span className="exam-mcq-check" aria-hidden="true">
                           {isPicked ? '✓' : isOptMissed ? '!' : ''}
@@ -661,7 +831,7 @@ export function OwowTestBankView({
                 {!fcChecked ? (
                   <div className="footer-actions" style={{ marginTop: 16 }}>
                     <span className="fc-hint" style={{ margin: 0 }}>
-                      Wielokrotny wybór (1 lub więcej poprawnych) • Zaznaczono: {pickedNorm.length} (A–D / 1–4, Spacja = sprawdź)
+                      Wielokrotny wybór (1–4 poprawne) • Zaznaczono: {pickedNorm.length} (A–D / 1–4, Spacja = sprawdź)
                     </span>
                     <button
                       type="button"
@@ -677,12 +847,31 @@ export function OwowTestBankView({
                   <div className={`quiz-explain ${isCorrect ? 'ok' : 'bad'}`} style={{ marginTop: 16 }}>
                     <strong>
                       {isCorrect
-                        ? `✓ Świetnie! +1 pkt (dokładny komplet: ${corrLetters}).`
+                        ? `✓ Świetnie! +1 pkt (dokładny komplet: ${corrLetters}) — oznaczone jako „Umiem”.`
                         : `✗ 0 pkt (brak punktacji częściowej) — ${corrArr.length > 1 ? 'poprawne odpowiedzi to' : 'poprawna odpowiedź to'} ${corrLetters}.`}
                     </strong>
+                    {lastRequeued && (
+                      <div style={{ marginTop: 5, fontSize: '0.84rem', fontWeight: 600 }}>
+                        ↺ Dodano do powtórki — to pytanie wróci automatycznie za kilka kart (w nowej kolejności A–D).
+                      </div>
+                    )}
                     <p style={{ margin: '6px 0 0' }}>
                       <MathText text={currentQ.explanation} />
                     </p>
+                    <div className="footer-actions" style={{ marginTop: 12 }}>
+                      <span className="fc-hint" style={{ margin: 0 }}>
+                        Spacja / Enter = następna karta • 1 = Do powtórki • 2 = Umiem
+                      </span>
+                      <button
+                        type="button"
+                        className="primary-btn"
+                        disabled={!!swipeDir}
+                        onClick={() => advanceWithSwipe(isCorrect ? 'known' : 'review')}
+                      >
+                        {isCorrect ? 'Umiem → Następne pytanie' : 'Do powtórki → Następne pytanie'}
+                        <ArrowRight size={15} />
+                      </button>
+                    </div>
                   </div>
                 )}
               </div>
@@ -698,6 +887,7 @@ export function OwowTestBankView({
                 setCardIdx((i) => Math.max(0, i - 1));
                 setPickedOpts([]);
                 setFcChecked(false);
+                setLastRequeued(false);
                 triggerEnter();
               }}
               aria-label="Poprzednie pytanie"
@@ -733,6 +923,7 @@ export function OwowTestBankView({
                 setCardIdx((i) => Math.min(deckQuestions.length - 1, i + 1));
                 setPickedOpts([]);
                 setFcChecked(false);
+                setLastRequeued(false);
                 triggerEnter();
               }}
               aria-label="Następne pytanie"
@@ -744,25 +935,53 @@ export function OwowTestBankView({
 
         <aside className="owow-exam-sidebar" aria-label="Postęp fiszek ABCD">
           <div className="owow-sidebar-head">
-            <span className="owow-sidebar-title">Wypełniono</span>
+            <span className="owow-sidebar-title">
+              {isContinuousDrill ? 'Opanowano w banku' : 'Wypełniono'}
+            </span>
             <span className="owow-sidebar-count">
-              {deckDoneCount} / {deckQuestions.length}
+              {isContinuousDrill
+                ? `${stats.known} / ${stats.totalQuestions}`
+                : `${deckDoneCount} / ${uniqueDeckQs.length}`}
             </span>
           </div>
           <div className="owow-sidebar-progress-track">
             <div
               className="owow-sidebar-progress-fill"
               style={{
-                width: `${deckQuestions.length ? Math.round((deckDoneCount / deckQuestions.length) * 100) : 0}%`,
+                width: `${
+                  isContinuousDrill
+                    ? stats.totalQuestions
+                      ? Math.round((stats.known / stats.totalQuestions) * 100)
+                      : 0
+                    : uniqueDeckQs.length
+                      ? Math.round((deckDoneCount / uniqueDeckQs.length) * 100)
+                      : 0
+                }%`,
               }}
             />
           </div>
           <div className="owow-sidebar-stats">
-            <span style={{ color: 'var(--success)' }}>✓ Umiem: {deckKnownCount}</span>
-            <span style={{ color: 'var(--danger)' }}>↺ Powtórka: {deckReviewCount}</span>
+            <span style={{ color: 'var(--success)' }}>
+              ✓ Umiem: {isContinuousDrill ? stats.known : deckKnownCount}
+            </span>
+            <span style={{ color: 'var(--danger)' }}>
+              ↺ Powtórka: {isContinuousDrill ? stats.review : deckReviewCount}
+            </span>
           </div>
+          {isContinuousDrill && (sessionStats.right > 0 || sessionStats.wrong > 0) && (
+            <div className="owow-sidebar-session">
+              <span>Ta sesja:</span>
+              <strong style={{ color: 'var(--success)' }}>+{sessionStats.right}</strong>
+              <span>/</span>
+              <strong style={{ color: 'var(--danger)' }}>{sessionStats.wrong} bł.</strong>
+              {sessionStats.requeued > 0 && (
+                <span>• ↺ w kolejce: {sessionStats.requeued}</span>
+              )}
+            </div>
+          )}
           <div className="owow-q-grid">
-            {deckQuestions.slice(0, 60).map((dq, idx) => {
+            {visibleChips.map((dq, relIdx) => {
+              const idx = winStart + relIdx;
               const st = cardStatus[dq.id];
               const cls = [
                 'owow-q-chip',
@@ -773,16 +992,17 @@ export function OwowTestBankView({
                 .join(' ');
               return (
                 <button
-                  key={dq.id}
+                  key={`${dq.id}-${idx}`}
                   type="button"
                   className={cls}
                   onClick={() => {
                     setCardIdx(idx);
                     setPickedOpts([]);
                     setFcChecked(false);
+                    setLastRequeued(false);
                     triggerEnter();
                   }}
-                  title={`Pytanie ${idx + 1}`}
+                  title={`Karta ${idx + 1}`}
                 >
                   {idx + 1}
                 </button>
@@ -791,7 +1011,7 @@ export function OwowTestBankView({
           </div>
           {deckQuestions.length > 60 && (
             <div className="owow-sidebar-note">
-              Widoczne pierwsze 60 kart. Aktualna: {safeIdx + 1} / {deckQuestions.length}.
+              Okno kart {winStart + 1}–{winEnd} z {deckQuestions.length}. Błędne pytania wracają automatycznie po 5–6 kartach.
             </div>
           )}
         </aside>
@@ -1263,11 +1483,45 @@ export function OwowTestBankView({
         </div>
       </div>
 
+      <section className="owow-continuous-banner" aria-label="Tryb Egzaminator — trening ciągły 1000 pytań">
+        <div className="owow-continuous-copy">
+          <div className="owow-continuous-eyebrow">TRYB EGZAMINATOR • FISZKI ABCD BEZ PODZIAŁU NA TESTY</div>
+          <h3 className="owow-continuous-title">
+            Przerabiaj wszystkie {stats.totalQuestions} pytań jednym ciągiem
+          </h3>
+          <p className="owow-continuous-desc">
+            Zaznaczasz odpowiedzi jak na I etapie (wielokrotny wybór 0/1 pkt). Poprawna odpowiedź trafia do „Umiem”, a błędna automatycznie idzie do „Do powtórki” i wraca za kilka kart z przetasowanymi opcjami — nie musisz przechodzić między 50 testami.
+          </p>
+        </div>
+        <div className="owow-continuous-actions">
+          <button
+            type="button"
+            className="primary-btn"
+            onClick={() =>
+              openCustomDrill(stats.known < stats.totalQuestions ? 'continuous' : 'all')
+            }
+          >
+            <Layers size={16} />
+            {stats.known < stats.totalQuestions
+              ? `Start: Nieopanowane (${stats.totalQuestions - stats.known} / ${stats.totalQuestions})`
+              : `Ćwicz wszystkie ${stats.totalQuestions} pytań (losowo)`}
+          </button>
+          <button
+            type="button"
+            className="secondary-btn"
+            onClick={() => openCustomDrill('all')}
+          >
+            <Shuffle size={15} />
+            Wszystkie {stats.totalQuestions} (losowo)
+          </button>
+        </div>
+      </section>
+
       <div className="owow-bank-actions-bar">
         {nextUnfinished && (
           <button
             type="button"
-            className="primary-btn"
+            className="secondary-btn"
             onClick={() => openExamForTest(nextUnfinished)}
           >
             <Clock size={16} />

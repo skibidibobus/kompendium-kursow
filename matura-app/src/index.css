@@ -7660,3 +7660,66 @@ button.owow-q-chip:hover {
     box-shadow: none !important;
   }
 }
+
+/* Continuous 1000-question Egzaminator banner & session stats */
+.owow-continuous-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding: 20px 22px;
+  border-radius: 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+}
+
+.owow-continuous-copy {
+  flex: 1 1 360px;
+  min-width: 0;
+}
+
+.owow-continuous-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  margin-bottom: 5px;
+}
+
+.owow-continuous-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.24rem;
+  color: var(--text);
+}
+
+.owow-continuous-desc {
+  margin: 6px 0 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+  max-width: 68ch;
+}
+
+.owow-continuous-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.owow-sidebar-session {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
